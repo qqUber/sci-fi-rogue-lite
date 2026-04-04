@@ -48,7 +48,12 @@
 4. **Dynamic events trigger and respond to player choices** — Story events fire during runs based on player actions, integrate with NPCs
 5. **AI NPCs interact with story events** — Adaptive behavior influences and is influenced by story events
 
-**Plans:** 0/3 plans executed
+**Plans:** 3 plans created, 0/3 executed
+
+Plans:
+- [ ] 02-01-PLAN.md — AI-adaptive NPC system (behavior trees + neural network adaptation)
+- [ ] 02-02-PLAN.md — Crafting system (materials, recipes, UI)
+- [ ] 02-03-PLAN.md — Dynamic story event system (triggers, persistent flags, NPC integration)
 
 ---
 
