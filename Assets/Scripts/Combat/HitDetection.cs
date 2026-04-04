@@ -172,7 +172,7 @@ namespace SciFiRogueLite.Combat
         /// </summary>
         protected virtual void Die()
         {
-            OnDeath?.Invoke(gameObject);
+            OnDeath?.Invoke();
             Destroy(gameObject);
         }
 
