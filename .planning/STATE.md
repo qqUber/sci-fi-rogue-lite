@@ -10,7 +10,7 @@ See: .planning/PROJECT.md (updated 2026-04-04)
 
 ## Current Phase
 
-**Phase 1: Core Loop Foundation** — Executing P1-ProcGen
+**Phase 1: Core Loop Foundation** — Complete
 
 Context: `.planning/phases/01-core-loop/01-CONTEXT.md`
 Decisions: 17 captured across 5 areas (Procedural Gen, Combat, Progression, Input, Visual)
@@ -24,17 +24,37 @@ Decisions: 17 captured across 5 areas (Procedural Gen, Combat, Progression, Inpu
 - NoiseDetailGenerator.cs: Perlin noise detail placement
 - LevelSeedSystem.cs: Deterministic seed management
 
+**Plan P2-Combat:** Complete (7/7 scripts created)
+- PlayerController.cs: WASD movement, mouse aim, left-click attack
+- WeaponSystem.cs: Weapon base class + 3 weapon types (melee, ranged, explosive)
+- EnemyManager.cs: Spawning and archetype management
+- HitDetection.cs: Collision-based damage with iframes
+- CombatFeedbackFX.cs: Damage numbers, hit flash, knockback
+- CameraFollow.cs: Orthographic follow with dead zone
+- InputMapper.cs: PC (WASD+click) and Deck (dual-stick) abstraction
+
+**Plan P3-Progression:** Complete (7/7 scripts created)
+- ProgressionManager.cs: Tracks meta + run progress
+- SkillTreeData.cs: Branching skill tree (Combat/Defense/Utility)
+- CurrencySystem.cs: Single Scrap resource system
+- SaveManager.cs: JSON meta + checkpoint saves
+- HubUI.cs: Upgrade interface, run start
+- HUD.cs: In-run health, weapon, scrap display
+- RunScaler.cs: Difficulty scaling with zone breakpoints
+
 ### Completed Tasks
 
 | Task | Status | Commit |
 |------|--------|--------|
 | P1-ProcGen scripts | Done | 93e866e |
+| P2-Combat scripts | Done | d9476c2 |
+| P3-Progression scripts | Done | 0e374f0 |
 
 ## Roadmap
 
 | Phase | Name | Status | Requirements |
 |-------|------|--------|--------------|
-| 1 | Core Loop Foundation | ◆ Context gathered | 30 reqs |
+| 1 | Core Loop Foundation | ◆◆◆ Done | 30 reqs |
 | 2 | AI Differentiators | Pending | 12 reqs |
 | 3 | Steam Deck Polish | Pending | 2 reqs |
 
@@ -44,6 +64,7 @@ Decisions: 17 captured across 5 areas (Procedural Gen, Combat, Progression, Inpu
 - All v1 requirements mapped ✓
 - Config: YOLO mode, parallel execution
 - Phase 1 context: 17 decisions captured, dual-stick controls, WFC+Noise generation, skill tree progression
+- All three plans in Phase 1 have been implemented and committed
 
 ### Phase Mapping
 
@@ -55,5 +76,5 @@ Decisions: 17 captured across 5 areas (Procedural Gen, Combat, Progression, Inpu
 
 ---
 
-*State created: 2026-04-04*
-*Next: `/gsd-plan-phase 1`*
+*State updated: 2026-04-04*
+*Next: `/gsd-plan-phase 2` to plan the AI differentiators phase*
