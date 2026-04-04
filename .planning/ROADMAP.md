@@ -6,7 +6,7 @@
 
 ## Phases
 
-- [ ] **Phase 1: Core Loop Foundation** - Foundational roguelite loop with procedural levels, combat, and meta-progression
+- [x] **Phase 1: Core Loop Foundation** - Foundational roguelite loop with procedural levels, combat, and meta-progression
 - [ ] **Phase 2: AI Differentiators** - Unique AI NPCs, crafting system, and dynamic story events
 - [ ] **Phase 3: Steam Deck Polish** - Platform optimization and ship-ready polish
 
@@ -48,7 +48,7 @@
 4. **Dynamic events trigger and respond to player choices** — Story events fire during runs based on player actions, integrate with NPCs
 5. **AI NPCs interact with story events** — Adaptive behavior influences and is influenced by story events
 
-**Plans:** TBD
+**Plans:** 0/3 plans executed
 
 ---
 
@@ -76,7 +76,7 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Core Loop Foundation | 3/3 | ◆◆◆ Done | 19 scripts |
-| 2. AI Differentiators | 0/2 | Pending | - |
+| 2. AI Differentiators | 0/3 | Planned    |  |
 | 3. Steam Deck Polish | 0/2 | Pending | - |
 
 *Roadmap created: 2026-04-04*
