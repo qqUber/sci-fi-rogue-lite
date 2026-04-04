@@ -1,0 +1,85 @@
+# Roadmap: Sci-Fi Rogue Lite
+
+**Created:** 2026-04-04
+**Granularity:** Coarse (3 phases)
+**Coverage:** 47/47 v1 requirements mapped
+
+## Phases
+
+- [ ] **Phase 1: Core Loop Foundation** - Foundational roguelite loop with procedural levels, combat, and meta-progression
+- [ ] **Phase 2: AI Differentiators** - Unique AI NPCs, crafting system, and dynamic story events
+- [ ] **Phase 3: Steam Deck Polish** - Platform optimization and ship-ready polish
+
+---
+
+## Phase 1: Core Loop Foundation
+
+**Goal:** Establish the foundational roguelite loop that all subsequent features build upon — playable runs with procedural levels, responsive combat, and persistent progression.
+
+**Depends on:** Nothing (first phase)
+
+**Requirements:** LOOP-01 through LOOP-06, PROC-01 through PROC-05, COMB-01 through COMB-06, PROG-01 through PROG-05, VIS-01 through VIS-04, DECK-03, DECK-04 (30 total)
+
+**Success Criteria** (what must be TRUE):
+
+1. **Player can complete a full run** — Start in generated level → fight enemies → collect resources → reach exit (victory) or lose all health (defeat) → return to hub
+2. **Levels generate with valid connectivity** — WFC produces playable rooms with no dead ends; each run produces a different layout
+3. **Combat feels responsive with clear feedback** — Player can move/attack in 2.5D, enemies have distinct patterns, hits register visually with damage numbers
+4. **Progression persists between runs** — Permanent upgrades apply across sessions; new weapons unlock; difficulty scales with progression
+5. **Game is playable with keyboard/mouse and Deck controls** — Input works on PC and Steam Deck hardware
+
+**Plans:** TBD
+
+---
+
+## Phase 2: AI Differentiators
+
+**Goal:** Add the unique features that differentiate this roguelite — AI-adaptive NPCs that learn player behavior, meaningful crafting, and emergent story events.
+
+**Depends on:** Phase 1
+
+**Requirements:** AI-01 through AI-04, CRAFT-01 through CRAFT-04, STORY-01 through STORY-04 (12 total)
+
+**Success Criteria** (what must be TRUE):
+
+1. **NPCs exhibit adaptive behavior** — Enemies change tactics based on player actions, not just fixed patterns
+2. **NPCs have personality/variation** — Different NPCs behave differently, not uniformly
+3. **Crafting allows meaningful build customization** — Players collect materials, craft weapons/modules, equip them during runs
+4. **Dynamic events trigger and respond to player choices** — Story events fire during runs based on player actions, integrate with NPCs
+5. **AI NPCs interact with story events** — Adaptive behavior influences and is influenced by story events
+
+**Plans:** TBD
+
+---
+
+## Phase 3: Steam Deck Polish
+
+**Goal:** Optimize for Steam Deck platform and achieve ship-ready polish — pass Steam Deck verification, ensure performance, polish UI.
+
+**Depends on:** Phase 2
+
+**Requirements:** DECK-01, DECK-02 (2 total)
+
+**Success Criteria** (what must be TRUE):
+
+1. **Runs at 30+ FPS on Steam Deck hardware** — Stable frame rate at 1280x800 during gameplay
+2. **UI is readable on handheld screen** — Touch targets appropriate, text legible, controller navigation works
+3. **Quick resume/save works reliably** — Save system functions correctly; quick resume returns to correct state
+4. **Game passes Steam Deck verification** — Meets all Steam Deck compatibility requirements
+
+**Plans:** TBD
+
+---
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Core Loop Foundation | 0/3 | Not started | - |
+| 2. AI Differentiators | 0/2 | Not started | - |
+| 3. Steam Deck Polish | 0/2 | Not started | - |
+
+---
+
+*Roadmap created: 2026-04-04*
+*Next: `/gsd-plan-phase 1` to begin implementation*
