@@ -10,13 +10,16 @@ See: .planning/PROJECT.md (updated 2026-04-04)
 
 ## Current Phase
 
-Not started — awaiting Phase 1
+**Phase 1: Core Loop Foundation** — Context gathered
+
+Context: `.planning/phases/01-core-loop/01-CONTEXT.md`
+Decisions: 17 captured across 5 areas (Procedural Gen, Combat, Progression, Input, Visual)
 
 ## Roadmap
 
 | Phase | Name | Status | Requirements |
 |-------|------|--------|--------------|
-| 1 | Core Loop Foundation | Pending | 30 reqs |
+| 1 | Core Loop Foundation | ◆ Context gathered | 30 reqs |
 | 2 | AI Differentiators | Pending | 12 reqs |
 | 3 | Steam Deck Polish | Pending | 2 reqs |
 
@@ -25,6 +28,7 @@ Not started — awaiting Phase 1
 - Coarse granularity (3 phases)
 - All v1 requirements mapped ✓
 - Config: YOLO mode, parallel execution
+- Phase 1 context: 17 decisions captured, dual-stick controls, WFC+Noise generation, skill tree progression
 
 ### Phase Mapping
 
