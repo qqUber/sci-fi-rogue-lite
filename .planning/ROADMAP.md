@@ -75,13 +75,9 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Core Loop Foundation | 1/3 | P1-ProcGen done | 5 scripts |
-| 1. Core Loop Foundation | 2/3 pending | P2-Combat pending | - |
-| 1. Core Loop Foundation | 3/3 pending | P3-Progression pending | - |
-| 2. AI Differentiators | 0/2 | Not started | - |
-| 3. Steam Deck Polish | 0/2 | Not started | - |
-
----
+| 1. Core Loop Foundation | 3/3 | ◆◆◆ Done | 19 scripts |
+| 2. AI Differentiators | 0/2 | Pending | - |
+| 3. Steam Deck Polish | 0/2 | Pending | - |
 
 *Roadmap created: 2026-04-04*
-*Next: `/gsd-plan-phase 1` to begin implementation*
+*Next: `/gsd-plan-phase 2` to plan the AI differentiators phase*
