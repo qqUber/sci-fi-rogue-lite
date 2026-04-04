@@ -1,0 +1,378 @@
+using UnityEngine;
+using System.Collections.Generic;
+
+namespace SciFiRogueLite.Combat
+{
+    /// <summary>
+    /// Enemy archetype types (D-07).
+    /// </summary>
+    public enum EnemyArchetype
+    {
+        FastWeak,     // Fast movement, low HP - swarm behavior
+        SlowStrong,   // Slow movement, high HP - tank behavior
+        Ranged        // Distance attacks - support behavior
+    }
+
+    /// <summary>
+    /// Enemy AI state machine.
+    /// </summary>
+    public enum EnemyState
+    {
+        Idle,         // Waiting, scanning for player
+        Chase,        // Moving toward player
+        Attack,       // Performing attack action
+        Stunned,      // Temporarily disabled
+        Dead          // Waiting for removal
+    }
+
+    /// <summary>
+    /// Manages enemy spawning and archetype configuration (D-07).
+    /// Implements simple state machine AI: Idle → Chase → Attack.
+    /// </summary>
+    public class EnemyManager : MonoBehaviour
+    {
+        [Header("Archetype Prefabs")]
+        [Tooltip("Fast weak enemy - high speed, low HP")]
+        public GameObject fastWeakPrefab;
+
+        [Tooltip("Slow strong enemy - low speed, high HP")]
+        public GameObject slowStrongPrefab;
+
+        [Tooltip("Ranged enemy - distance attacks")]
+        public GameObject rangedPrefab;
+
+        [Header("Spawn Settings")]
+        [Tooltip("Maximum enemies active at once")]
+        public int maxEnemies = 20;
+
+        [Tooltip("Minimum spawn distance from player")]
+        public float minSpawnDistance = 5f;
+
+        [Tooltip("Maximum spawn distance from player")]
+        public float maxSpawnDistance = 15f;
+
+        [Header("Debug")]
+        public bool showDebugGizmos;
+
+        private List<GameObject> activeEnemies = new List<GameObject>();
+        private Transform playerTransform;
+
+        private void Start()
+        {
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null)
+            {
+                playerTransform = player.transform;
+            }
+        }
+
+        /// <summary>
+        /// Spawn an enemy of the specified archetype at a random position.
+        /// </summary>
+        public GameObject SpawnEnemy(EnemyArchetype archetype, Vector2 position)
+        {
+            if (activeEnemies.Count >= maxEnemies) return null;
+
+            GameObject prefab = GetPrefabForArchetype(archetype);
+            if (prefab == null) return null;
+
+            GameObject enemy = Instantiate(prefab, position, Quaternion.identity);
+            activeEnemies.Add(enemy);
+
+            // Initialize enemy AI
+            EnemyAI ai = enemy.GetComponent<EnemyAI>();
+            if (ai != null)
+            {
+                ai.Initialize(archetype, playerTransform);
+            }
+
+            return enemy;
+        }
+
+        /// <summary>
+        /// Spawn enemy at random position around the player.
+        /// </summary>
+        public GameObject SpawnEnemyRandom(EnemyArchetype archetype)
+        {
+            if (playerTransform == null) return null;
+
+            Vector2 randomPos = Random.insideUnitCircle.normalized * 
+                Random.Range(minSpawnDistance, maxSpawnDistance);
+            
+            return SpawnEnemy(archetype, (Vector2)playerTransform.position + randomPos);
+        }
+
+        /// <summary>
+        /// Remove enemy from active list (when killed).
+        /// </summary>
+        public void RemoveEnemy(GameObject enemy)
+        {
+            activeEnemies.Remove(enemy);
+        }
+
+        private GameObject GetPrefabForArchetype(EnemyArchetype archetype)
+        {
+            switch (archetype)
+            {
+                case EnemyArchetype.FastWeak:
+                    return fastWeakPrefab;
+                case EnemyArchetype.SlowStrong:
+                    return slowStrongPrefab;
+                case EnemyArchetype.Ranged:
+                    return rangedPrefab;
+                default:
+                    return null;
+            }
+        }
+
+        private void OnDrawGizmos()
+        {
+            if (showDebugGizmos)
+            {
+                Gizmos.color = Color.yellow;
+                Gizmos.DrawWireSphere(transform.position, minSpawnDistance);
+                Gizmos.color = Color.red;
+                Gizmos.DrawWireSphere(transform.position, maxSpawnDistance);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Enemy AI controller with state machine behavior.
+    /// </summary>
+    public class EnemyAI : MonoBehaviour
+    {
+        [Header("Archetype")]
+        public EnemyArchetype archetype;
+
+        [Header("Movement")]
+        public float moveSpeed = 3f;
+        public float chaseRange = 10f;
+        public float attackRange = 2f;
+
+        [Header("Combat")]
+        public float maxHealth = 50f;
+        public float damage = 10f;
+        public float attackCooldown = 1f;
+        public float knockbackResistance = 0.5f;
+
+        [Header("Ranged Specific")]
+        public GameObject projectilePrefab;
+        public float projectileSpeed = 10f;
+        public float rangedAttackRange = 8f;
+
+        private EnemyState currentState = EnemyState.Idle;
+        private Transform target;
+        private float lastAttackTime;
+        private float currentHealth;
+        private Rigidbody2D rb;
+        private SpriteRenderer spriteRenderer;
+        private Color originalColor;
+
+        private void Awake()
+        {
+            rb = GetComponent<Rigidbody2D>();
+            spriteRenderer = GetComponent<SpriteRenderer>();
+            currentHealth = maxHealth;
+            
+            if (rb != null)
+            {
+                rb.gravityScale = 0f;
+                rb.freezeRotation = true;
+            }
+
+            if (spriteRenderer != null)
+            {
+                originalColor = spriteRenderer.color;
+            }
+        }
+
+        public void Initialize(EnemyArchetype arch, Transform player)
+        {
+            archetype = arch;
+            target = player;
+
+            // Configure based on archetype
+            switch (arch)
+            {
+                case EnemyArchetype.FastWeak:
+                    moveSpeed = 5f;
+                    maxHealth = 30f;
+                    damage = 5f;
+                    attackRange = 1.5f;
+                    break;
+
+                case EnemyArchetype.SlowStrong:
+                    moveSpeed = 2f;
+                    maxHealth = 100f;
+                    damage = 20f;
+                    attackRange = 1f;
+                    break;
+
+                case EnemyArchetype.Ranged:
+                    moveSpeed = 3f;
+                    maxHealth = 40f;
+                    damage = 8f;
+                    attackRange = rangedAttackRange;
+                    break;
+            }
+
+            currentHealth = maxHealth;
+        }
+
+        private void Update()
+        {
+            if (target == null) return;
+
+            float distanceToPlayer = Vector2.Distance(transform.position, target.position);
+
+            switch (currentState)
+            {
+                case EnemyState.Idle:
+                    UpdateIdle(distanceToPlayer);
+                    break;
+                case EnemyState.Chase:
+                    UpdateChase(distanceToPlayer);
+                    break;
+                case EnemyState.Attack:
+                    UpdateAttack(distanceToPlayer);
+                    break;
+            }
+        }
+
+        private void UpdateIdle(float distance)
+        {
+            if (distance <= chaseRange)
+            {
+                currentState = EnemyState.Chase;
+            }
+        }
+
+        private void UpdateChase(float distance)
+        {
+            if (distance > chaseRange * 1.5f)
+            {
+                currentState = EnemyState.Idle;
+                return;
+            }
+
+            if (distance <= GetActualAttackRange())
+            {
+                currentState = EnemyState.Attack;
+                return;
+            }
+
+            // Move toward player
+            Vector2 direction = ((Vector2)target.position - (Vector2)transform.position).normalized;
+            rb.velocity = direction * moveSpeed;
+
+            // Face player
+            if (direction.x != 0)
+            {
+                transform.localScale = new Vector3(Mathf.Sign(direction.x), 1, 1);
+            }
+        }
+
+        private void UpdateAttack(float distance)
+        {
+            if (distance > GetActualAttackRange() * 1.2f)
+            {
+                currentState = EnemyState.Chase;
+                return;
+            }
+
+            // Stop moving when attacking
+            rb.velocity = Vector2.zero;
+
+            // Perform attack if cooldown ready
+            if (Time.time >= lastAttackTime + attackCooldown)
+            {
+                Attack();
+                lastAttackTime = Time.time;
+            }
+        }
+
+        private void Attack()
+        {
+            if (archetype == EnemyArchetype.Ranged)
+            {
+                // Ranged attack - fire projectile
+                if (projectilePrefab != null)
+                {
+                    Vector2 direction = ((Vector2)target.position - (Vector2)transform.position).normalized;
+                    GameObject projectile = Instantiate(projectilePrefab, transform.position, Quaternion.identity);
+                    Projectile proj = projectile.GetComponent<Projectile>();
+                    if (proj != null)
+                    {
+                        proj.Initialize(direction, projectileSpeed, damage, 5f, false);
+                    }
+                }
+            }
+            else
+            {
+                // Melee attack - check for player collision
+                HitDetection player = target.GetComponent<HitDetection>();
+                if (player != null)
+                {
+                    float distance = Vector2.Distance(transform.position, target.position);
+                    if (distance <= GetActualAttackRange())
+                    {
+                        player.TakeDamage(damage, transform.position, 
+                            ((Vector2)target.position - (Vector2)transform.position).normalized * 5f);
+                    }
+                }
+            }
+        }
+
+        private float GetActualAttackRange()
+        {
+            return archetype == EnemyArchetype.Ranged ? rangedAttackRange : attackRange;
+        }
+
+        /// <summary>
+        /// Take damage and apply knockback.
+        /// </summary>
+        public void TakeDamage(float damage, Vector2 sourcePos, Vector2 knockback)
+        {
+            currentHealth -= damage;
+            
+            // Apply knockback
+            if (rb != null)
+            {
+                rb.AddForce(knockback * (1f - knockbackResistance), ForceMode2D.Impulse);
+            }
+
+            // Visual feedback
+            if (spriteRenderer != null)
+            {
+                StartCoroutine(FlashColor());
+            }
+
+            if (currentHealth <= 0)
+            {
+                Die();
+            }
+        }
+
+        private System.Collections.IEnumerator FlashColor()
+        {
+            spriteRenderer.color = Color.red;
+            yield return new WaitForSeconds(0.1f);
+            spriteRenderer.color = originalColor;
+        }
+
+        private void Die()
+        {
+            currentState = EnemyState.Dead;
+            
+            // Notify manager for removal
+            EnemyManager manager = FindObjectOfType<EnemyManager>();
+            if (manager != null)
+            {
+                manager.RemoveEnemy(gameObject);
+            }
+
+            Destroy(gameObject);
+        }
+    }
+}

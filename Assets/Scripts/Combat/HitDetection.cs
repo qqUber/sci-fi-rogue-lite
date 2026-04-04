@@ -1,0 +1,195 @@
+using UnityEngine;
+using System.Collections;
+
+namespace SciFiRogueLite.Combat
+{
+    /// <summary>
+    /// Damage types for visual feedback differentiation.
+    /// </summary>
+    public enum DamageType
+    {
+        Normal,
+        Critical,
+        Heal
+    }
+
+    /// <summary>
+    /// Handles hit detection, damage application, invincibility frames,
+    /// and knockback (COMB-04).
+    /// </summary>
+    public class HitDetection : MonoBehaviour
+    {
+        [Header("Stats")]
+        [Tooltip("Maximum health")]
+        public float maxHealth = 100f;
+
+        [Tooltip("Current health")]
+        public float currentHealth;
+
+        [Header("Hit Response")]
+        [Tooltip("Invincibility duration after being hit (seconds)")]
+        public float invincibilityFrames = 0.5f;
+
+        [Tooltip("Knockback force applied on hit")]
+        public float knockbackForce = 5f;
+
+        [Tooltip("Flash duration on hit (seconds)")]
+        public float hitFlashDuration = 0.1f;
+
+        [Header("Debug")]
+        public bool isPlayer;
+
+        private Rigidbody2D rb;
+        private SpriteRenderer spriteRenderer;
+        private Color originalColor;
+        private bool isInvincible;
+        private Coroutine invincibilityCoroutine;
+
+        public event System.Action<float, float> OnHealthChanged;
+        public event System.Action OnDeath;
+
+        protected virtual void Awake()
+        {
+            rb = GetComponent<Rigidbody2D>();
+            spriteRenderer = GetComponent<SpriteRenderer>();
+            currentHealth = maxHealth;
+
+            if (rb != null)
+            {
+                rb.gravityScale = 0f;
+                rb.freezeRotation = true;
+            }
+
+            if (spriteRenderer != null)
+            {
+                originalColor = spriteRenderer.color;
+            }
+        }
+
+        /// <summary>
+        /// Apply damage to this entity with knockback.
+        /// </summary>
+        /// <param name="damage">Amount of damage to apply</param>
+        /// <param name="sourcePosition">Position of the damage source</param>
+        /// <param name="knockbackDir">Direction and magnitude of knockback</param>
+        public virtual void TakeDamage(float damage, Vector2 sourcePosition, Vector2 knockbackDir)
+        {
+            if (isInvincible) return;
+
+            // Apply damage
+            currentHealth = Mathf.Max(0, currentHealth - damage);
+
+            // Trigger invincibility frames
+            if (invincibilityFrames > 0)
+            {
+                StartInvincibility();
+            }
+
+            // Apply knockback
+            if (rb != null && knockbackDir != Vector2.zero)
+            {
+                rb.AddForce(knockbackDir * knockbackForce, ForceMode2D.Impulse);
+            }
+
+            // Visual feedback - flash
+            if (spriteRenderer != null)
+            {
+                StartCoroutine(HitFlash());
+            }
+
+            // Fire events
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
+            // Show damage number
+            ShowDamageNumber(damage, sourcePosition);
+
+            // Check for death
+            if (currentHealth <= 0)
+            {
+                Die();
+            }
+        }
+
+        /// <summary>
+        /// Heal the entity (for player or health pickups).
+        /// </summary>
+        public virtual void Heal(float amount)
+        {
+            float oldHealth = currentHealth;
+            currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+            
+            float healedAmount = currentHealth - oldHealth;
+            if (healedAmount > 0)
+            {
+                OnHealthChanged?.Invoke(currentHealth, maxHealth);
+                ShowDamageNumber(-healedAmount, transform.position, DamageType.Heal);
+            }
+        }
+
+        /// <summary>
+        /// Start invincibility period.
+        /// </summary>
+        public void StartInvincibility()
+        {
+            if (invincibilityCoroutine != null)
+            {
+                StopCoroutine(invincibilityCoroutine);
+            }
+            invincibilityCoroutine = StartCoroutine(InvincibilityFrames());
+        }
+
+        private IEnumerator InvincibilityFrames()
+        {
+            isInvincible = true;
+            yield return new WaitForSeconds(invincibilityFrames);
+            isInvincible = false;
+        }
+
+        private IEnumerator HitFlash()
+        {
+            if (spriteRenderer == null) yield break;
+            
+            spriteRenderer.color = Color.white;
+            yield return new WaitForSeconds(hitFlashDuration);
+            spriteRenderer.color = originalColor;
+        }
+
+        /// <summary>
+        /// Show floating damage number (calls CombatFeedbackFX).
+        /// </summary>
+        private void ShowDamageNumber(float damage, Vector2 sourcePos, DamageType type = DamageType.Normal)
+        {
+            CombatFeedbackFX feedback = FindObjectOfType<CombatFeedbackFX>();
+            if (feedback != null)
+            {
+                Vector2 midPoint = (Vector2)transform.position + Vector2.up * 0.5f;
+                feedback.ShowDamage(Mathf.Abs(damage), midPoint, type);
+            }
+        }
+
+        /// <summary>
+        /// Handle death.
+        /// </summary>
+        protected virtual void Die()
+        {
+            OnDeath?.Invoke(gameObject);
+            Destroy(gameObject);
+        }
+
+        /// <summary>
+        /// Check if entity is currently invincible.
+        /// </summary>
+        public bool IsInvincible()
+        {
+            return isInvincible;
+        }
+
+        /// <summary>
+        /// Get health percentage (0-1).
+        /// </summary>
+        public float GetHealthPercent()
+        {
+            return maxHealth > 0 ? currentHealth / maxHealth : 0;
+        }
+    }
+}
