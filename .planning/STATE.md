@@ -10,10 +10,25 @@ See: .planning/PROJECT.md (updated 2026-04-04)
 
 ## Current Phase
 
-**Phase 1: Core Loop Foundation** — Context gathered
+**Phase 1: Core Loop Foundation** — Executing P1-ProcGen
 
 Context: `.planning/phases/01-core-loop/01-CONTEXT.md`
 Decisions: 17 captured across 5 areas (Procedural Gen, Combat, Progression, Input, Visual)
+
+### Execution
+
+**Plan P1-ProcGen:** Complete (5/5 scripts created)
+- WfcGenerator.cs: Core WFC algorithm with constraint propagation
+- BiomeRoomDatabase.cs: Room templates for 3 biomes with door connections
+- ConnectivityValidator.cs: BFS path validation
+- NoiseDetailGenerator.cs: Perlin noise detail placement
+- LevelSeedSystem.cs: Deterministic seed management
+
+### Completed Tasks
+
+| Task | Status | Commit |
+|------|--------|--------|
+| P1-ProcGen scripts | Done | 93e866e |
 
 ## Roadmap
 

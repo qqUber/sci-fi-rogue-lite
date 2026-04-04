@@ -28,7 +28,7 @@
 4. **Progression persists between runs** — Permanent upgrades apply across sessions; new weapons unlock; difficulty scales with progression
 5. **Game is playable with keyboard/mouse and Deck controls** — Input works on PC and Steam Deck hardware
 
-**Plans:** TBD
+**Plans:** [PLAN.md](phases/01-core-loop/PLAN.md) — 3 plans (ProcGen, Combat, Progression)
 
 ---
 
@@ -75,7 +75,9 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Core Loop Foundation | 0/3 | Not started | - |
+| 1. Core Loop Foundation | 1/3 | P1-ProcGen done | 5 scripts |
+| 1. Core Loop Foundation | 2/3 pending | P2-Combat pending | - |
+| 1. Core Loop Foundation | 3/3 pending | P3-Progression pending | - |
 | 2. AI Differentiators | 0/2 | Not started | - |
 | 3. Steam Deck Polish | 0/2 | Not started | - |
 
