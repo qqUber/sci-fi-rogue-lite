@@ -55,7 +55,7 @@ Decisions: 17 captured across 5 areas (Procedural Gen, Combat, Progression, Inpu
 | Phase | Name | Status | Requirements |
 |-------|------|--------|--------------|
 | 1 | Core Loop Foundation | ◆◆◆ Done | 30 reqs |
-| 2 | AI Differentiators | Pending | 12 reqs |
+| 2 | AI Differentiators | Planned | 12 reqs |
 | 3 | Steam Deck Polish | Pending | 2 reqs |
 
 ## Notes
