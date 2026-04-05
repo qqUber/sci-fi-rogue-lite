@@ -1,34 +1,107 @@
 using UnityEngine;
+using SciFiRogueLite.Story.Dialogue;
+using SciFiRogueLite.AI.BehaviourTree;
 
 namespace SciFiRogueLite.Story.NPC
 {
     /// <summary>
     /// NPC component for interactable non-player characters.
     /// </summary>
-    public class NPCComponent : MonoBehaviour
+    public class NPCComponent : MonoBehaviour, IInteractable
     {
-        public string npcId;
-        public string npcName;
-        public Dialogue.DialogueNode dialogueTreeRoot;
-        public int baseReputation = 50;
+        [Header("NPC Configuration")]
+        public string NPCId;
+        public string NPCName;
+        public DialogueNode RootDialogue;
+        public int BaseReputation = 50;
+        public float InteractionDistance = 3f;
+        
+        [Header("Animation States")]
+        public string IdleAnimation = "Idle";
+        public string TalkingAnimation = "Talking";
+        
+        private Animator _animator;
+        private BehaviourTreeRunner _behaviourTree;
+        private bool _isTalking = false;
 
         public event System.Action OnNPCInteracted;
 
-        private void OnTriggerEnter2D(Collider2D other)
+        private void Awake()
+        {
+            _animator = GetComponent<Animator>();
+            _behaviourTree = GetComponent<BehaviourTreeRunner>();
+        }
+
+        private void OnTriggerEnter(Collider other)
         {
             if (other.CompareTag("Player"))
             {
-                // Show interaction prompt
+                // Show interaction prompt via UI system
+                UIManager.Instance.ShowInteractionPrompt("Talk to " + NPCName);
             }
         }
 
-        /// <summary>
-        /// Start interaction with this NPC.
-        /// </summary>
-        public void Interact()
+        private void OnTriggerExit(Collider other)
         {
+            if (other.CompareTag("Player"))
+            {
+                UIManager.Instance.HideInteractionPrompt();
+            }
+        }
+
+        public bool CanInteract(Player player)
+        {
+            if (_isTalking) return false;
+            if (player == null) return false;
+            
+            float distance = Vector3.Distance(transform.position, player.transform.position);
+            return distance <= InteractionDistance;
+        }
+
+        public void OnInteract(Player player)
+        {
+            if (!CanInteract(player)) return;
+            
+            StartDialogue();
+        }
+
+        private void StartDialogue()
+        {
+            if (RootDialogue == null) return;
+            
+            _isTalking = true;
+            
+            if (_animator != null && !string.IsNullOrEmpty(TalkingAnimation))
+            {
+                _animator.Play(TalkingAnimation);
+            }
+            
+            if (_behaviourTree != null)
+            {
+                _behaviourTree.Pause();
+            }
+
+            DialogueManager.Instance.OnDialogueEnded += OnDialogueEnded;
+            DialogueManager.Instance.StartDialogue(RootDialogue);
+            
             OnNPCInteracted?.Invoke();
-            Dialogue.DialogueManager.Instance.StartDialogue(dialogueTreeRoot);
+        }
+
+        private void OnDialogueEnded()
+        {
+            DialogueManager.Instance.OnDialogueEnded -= OnDialogueEnded;
+            
+            _isTalking = false;
+            
+            if (_animator != null && !string.IsNullOrEmpty(IdleAnimation))
+            {
+                _animator.Play(IdleAnimation);
+            }
+            
+            if (_behaviourTree != null)
+            {
+                _behaviourTree.Resume();
+            }
         }
 
         /// <summary>
@@ -36,7 +109,13 @@ namespace SciFiRogueLite.Story.NPC
         /// </summary>
         public void ModifyReputation(int amount)
         {
-            baseReputation = Mathf.Clamp(baseReputation + amount, 0, 100);
+            BaseReputation = Mathf.Clamp(BaseReputation + amount, 0, 100);
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(transform.position, InteractionDistance);
         }
     }
 }
