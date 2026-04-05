@@ -95,6 +95,31 @@ Plans:
 
 ---
 
+## Phase 5: Story, NPCs & Legends
+
+**Goal:** Implement narrative systems including NPC interactions, branching dialogue, legend characters, environmental storytelling, and multiple endings.
+
+**Depends on:** Phase 2
+
+**Requirements:** STORY-05 through STORY-09, NPC-01 through NPC-05 (10 total)
+
+**Success Criteria** (what must be TRUE):
+
+1. **NPCs can be interacted with for dialogue and quests** — Merchants, quest givers, and allies function correctly
+2. **Branching dialogue system works with choice persistence** — Dialogue choices update story flags and modify NPC behavior
+3. **Legend characters remember players across runs** — NPC attitude and memory persists between game sessions
+4. **Environmental storytelling integrates with procedural generation** — Levels contain dynamic lore elements
+5. **Multiple distinct endings are available** — At least 3 endings based on player choices across runs
+
+**Plans:** 3 plans created, 0/3 executed
+
+Plans:
+- [ ] 05-01-PLAN.md — Core NPC & Dialogue System
+- [ ] 05-02-PLAN.md — NPC Interactions & Legend System
+- [ ] 05-03-PLAN.md — Narrative System & Endings
+
+---
+
 ## Phase 6: Waves, Challenges, Secrets & Achievements
 
 **Goal:** Implement endgame systems including progressive enemy waves, endless survival mode, challenge modifiers, achievements, and secret tracking.
