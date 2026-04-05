@@ -1,186 +1,276 @@
 using UnityEngine;
-using System.Collections;
 using System.Collections.Generic;
+using SciFiRogueLite.Combat;
 
 namespace SciFiRogueLite.Waves
 {
     /// <summary>
-    /// Handles enemy spawning with position validation and pacing
+    /// Handles enemy spawning for waves, coordinating with EnemyManager.
+    /// Implements grace periods and emergency event spawning.
     /// </summary>
     public class WaveSpawner : MonoBehaviour
     {
+        [Header("References")]
+        [Tooltip("Enemy manager for spawning")]
+        public EnemyManager enemyManager;
+
         [Header("Spawn Settings")]
-        public List<Transform> spawnPoints = new List<Transform>();
-        public float spawnHeightOffset = 0.5f;
-        public LayerMask spawnCollisionMask;
-        public float spawnValidationRadius = 1f;
+        [Tooltip("Minimum spawn interval in seconds")]
+        public float minSpawnInterval = 0.3f;
 
-        [Header("Debug")]
-        public bool drawSpawnGizmos = true;
+        [Tooltip("Maximum spawn interval in seconds")]
+        public float maxSpawnInterval = 0.8f;
 
-        private WaveConfig currentWaveConfig;
-        private Coroutine activeSpawnRoutine;
-        private int totalEnemiesToSpawn;
-        private int enemiesSpawned;
-        private bool spawningActive;
+        [Tooltip("Maximum enemies per wave cap for performance")]
+        public int maxEnemiesPerWave = 30;
 
-        public event System.Action AllEnemiesSpawned;
-        public event System.Action<GameObject> EnemySpawned;
+        [Header("Emergency Event")]
+        [Tooltip("Visual indicator for emergency event")]
+        public GameObject emergencyIndicatorPrefab;
 
-        private void Start()
+        private List<GameObject> activeWaveEnemies = new List<GameObject>();
+        private bool isSpawning = false;
+        private Coroutine spawnCoroutine;
+
+        private void Awake()
         {
-            if (spawnPoints.Count == 0)
+            // Get enemy manager reference
+            if (enemyManager == null)
             {
-                Debug.LogWarning("No spawn points assigned to WaveSpawner!");
-                AutoDiscoverSpawnPoints();
-            }
-        }
-
-        private void AutoDiscoverSpawnPoints()
-        {
-            foreach (Transform child in transform)
-            {
-                if (child.CompareTag("SpawnPoint"))
-                {
-                    spawnPoints.Add(child);
-                }
+                enemyManager = FindObjectOfType<EnemyManager>();
             }
         }
 
         /// <summary>
-        /// Start spawning enemies for the given wave configuration
+        /// Spawn a complete wave based on configuration.
         /// </summary>
-        public void StartSpawningWave(WaveConfig waveConfig)
+        public void SpawnWave(WaveEntry waveEntry, float difficultyMultiplier, bool isEmergency)
         {
-            if (activeSpawnRoutine != null)
+            if (isSpawning)
             {
-                StopCoroutine(activeSpawnRoutine);
-            }
-
-            currentWaveConfig = waveConfig;
-            totalEnemiesToSpawn = CalculateTotalEnemyCount(waveConfig);
-            enemiesSpawned = 0;
-            spawningActive = true;
-
-            activeSpawnRoutine = StartCoroutine(SpawnWaveRoutine(waveConfig));
-        }
-
-        /// <summary>
-        /// Stop all spawning immediately
-        /// </summary>
-        public void StopSpawning()
-        {
-            spawningActive = false;
-            
-            if (activeSpawnRoutine != null)
-            {
-                StopCoroutine(activeSpawnRoutine);
-                activeSpawnRoutine = null;
-            }
-        }
-
-        private IEnumerator SpawnWaveRoutine(WaveConfig waveConfig)
-        {
-            yield return new WaitForSeconds(waveConfig.waveStartDelay);
-
-            foreach (var enemyEntry in waveConfig.enemies)
-            {
-                if (!spawningActive) yield break;
-
-                for (int i = 0; i < enemyEntry.count; i++)
-                {
-                    if (!spawningActive) yield break;
-
-                    SpawnEnemy(enemyEntry);
-                    enemiesSpawned++;
-
-                    yield return new WaitForSeconds(enemyEntry.spawnDelay);
-                }
-            }
-
-            spawningActive = false;
-            activeSpawnRoutine = null;
-            AllEnemiesSpawned?.Invoke();
-        }
-
-        private void SpawnEnemy(WaveEnemyEntry entry)
-        {
-            Transform spawnPoint = GetValidSpawnPoint();
-            
-            if (spawnPoint == null)
-            {
-                Debug.LogWarning("No valid spawn point found!");
+                Debug.LogWarning("Wave spawning already in progress.");
                 return;
             }
 
-            Vector3 spawnPosition = spawnPoint.position + Vector3.up * spawnHeightOffset;
-            
-            GameObject enemy = Instantiate(entry.enemyPrefab, spawnPosition, spawnPoint.rotation);
-            
-            // Apply difficulty multipliers from wave
-            float difficultyMod = WaveManager.Instance.GetCurrentDifficultyMultiplier();
-            float healthMod = currentWaveConfig.healthMultiplier * difficultyMod;
-            float damageMod = currentWaveConfig.damageMultiplier * difficultyMod;
-            float speedMod = currentWaveConfig.speedMultiplier * Mathf.Sqrt(difficultyMod);
-
-            // TODO: Apply stats modifiers when enemy stat system is implemented
-            
-            EnemySpawned?.Invoke(enemy);
+            activeWaveEnemies.Clear();
+            spawnCoroutine = StartCoroutine(SpawnWaveRoutine(waveEntry, difficultyMultiplier, isEmergency));
         }
 
-        private Transform GetValidSpawnPoint()
+        /// <summary>
+        /// Stop current wave spawning.
+        /// </summary>
+        public void StopSpawning()
         {
-            List<Transform> validPoints = new List<Transform>();
-
-            foreach (var point in spawnPoints)
+            if (spawnCoroutine != null)
             {
-                if (!Physics.CheckSphere(point.position, spawnValidationRadius, spawnCollisionMask))
+                StopCoroutine(spawnCoroutine);
+            }
+            isSpawning = false;
+            activeWaveEnemies.Clear();
+        }
+
+        private IEnumerator SpawnWaveRoutine(WaveEntry waveEntry, float difficultyMultiplier, bool isEmergency)
+        {
+            isSpawning = true;
+
+            // Cap enemies for performance
+            int totalToSpawn = Mathf.Min(waveEntry.TotalEnemyCount, maxEnemiesPerWave);
+            
+            // Queue of enemies to spawn
+            Queue<WaveSpawnData> spawnQueue = new Queue<WaveSpawnData>();
+            
+            // Add base enemies
+            for (int i = 0; i < waveEntry.fastWeakCount; i++)
+                spawnQueue.Enqueue(new WaveSpawnData(EnemyArchetype.FastWeak, false));
+            for (int i = 0; i < waveEntry.slowStrongCount; i++)
+                spawnQueue.Enqueue(new WaveSpawnData(EnemyArchetype.SlowStrong, false));
+            for (int i = 0; i < waveEntry.rangedCount; i++)
+                spawnQueue.Enqueue(new WaveSpawnData(EnemyArchetype.Ranged, false));
+            
+            // Add elite enemies
+            for (int i = 0; i < waveEntry.eliteFastWeakCount; i++)
+                spawnQueue.Enqueue(new WaveSpawnData(EnemyArchetype.FastWeak, true));
+            for (int i = 0; i < waveEntry.eliteSlowStrongCount; i++)
+                spawnQueue.Enqueue(new WaveSpawnData(EnemyArchetype.SlowStrong, true));
+            for (int i = 0; i < waveEntry.eliteRangedCount; i++)
+                spawnQueue.Enqueue(new WaveSpawnData(EnemyArchetype.Ranged, true));
+
+            // Shuffle spawn queue for variety
+            ShuffleQueue(spawnQueue);
+
+            // Spawn enemies with intervals
+            int spawned = 0;
+            while (spawnQueue.Count > 0 && spawned < maxEnemiesPerWave)
+            {
+                WaveSpawnData spawnData = spawnQueue.Dequeue();
+                SpawnEnemy(spawnData, difficultyMultiplier);
+                spawned++;
+
+                // Variable spawn interval
+                float interval = Random.Range(minSpawnInterval, maxSpawnInterval);
+                yield return new WaitForSeconds(interval);
+            }
+
+            isSpawning = false;
+        }
+
+        /// <summary>
+        /// Spawn a single enemy with given parameters.
+        /// </summary>
+        private void SpawnEnemy(WaveSpawnData data, float difficultyMultiplier)
+        {
+            if (enemyManager == null)
+            {
+                Debug.LogError("No EnemyManager found for spawning.");
+                return;
+            }
+
+            // Spawn at random position around player
+            GameObject enemy = enemyManager.SpawnEnemyRandom(data.archetype);
+            
+            if (enemy != null)
+            {
+                activeWaveEnemies.Add(enemy);
+                
+                // Mark as elite if applicable
+                if (data.isElite)
                 {
-                    validPoints.Add(point);
+                    MarkAsElite(enemy, difficultyMultiplier);
                 }
-            }
+                else
+                {
+                    // Apply difficulty scaling to regular enemies
+                    ApplyDifficultyScaling(enemy, difficultyMultiplier);
+                }
 
-            if (validPoints.Count == 0)
-            {
-                return spawnPoints[Random.Range(0, spawnPoints.Count)];
+                // Register for death tracking
+                RegisterEnemyDeathHandler(enemy);
             }
-
-            return validPoints[Random.Range(0, validPoints.Count)];
         }
 
-        private int CalculateTotalEnemyCount(WaveConfig waveConfig)
+        /// <summary>
+        /// Mark enemy as elite with enhanced stats.
+        /// </summary>
+        private void MarkAsElite(GameObject enemy, float difficultyMultiplier)
         {
-            int total = 0;
-            foreach (var entry in waveConfig.enemies)
+            // Apply both elite multiplier (1.5x) and difficulty
+            float eliteMultiplier = 1.5f;
+            float combinedMultiplier = difficultyMultiplier * eliteMultiplier;
+
+            var hitDetection = enemy.GetComponent<HitDetection>();
+            if (hitDetection != null)
             {
-                total += entry.count;
+                hitDetection.maxHealth = Mathf.Round(hitDetection.maxHealth * eliteMultiplier);
+                hitDetection.currentHealth = hitDetection.maxHealth;
             }
-            return total;
+
+            var attacker = enemy.GetComponent<Attacker>();
+            if (attacker != null)
+            {
+                attacker.damage = Mathf.Round(attacker.damage * eliteMultiplier);
+            }
+
+            var ai = enemy.GetComponent<EnemyAI>();
+            if (ai != null)
+            {
+                ai.moveSpeed *= 1.1f; // Slightly faster
+            }
+
+            // Visual indication of elite (optional: add glow or size increase)
+            enemy.transform.localScale *= 1.2f;
         }
 
-        public float GetSpawnProgress()
+        /// <summary>
+        /// Apply difficulty scaling to enemy stats.
+        /// </summary>
+        private void ApplyDifficultyScaling(GameObject enemy, float multiplier)
         {
-            return totalEnemiesToSpawn > 0 ? (float)enemiesSpawned / totalEnemiesToSpawn : 0f;
+            if (SciFiRogueLite.Campaign.DifficultyManager.Instance != null)
+            {
+                SciFiRogueLite.Campaign.DifficultyManager.Instance.ApplyDifficultyToEnemy(enemy, 
+                    WaveManager.Instance != null ? WaveManager.Instance.currentLevel : 1);
+            }
         }
 
+        /// <summary>
+        /// Register handler for enemy death to track wave completion.
+        /// </summary>
+        private void RegisterEnemyDeathHandler(GameObject enemy)
+        {
+            var health = enemy.GetComponent<HitDetection>();
+            if (health != null)
+            {
+                health.OnDeath += () => OnEnemyDeath(enemy);
+            }
+        }
+
+        /// <summary>
+        /// Handle enemy death - notify wave manager.
+        /// </summary>
+        private void OnEnemyDeath(GameObject enemy)
+        {
+            activeWaveEnemies.Remove(enemy);
+
+            if (WaveManager.Instance != null)
+            {
+                WaveManager.Instance.OnEnemyKilled();
+            }
+        }
+
+        /// <summary>
+        /// Shuffle spawn queue for varied enemy placement.
+        /// </summary>
+        private void ShuffleQueue(Queue<WaveSpawnData> queue)
+        {
+            List<WaveSpawnData> list = new List<WaveSpawnData>();
+            while (queue.Count > 0)
+            {
+                list.Add(queue.Dequeue());
+            }
+
+            // Fisher-Yates shuffle
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                WaveSpawnData temp = list[i];
+                list[i] = list[j];
+                list[j] = temp;
+            }
+
+            foreach (var item in list)
+            {
+                queue.Enqueue(item);
+            }
+        }
+
+        /// <summary>
+        /// Get count of active enemies from current wave.
+        /// </summary>
+        public int GetActiveWaveEnemyCount()
+        {
+            return activeWaveEnemies.Count;
+        }
+
+        /// <summary>
+        /// Check if currently spawning.
+        /// </summary>
         public bool IsSpawning()
         {
-            return spawningActive;
+            return isSpawning;
         }
 
-        private void OnDrawGizmosSelected()
+        /// <summary>
+        /// Data structure for wave spawning.
+        /// </summary>
+        private struct WaveSpawnData
         {
-            if (!drawSpawnGizmos) return;
+            public EnemyArchetype archetype;
+            public bool isElite;
 
-            Gizmos.color = Color.cyan;
-            
-            foreach (var point in spawnPoints)
+            public WaveSpawnData(EnemyArchetype arch, bool elite)
             {
-                if (point != null)
-                {
-                    Gizmos.DrawWireSphere(point.position, spawnValidationRadius);
-                    Gizmos.DrawLine(point.position, point.position + Vector3.up * spawnHeightOffset);
-                }
+                archetype = arch;
+                isElite = elite;
             }
         }
     }

@@ -1,58 +1,75 @@
 using UnityEngine;
-using System.Collections.Generic;
-using SciFiRogueLite.Combat;
+using System;
+using System.Collections;
 
 namespace SciFiRogueLite.Waves
 {
+    /// <summary>
+    /// Wave progression states.
+    /// </summary>
     public enum WaveState
     {
-        Idle,
-        Starting,
-        Spawning,
-        Active,
-        Completed,
-        Paused
+        Inactive,      // Not started
+        Starting,      // About to begin
+        Active,        // Enemies spawning/active
+        Clearing,      // Enemies being defeated
+        GracePeriod,   // Brief break between waves
+        Completed,     // All waves done
+        Emergency      // Emergency event active
     }
 
     /// <summary>
-    /// Hybrid wave system manager for fixed + endless modes.
+    /// Wave completion event data.
+    /// </summary>
+    public class WaveCompletedEventArgs : EventArgs
+    {
+        public int WaveNumber { get; set; }
+        public bool IsEmergency { get; set; }
+        public float DifficultyMultiplier { get; set; }
+    }
+
+    /// <summary>
+    /// Manages wave progression, state transitions, and coordinates with spawner.
+    /// Implements 5-wave progression per level with difficulty scaling.
     /// </summary>
     public class WaveManager : MonoBehaviour
     {
         public static WaveManager Instance { get; private set; }
 
-        [Header("Wave Settings")]
-        public LevelWaveCollection activeLevelWaves;
-        public int fixedWavesPerLevel = 5;
-        public float timeBetweenWaves = 5f;
-        public float waveCountdownDuration = 3f;
+        [Header("Configuration")]
+        [Tooltip("Wave configuration asset")]
+        public WaveConfig waveConfig;
 
-        [Header("References")]
-        public WaveSpawner waveSpawner;
-        public EnemyManager enemyManager;
+        [Header("Level Settings")]
+        [Tooltip("Current level number for difficulty scaling")]
+        public int currentLevel = 1;
+
+        [Tooltip("Maximum waves per level")]
+        public int maxWaves = 5;
 
         [Header("State")]
-        [SerializeField] private int currentWaveNumber = 0;
-        [SerializeField] private WaveState currentState = WaveState.Idle;
-        [SerializeField] private bool endlessModeActive = false;
-        [SerializeField] private float endlessDifficultyMultiplier = 1f;
-        [SerializeField] private float waveCountdown = 0f;
+        [Tooltip("Current wave number (1-based)")]
+        public int CurrentWave { get; private set; } = 0;
 
-        private WaveConfig currentWaveConfig;
-        private bool allEnemiesSpawned = false;
+        [Tooltip("Current wave state")]
+        public WaveState State { get; private set; } = WaveState.Inactive;
 
-        // Events
-        public event System.Action<int> OnWaveStarted;
-        public event System.Action<int> OnWaveCompleted;
-        public event System.Action<int> OnWaveCountdown;
-        public event System.Action OnLevelCompleted;
-        public event System.Action OnEndlessModeActivated;
+        [Tooltip("Enemies remaining in current wave")]
+        public int EnemiesRemaining { get; private set; } = 0;
 
-        public int CurrentWave => currentWaveNumber;
-        public WaveState CurrentState => currentState;
-        public bool IsEndlessMode => endlessModeActive;
-        public float WaveCountdown => waveCountdown;
-        public float DifficultyMultiplier => endlessModeActive ? endlessDifficultyMultiplier : 1f;
+        [Tooltip("Total enemies spawned this wave")]
+        public int EnemiesSpawnedThisWave { get; private set; } = 0;
+
+        [Tooltip("Is emergency event active")]
+        public bool IsEmergencyEvent { get; private set; } = false;
+
+        [Header("Events")]
+        public Action<int, WaveState> OnWaveStateChanged;
+        public Action<WaveCompletedEventArgs> OnWaveCompleted;
+        public Action<int> OnEnemiesRemainingChanged;
+
+        private WaveSpawner spawner;
+        private Coroutine waveCoroutine;
 
         private void Awake()
         {
@@ -68,183 +85,217 @@ namespace SciFiRogueLite.Waves
 
         private void Start()
         {
-            if (waveSpawner == null)
+            // Get or create spawner
+            spawner = GetComponent<WaveSpawner>();
+            if (spawner == null)
             {
-                waveSpawner = FindObjectOfType<WaveSpawner>();
-            }
-
-            if (enemyManager == null)
-            {
-                enemyManager = FindObjectOfType<EnemyManager>();
-            }
-        }
-
-        private void Update()
-        {
-            if (currentState == WaveState.Starting && waveCountdown > 0f)
-            {
-                waveCountdown -= Time.deltaTime;
-                OnWaveCountdown?.Invoke(Mathf.CeilToInt(waveCountdown));
-
-                if (waveCountdown <= 0f)
-                {
-                    BeginWave();
-                }
-            }
-
-            if (currentState == WaveState.Spawning || currentState == WaveState.Active)
-            {
-                CheckWaveCompletion();
+                spawner = gameObject.AddComponent<WaveSpawner>();
             }
         }
 
         /// <summary>
-        /// Start wave system for current level.
+        /// Start the wave sequence for a level.
         /// </summary>
-        public void StartWaves(LevelWaveCollection levelWaves = null)
+        public void StartWaves(int levelNumber = 1)
         {
-            if (levelWaves != null)
+            if (State != WaveState.Inactive && State != WaveState.Completed)
             {
-                activeLevelWaves = levelWaves;
-            }
-
-            currentWaveNumber = 0;
-            endlessModeActive = false;
-            endlessDifficultyMultiplier = 1f;
-            currentState = WaveState.Idle;
-
-            StartNextWave();
-        }
-
-        /// <summary>
-        /// Initiate transition to next wave
-        /// </summary>
-        private void StartNextWave()
-        {
-            currentWaveNumber++;
-            currentState = WaveState.Starting;
-            waveCountdown = waveCountdownDuration;
-
-            currentWaveConfig = GetWaveConfigForNumber(currentWaveNumber);
-        }
-
-        /// <summary>
-        /// Start actual wave spawning
-        /// </summary>
-        private void BeginWave()
-        {
-            currentState = WaveState.Spawning;
-            allEnemiesSpawned = false;
-
-            OnWaveStarted?.Invoke(currentWaveNumber);
-
-            if (endlessModeActive)
-            {
-                endlessDifficultyMultiplier *= 1.15f; // 15% difficulty increase per endless wave
-            }
-
-            waveSpawner.StartSpawningWave(currentWaveConfig);
-            waveSpawner.AllEnemiesSpawned += OnAllEnemiesSpawned;
-        }
-
-        private void OnAllEnemiesSpawned()
-        {
-            allEnemiesSpawned = true;
-            currentState = WaveState.Active;
-            waveSpawner.AllEnemiesSpawned -= OnAllEnemiesSpawned;
-        }
-
-        private void CheckWaveCompletion()
-        {
-            if (allEnemiesSpawned && enemyManager.GetAliveEnemyCount() == 0)
-            {
-                CompleteWave();
-            }
-        }
-
-        /// <summary>
-        /// Complete current wave.
-        /// </summary>
-        public void CompleteWave()
-        {
-            currentState = WaveState.Completed;
-            OnWaveCompleted?.Invoke(currentWaveNumber);
-
-            // Grant rewards
-            if (currentWaveConfig != null)
-            {
-                // TODO: Integrate with progression systems
-            }
-
-            if (!endlessModeActive && currentWaveNumber >= fixedWavesPerLevel)
-            {
-                OnLevelCompleted?.Invoke();
-                currentState = WaveState.Idle;
+                Debug.LogWarning("Waves already in progress.");
                 return;
             }
 
-            Invoke(nameof(StartNextWave), timeBetweenWaves);
+            currentLevel = levelNumber;
+            CurrentWave = 0;
+            State = WaveState.Starting;
+
+            // Load default config if none assigned
+            if (waveConfig == null)
+            {
+                waveConfig = WaveConfig.CreateDefault();
+            }
+
+            StartWaveSequence();
         }
 
         /// <summary>
-        /// Activate endless survival mode.
+        /// Stop all waves and reset.
         /// </summary>
-        public void ActivateEndlessMode()
+        public void StopWaves()
         {
-            endlessModeActive = true;
-            endlessDifficultyMultiplier = 1f + (currentWaveNumber * 0.1f);
-            OnEndlessModeActivated?.Invoke();
+            if (waveCoroutine != null)
+            {
+                StopCoroutine(waveCoroutine);
+            }
+            ResetWaveState();
         }
 
-        private WaveConfig GetWaveConfigForNumber(int waveNumber)
+        private void StartWaveSequence()
         {
-            if (endlessModeActive || activeLevelWaves == null || waveNumber > activeLevelWaves.waves.Count)
+            waveCoroutine = StartCoroutine(ProcessWaves());
+        }
+
+        private IEnumerator ProcessWaves()
+        {
+            for (int wave = 1; wave <= maxWaves; wave++)
             {
-                return GenerateProceduralEndlessWave(waveNumber);
+                CurrentWave = wave;
+                
+                // Check for emergency event (10% chance per wave)
+                bool isEmergency = ShouldTriggerEmergency();
+                IsEmergencyEvent = isEmergency;
+
+                State = WaveState.Starting;
+                OnWaveStateChanged?.Invoke(CurrentWave, State);
+
+                yield return new WaitForSeconds(1f);
+
+                // Spawn wave
+                State = WaveState.Active;
+                OnWaveStateChanged?.Invoke(CurrentWave, State);
+
+                WaveEntry waveEntry = waveConfig.GetWave(wave);
+                float difficultyMultiplier = GetWaveDifficultyMultiplier(wave);
+
+                // Apply emergency multipliers if active
+                if (isEmergency)
+                {
+                    waveEntry = ApplyEmergencyScaling(waveEntry);
+                    difficultyMultiplier *= waveConfig.emergencyEnemyMultiplier;
+                }
+
+                // Spawn enemies
+                EnemiesSpawnedThisWave = waveEntry.TotalEnemyCount;
+                EnemiesRemaining = EnemiesSpawnedThisWave;
+
+                spawner.SpawnWave(waveEntry, difficultyMultiplier, isEmergency);
+
+                // Wait for enemies to be cleared
+                while (EnemiesRemaining > 0)
+                {
+                    yield return null;
+                }
+
+                // Wave complete
+                State = WaveState.Clearing;
+                OnWaveStateChanged?.Invoke(CurrentWave, State);
+
+                var eventArgs = new WaveCompletedEventArgs
+                {
+                    WaveNumber = wave,
+                    IsEmergency = isEmergency,
+                    DifficultyMultiplier = difficultyMultiplier
+                };
+                OnWaveCompleted?.Invoke(eventArgs);
+
+                // Grace period before next wave
+                if (wave < maxWaves)
+                {
+                    State = WaveState.GracePeriod;
+                    OnWaveStateChanged?.Invoke(CurrentWave, State);
+
+                    float graceTime = waveConfig.gracePeriod;
+                    yield return new WaitForSeconds(graceTime);
+                }
+
+                IsEmergencyEvent = false;
             }
 
-            if (waveNumber == activeLevelWaves.waves.Count + 1 && activeLevelWaves.bossWave != null)
-            {
-                return activeLevelWaves.bossWave;
-            }
-
-            return activeLevelWaves.waves[waveNumber - 1];
+            // All waves complete
+            State = WaveState.Completed;
+            OnWaveStateChanged?.Invoke(CurrentWave, State);
         }
 
-        private WaveConfig GenerateProceduralEndlessWave(int waveNumber)
+        /// <summary>
+        /// Called when an enemy is killed.
+        /// </summary>
+        public void OnEnemyKilled()
         {
-            WaveConfig proceduralWave = ScriptableObject.CreateInstance<WaveConfig>();
-            proceduralWave.waveNumber = waveNumber;
-            proceduralWave.waveName = $"Endless Wave {waveNumber}";
-            proceduralWave.waveStartDelay = 2f;
-
-            int baseEnemyCount = 5 + (waveNumber / 2);
-            
-            // TODO: Implement proper procedural enemy selection based on biome and difficulty
-            
-            return proceduralWave;
-        }
-
-        public void PauseWaves()
-        {
-            if (currentState == WaveState.Spawning || currentState == WaveState.Active)
+            if (EnemiesRemaining > 0)
             {
-                currentState = WaveState.Paused;
-                waveSpawner.StopSpawning();
+                EnemiesRemaining--;
+                OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
             }
         }
 
-        public void ResumeWaves()
-        {
-            if (currentState == WaveState.Paused)
-            {
-                currentState = WaveState.Active;
-            }
-        }
-
+        /// <summary>
+        /// Get current difficulty multiplier for wave.
+        /// </summary>
         public float GetCurrentDifficultyMultiplier()
         {
-            return DifficultyMultiplier;
+            return GetWaveDifficultyMultiplier(CurrentWave);
+        }
+
+        /// <summary>
+        /// Calculate difficulty multiplier for a specific wave.
+        /// Base 1.0 + 15% per wave.
+        /// </summary>
+        private float GetWaveDifficultyMultiplier(int waveNumber)
+        {
+            float baseMultiplier = 1.0f;
+            float waveBonus = (waveNumber - 1) * waveConfig.baseDifficultyIncrease;
+            
+            // Apply level difficulty from DifficultyManager if available
+            float levelMultiplier = 1.0f;
+            if (SciFiRogueLite.Campaign.DifficultyManager.Instance != null)
+            {
+                levelMultiplier = SciFiRogueLite.Campaign.DifficultyManager.Instance.GetDifficultyForLevel(currentLevel);
+            }
+
+            return baseMultiplier + waveBonus + (levelMultiplier - 1f);
+        }
+
+        /// <summary>
+        /// Determine if emergency event should trigger.
+        /// </summary>
+        private bool ShouldTriggerEmergency()
+        {
+            return Random.value < waveConfig.emergencyEventChance;
+        }
+
+        /// <summary>
+        /// Apply emergency scaling to wave entry.
+        /// </summary>
+        private WaveEntry ApplyEmergencyScaling(WaveEntry original)
+        {
+            return new WaveEntry
+            {
+                waveNumber = original.waveNumber,
+                fastWeakCount = Mathf.RoundToInt(original.fastWeakCount * waveConfig.emergencyEnemyMultiplier),
+                slowStrongCount = Mathf.RoundToInt(original.slowStrongCount * waveConfig.emergencyEnemyMultiplier),
+                rangedCount = Mathf.RoundToInt(original.rangedCount * waveConfig.emergencyEnemyMultiplier),
+                eliteFastWeakCount = Mathf.RoundToInt(original.eliteFastWeakCount * waveConfig.emergencyEnemyMultiplier),
+                eliteSlowStrongCount = Mathf.RoundToInt(original.eliteSlowStrongCount * waveConfig.emergencyEnemyMultiplier),
+                eliteRangedCount = Mathf.RoundToInt(original.eliteRangedCount * waveConfig.emergencyEnemyMultiplier),
+                difficultyBonus = original.difficultyBonus + 0.3f,
+                gracePeriod = original.gracePeriod
+            };
+        }
+
+        private void ResetWaveState()
+        {
+            CurrentWave = 0;
+            State = WaveState.Inactive;
+            EnemiesRemaining = 0;
+            EnemiesSpawnedThisWave = 0;
+            IsEmergencyEvent = false;
+        }
+
+        /// <summary>
+        /// Get progress percentage (0-1) for current wave.
+        /// </summary>
+        public float GetWaveProgress()
+        {
+            if (EnemiesSpawnedThisWave == 0) return 0f;
+            float killed = EnemiesSpawnedThisWave - EnemiesRemaining;
+            return killed / (float)EnemiesSpawnedThisWave;
+        }
+
+        /// <summary>
+        /// Check if all waves are completed.
+        /// </summary>
+        public bool IsWavesCompleted()
+        {
+            return State == WaveState.Completed;
         }
     }
 }

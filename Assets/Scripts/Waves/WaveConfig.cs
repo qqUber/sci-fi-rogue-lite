@@ -4,54 +4,184 @@ using System.Collections.Generic;
 namespace SciFiRogueLite.Waves
 {
     /// <summary>
-    /// Enemy entry configuration for wave composition
+    /// Enemy type classification for wave spawning.
+    /// </summary>
+    public enum WaveEnemyType
+    {
+        Base,    // Regular enemies
+        Elite    // Elite enemies - harder, better rewards
+    }
+
+    /// <summary>
+    /// Configuration for a single wave.
     /// </summary>
     [System.Serializable]
-    public struct WaveEnemyEntry
+    public class WaveEntry
     {
-        public GameObject enemyPrefab;
-        public int count;
-        public float spawnDelay;
-        public bool isElite;
+        [Header("Wave Info")]
+        public int waveNumber;
+        
+        [Header("Enemy Counts")]
+        [Tooltip("Number of FastWeak enemies")]
+        public int fastWeakCount = 0;
+        
+        [Tooltip("Number of SlowStrong enemies")]
+        public int slowStrongCount = 0;
+        
+        [Tooltip("Number of Ranged enemies")]
+        public int rangedCount = 0;
+        
+        [Header("Elite Enemies")]
+        [Tooltip("Number of FastWeak elite enemies")]
+        public int eliteFastWeakCount = 0;
+        
+        [Tooltip("Number of SlowStrong elite enemies")]
+        public int eliteSlowStrongCount = 0;
+        
+        [Tooltip("Number of Ranged elite enemies")]
+        public int eliteRangedCount = 0;
+        
+        [Header("Wave Settings")]
+        [Tooltip("Additional difficulty multiplier for this wave")]
+        public float difficultyBonus = 0f;
+        
+        [Tooltip("Time in seconds between this wave and the next")]
+        public float gracePeriod = 3f;
+
+        /// <summary>
+        /// Get total enemy count for this wave.
+        /// </summary>
+        public int TotalEnemyCount => fastWeakCount + slowStrongCount + rangedCount + 
+                                      eliteFastWeakCount + eliteSlowStrongCount + eliteRangedCount;
     }
 
     /// <summary>
-    /// Single wave configuration asset
+    /// Wave configuration data asset containing wave definitions.
     /// </summary>
-    [CreateAssetMenu(fileName = "Wave_001", menuName = "Waves/Wave Configuration")]
+    [CreateAssetMenu(fileName = "WaveConfig", menuName = "SciFiRogueLite/Wave Configuration")]
     public class WaveConfig : ScriptableObject
     {
-        [Header("Wave Metadata")]
-        public int waveNumber;
-        public string waveName;
-        public bool isBossWave;
+        [Header("Wave Definitions")]
+        [Tooltip("Waves for this level configuration")]
+        public List<WaveEntry> waves = new List<WaveEntry>();
+
+        [Header("Global Settings")]
+        [Tooltip("Base difficulty multiplier increase per wave")]
+        public float baseDifficultyIncrease = 0.15f;
         
-        [Header("Timing")]
-        public float waveStartDelay = 2f;
-        public float minimumCompletionTime = 10f;
+        [Tooltip("Chance for emergency event (0-1)")]
+        public float emergencyEventChance = 0.1f;
+        
+        [Tooltip("Emergency event enemy multiplier")]
+        public float emergencyEnemyMultiplier = 2f;
+        
+        [Tooltip("Emergency event reward multiplier")]
+        public float emergencyRewardMultiplier = 2f;
+        
+        [Tooltip("Grace period between waves in seconds")]
+        public float gracePeriod = 3f;
 
-        [Header("Composition")]
-        public List<WaveEnemyEntry> enemies = new List<WaveEnemyEntry>();
+        /// <summary>
+        /// Get wave entry for specified wave number.
+        /// </summary>
+        public WaveEntry GetWave(int waveNumber)
+        {
+            if (waveNumber < 1 || waveNumber > waves.Count)
+            {
+                Debug.LogWarning($"Wave {waveNumber} out of range. Returning default.");
+                return CreateDefaultWave(waveNumber);
+            }
+            return waves[waveNumber - 1];
+        }
 
-        [Header("Difficulty Scaling")]
-        public float healthMultiplier = 1f;
-        public float damageMultiplier = 1f;
-        public float speedMultiplier = 1f;
+        /// <summary>
+        /// Create default wave for out-of-range requests.
+        /// </summary>
+        private WaveEntry CreateDefaultWave(int waveNumber)
+        {
+            // Scale difficulty based on wave number
+            int difficultyTier = Mathf.Max(0, (waveNumber - 1) / 3);
+            float scaleFactor = 1f + (difficultyTier * 0.25f);
 
-        [Header("Rewards")]
-        public int creditsReward = 0;
-        public int experienceReward = 0;
-        public bool dropItemReward;
-    }
+            return new WaveEntry
+            {
+                waveNumber = waveNumber,
+                fastWeakCount = Mathf.RoundToInt(3 * scaleFactor),
+                slowStrongCount = Mathf.RoundToInt(2 * scaleFactor),
+                rangedCount = Mathf.RoundToInt(1 * scaleFactor),
+                eliteFastWeakCount = waveNumber >= 3 ? 1 : 0,
+                difficultyBonus = (waveNumber - 1) * baseDifficultyIncrease
+            };
+        }
 
-    /// <summary>
-    /// Collection of waves for a complete level
-    /// </summary>
-    [CreateAssetMenu(fileName = "LevelWaves_01", menuName = "Waves/Level Wave Collection")]
-    public class LevelWaveCollection : ScriptableObject
-    {
-        public int levelNumber;
-        public List<WaveConfig> waves = new List<WaveConfig>();
-        public WaveConfig bossWave;
+        /// <summary>
+        /// Generate default 5-wave configuration.
+        /// </summary>
+        public static WaveConfig CreateDefault()
+        {
+            WaveConfig config = CreateInstance<WaveConfig>();
+            config.waves = new List<WaveEntry>
+            {
+                // Wave 1: 3 base enemies
+                new WaveEntry
+                {
+                    waveNumber = 1,
+                    fastWeakCount = 2,
+                    slowStrongCount = 1,
+                    rangedCount = 0,
+                    difficultyBonus = 0f,
+                    gracePeriod = 3f
+                },
+                // Wave 2: 5 base enemies
+                new WaveEntry
+                {
+                    waveNumber = 2,
+                    fastWeakCount = 2,
+                    slowStrongCount = 2,
+                    rangedCount = 1,
+                    difficultyBonus = 0.15f,
+                    gracePeriod = 3f
+                },
+                // Wave 3: 4 base + 1 elite
+                new WaveEntry
+                {
+                    waveNumber = 3,
+                    fastWeakCount = 2,
+                    slowStrongCount = 1,
+                    rangedCount = 1,
+                    eliteFastWeakCount = 1,
+                    difficultyBonus = 0.30f,
+                    gracePeriod = 3f
+                },
+                // Wave 4: 6 base + 1 elite
+                new WaveEntry
+                {
+                    waveNumber = 4,
+                    fastWeakCount = 3,
+                    slowStrongCount = 2,
+                    rangedCount = 1,
+                    eliteSlowStrongCount = 1,
+                    difficultyBonus = 0.45f,
+                    gracePeriod = 3f
+                },
+                // Wave 5: 5 base + 2 elite
+                new WaveEntry
+                {
+                    waveNumber = 5,
+                    fastWeakCount = 2,
+                    slowStrongCount = 2,
+                    rangedCount = 1,
+                    eliteFastWeakCount = 1,
+                    eliteRangedCount = 1,
+                    difficultyBonus = 0.60f,
+                    gracePeriod = 3f
+                }
+            };
+            config.baseDifficultyIncrease = 0.15f;
+            config.emergencyEventChance = 0.1f;
+            config.emergencyEnemyMultiplier = 2f;
+            config.emergencyRewardMultiplier = 2f;
+            return config;
+        }
     }
 }
