@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: milestone
 status: Ready to plan
-last_updated: "2026-04-05T09:58:47.091Z"
+last_updated: "2026-04-05T10:30:49.344Z"
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 17
-  completed_plans: 3
-  percent: 18
+  completed_plans: 5
+  percent: 29
 ---
 
 # State: Sci-Fi Rogue Lite

@@ -80,8 +80,8 @@ Plans:
 **Plans:** 2 plans created, 0/2 executed
 
 Plans:
-- [ ] 03-01-PLAN.md — Performance monitoring and frame rate limiting
-- [ ] 03-02-PLAN.md — UI scaling and controller navigation enhancement
+- [x] 03-01-PLAN.md — Performance monitoring and frame rate limiting
+- [x] 03-02-PLAN.md — UI scaling and controller navigation enhancement
 
 ---
 
