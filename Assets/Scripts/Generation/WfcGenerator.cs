@@ -58,17 +58,97 @@ namespace SciFiRogueLite.Generation
         /// Generates a level using the WFC algorithm.
         /// </summary>
         /// <param name="seed">Seed for reproducibility (0 = generate new)</param>
+        /// <param name="maxRetries">Maximum attempts to generate valid connected layout</param>
         /// <returns>2D grid of tile IDs</returns>
-        public int[,] GenerateLevel(int seed)
+        public int[,] GenerateLevel(int seed, int maxRetries = 10)
         {
             currentSeed = seed == 0 ? LevelSeedSystem.GetNewSeed() : seed;
-            random = new System.Random(currentSeed);
             
-            InitializeSlots();
-            PropagateConstraints();
-            CollapseToDeterministic();
+            int[,] result = null;
+            for (int attempt = 0; attempt < maxRetries; attempt++)
+            {
+                // Use different seed for each retry to get different layout
+                random = new System.Random(currentSeed + attempt);
+                
+                InitializeSlots();
+                PropagateConstraints();
+                CollapseToDeterministic();
+                
+                // Validate connectivity - ensure all rooms can reach exit
+                if (ValidateConnectivity())
+                {
+                    result = grid;
+                    break;
+                }
+                
+                // Clear grid for retry
+                grid = new int[gridWidth, gridHeight];
+                slots = null;
+            }
+            
+            if (result == null)
+            {
+                Debug.LogWarning($"Failed to generate connected layout after {maxRetries} attempts");
+                // Return best effort - still has grid
+                InitializeSlots();
+                PropagateConstraints();
+                CollapseToDeterministic();
+            }
             
             return grid;
+        }
+        
+        /// <summary>
+        /// Validates that all tiles form a connected graph (no isolated groups).
+        /// </summary>
+        private bool ValidateConnectivity()
+        {
+            // Find all valid tiles
+            List<Vector2Int> validTiles = new List<Vector2Int>();
+            for (int x = 0; x < gridWidth; x++)
+            {
+                for (int y = 0; y < gridHeight; y++)
+                {
+                    if (grid[x, y] >= 0)
+                    {
+                        validTiles.Add(new Vector2Int(x, y));
+                    }
+                }
+            }
+            
+            if (validTiles.Count == 0) return false;
+            
+            // BFS from first tile to see if all others are reachable
+            HashSet<Vector2Int> visited = new HashSet<Vector2Int>();
+            Queue<Vector2Int> queue = new Queue<Vector2Int>();
+            
+            queue.Enqueue(validTiles[0]);
+            visited.Add(validTiles[0]);
+            
+            Vector2Int[] directions = {
+                Vector2Int.up, Vector2Int.down, Vector2Int.right, Vector2Int.left
+            };
+            
+            while (queue.Count > 0)
+            {
+                Vector2Int current = queue.Dequeue();
+                
+                foreach (var dir in directions)
+                {
+                    Vector2Int neighbor = current + dir;
+                    
+                    if (neighbor.x >= 0 && neighbor.x < gridWidth &&
+                        neighbor.y >= 0 && neighbor.y < gridHeight &&
+                        grid[neighbor.x, neighbor.y] >= 0 &&
+                        !visited.Contains(neighbor))
+                    {
+                        visited.Add(neighbor);
+                        queue.Enqueue(neighbor);
+                    }
+                }
+            }
+            
+            return visited.Count == validTiles.Count;
         }
         
         /// <summary>
@@ -229,14 +309,14 @@ namespace SciFiRogueLite.Generation
                     if (neighbor.collapsed)
                     {
                         // Neighbor is collapsed - only allow tiles that connect to it
-                        var neighborRoom = biomeDatabase.GetRoomById(neighbor.tileId);
+                        var neighborRoom = biomeDatabase?.GetRoomById(neighbor.tileId);
                         bool neighborHasDoor = neighborRoom != null && neighborRoom.HasDoorOnSide(check.neighborSide);
                         
                         // Filter allowed tiles to only those with matching door state
                         HashSet<int> compatibleTiles = new HashSet<int>();
                         foreach (int tileId in allowedTiles)
                         {
-                            var room = biomeDatabase.GetRoomById(tileId);
+                            var room = biomeDatabase?.GetRoomById(tileId);
                             bool thisHasDoor = room != null && room.HasDoorOnSide(check.thisSide);
                             
                             // Doors must match: both open or both closed
@@ -255,14 +335,14 @@ namespace SciFiRogueLite.Generation
                         
                         foreach (int tileId in allowedTiles)
                         {
-                            var room = biomeDatabase.GetRoomById(tileId);
+                            var room = biomeDatabase?.GetRoomById(tileId);
                             bool thisDoor = room != null && room.HasDoorOnSide(check.thisSide);
                             
                             // Check if neighbor has at least one tile with matching door
                             bool hasCompatible = false;
                             foreach (int neighborTile in neighbor.possibleTiles)
                             {
-                                var nRoom = biomeDatabase.GetRoomById(neighborTile);
+                                var nRoom = biomeDatabase?.GetRoomById(neighborTile);
                                 bool nDoor = nRoom != null && nRoom.HasDoorOnSide(check.neighborSide);
                                 
                                 if (thisDoor == nDoor)

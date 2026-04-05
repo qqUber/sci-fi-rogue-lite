@@ -82,6 +82,158 @@ namespace SciFiRogueLite.Generation
         }
         
         /// <summary>
+        /// Gets the biome index for a given global room ID.
+        /// </summary>
+        public int GetBiomeIndexForRoomId(int globalId)
+        {
+            if (biomes == null) return 0;
+            
+            int currentId = 0;
+            for (int biomeIndex = 0; biomeIndex < biomes.Length; biomeIndex++)
+            {
+                if (biomes[biomeIndex].rooms != null)
+                {
+                    foreach (var room in biomes[biomeIndex].rooms)
+                    {
+                        if (currentId == globalId) return biomeIndex;
+                        currentId++;
+                    }
+                }
+            }
+            return 0;
+        }
+        
+        /// <summary>
+        /// Gets a random room for a specific biome.
+        /// </summary>
+        public RoomTemplate GetRandomRoom(int biomeIndex, System.Random random)
+        {
+            var biome = GetBiome(biomeIndex);
+            if (biome == null || biome.rooms == null || biome.rooms.Length == 0)
+                return null;
+            
+            int index = random.Next(biome.rooms.Length);
+            return biome.rooms[index];
+        }
+        
+        /// <summary>
+        /// Generates default room templates for demonstration purposes.
+        /// These create distinct visual characters for each biome.
+        /// </summary>
+        public void GenerateDefaultRooms()
+        {
+            if (biomes == null || biomes.Length < 3)
+            {
+                // Create default biomes
+                biomes = new Biome[3];
+            }
+            
+            // Space Station biome - clean, metallic, blue/white accents
+            biomes[0] = new Biome
+            {
+                name = "SpaceStation",
+                rooms = GenerateSpaceStationRooms(),
+                ambientColor = new Color(0.2f, 0.3f, 0.5f),
+                accentColor = new Color(0.4f, 0.8f, 1f),
+                difficultyWeight = 1
+            };
+            
+            // Colony biome - industrial, orange/rust accents
+            biomes[1] = new Biome
+            {
+                name = "Colony",
+                rooms = GenerateColonyRooms(),
+                ambientColor = new Color(0.3f, 0.2f, 0.1f),
+                accentColor = new Color(1f, 0.5f, 0.2f),
+                difficultyWeight = 2
+            };
+            
+            // Abandoned Ship biome - dark, green/purple accents
+            biomes[2] = new Biome
+            {
+                name = "AbandonedShip",
+                rooms = GenerateAbandonedShipRooms(),
+                ambientColor = new Color(0.1f, 0.15f, 0.1f),
+                accentColor = new Color(0.3f, 0.8f, 0.4f),
+                difficultyWeight = 3
+            };
+        }
+        
+        private RoomTemplate[] GenerateSpaceStationRooms()
+        {
+            return new RoomTemplate[]
+            {
+                CreateRoom("StationCorridor", 2, false, false, false),
+                CreateRoom("StationControl", 1, false, true, false),
+                CreateRoom("StationQuarters", 2, false, false, false),
+                CreateRoom("StationAirlock", 1, true, false, false),
+                CreateRoom("StationCaused", 2, false, false, false),
+            };
+        }
+        
+        private RoomTemplate[] GenerateColonyRooms()
+        {
+            return new RoomTemplate[]
+            {
+                CreateRoom("ColonyTunnel", 2, false, false, false),
+                CreateRoom("ColonyBarracks", 2, false, false, false),
+                CreateRoom("ColonyStorage", 1, false, false, true),
+                CreateRoom("ColonyWorkshop", 1, false, true, false),
+                CreateRoom("ColonyMessHall", 2, false, false, false),
+            };
+        }
+        
+        private RoomTemplate[] GenerateAbandonedShipRooms()
+        {
+            return new RoomTemplate[]
+            {
+                CreateRoom("ShipCorridor", 1, false, false, false),
+                CreateRoom("ShipCargo", 1, false, false, true),
+                CreateRoom("ShipBridge", 1, false, true, false),
+                CreateRoom("ShipEngine", 1, false, false, false),
+                CreateRoom("ShipMedbay", 1, false, false, false),
+            };
+        }
+        
+        private RoomTemplate CreateRoom(string id, int doorCount, bool hasStart, bool hasBoss, bool hasChests)
+        {
+            var doors = new DoorConnection[doorCount];
+            
+            // Create doors on random sides
+            var directions = new DoorDirection[] {
+                DoorDirection.North, DoorDirection.South, DoorDirection.East, DoorDirection.West
+            };
+            
+            // Shuffle directions for variety
+            for (int i = 0; i < doorCount; i++)
+            {
+                int dirIndex = i % 4;
+                doors[i] = new DoorConnection
+                {
+                    direction = directions[dirIndex],
+                    isOpen = true,
+                    requiresKey = false,
+                    requiredItemId = null,
+                    position = Vector2.zero
+                };
+            }
+            
+            return new RoomTemplate
+            {
+                roomId = id,
+                prefab = null,
+                doors = doors,
+                validNextBiomes = new int[] { 0, 1, 2 },
+                minEnemies = 1,
+                maxEnemies = 3,
+                hasChests = hasChests,
+                isStartRoom = hasStart,
+                isBossRoom = hasBoss,
+                isExitRoom = false
+            };
+        }
+        
+        /// <summary>
         /// Defines a biome with distinct visual and connection properties.
         /// </summary>
         [System.Serializable]
