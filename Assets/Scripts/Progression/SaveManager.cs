@@ -2,6 +2,8 @@ using UnityEngine;
 using System.IO;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
+using SciFiRogueLite.Achievements;
+using SciFiRogueLite.Secrets;
 
 namespace SciFiRogueLite.Progression
 {
@@ -186,6 +188,106 @@ namespace SciFiRogueLite.Progression
             {
                 File.Delete(path);
                 Debug.Log("[SaveManager] Checkpoint cleared");
+            }
+        }
+
+        #endregion
+
+        #region Achievement Save
+
+        public AchievementSaveData achievementData = new AchievementSaveData();
+
+        /// <summary>
+        /// Save achievement progress.
+        /// </summary>
+        public void SaveAchievementData(AchievementSaveData data)
+        {
+            achievementData = data;
+            string json = JsonUtility.ToJson(data, true);
+            string path = Path.Combine(SavePath, "save_achievements.json");
+
+            try
+            {
+                File.WriteAllText(path, json);
+                Debug.Log($"[SaveManager] Achievement data saved");
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"[SaveManager] Failed to save achievements: {e.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Load achievement progress.
+        /// </summary>
+        public AchievementSaveData LoadAchievementData()
+        {
+            string path = Path.Combine(SavePath, "save_achievements.json");
+
+            if (!File.Exists(path))
+            {
+                return null;
+            }
+
+            try
+            {
+                string json = File.ReadAllText(path);
+                return JsonUtility.FromJson<AchievementSaveData>(json);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"[SaveManager] Failed to load achievements: {e.Message}");
+                return null;
+            }
+        }
+
+        #endregion
+
+        #region Secret Save
+
+        public SecretSaveData secretData = new SecretSaveData();
+
+        /// <summary>
+        /// Save secret discovery progress.
+        /// </summary>
+        public void SaveSecretData(SecretSaveData data)
+        {
+            secretData = data;
+            string json = JsonUtility.ToJson(data, true);
+            string path = Path.Combine(SavePath, "save_secrets.json");
+
+            try
+            {
+                File.WriteAllText(path, json);
+                Debug.Log($"[SaveManager] Secret data saved");
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"[SaveManager] Failed to save secrets: {e.Message}");
+            }
+        }
+
+        ///         /// <summary>
+        /// Load secret discovery progress.
+        /// </summary>
+        public SecretSaveData LoadSecretData()
+        {
+            string path = Path.Combine(SavePath, "save_secrets.json");
+
+            if (!File.Exists(path))
+            {
+                return null;
+            }
+
+            try
+            {
+                string json = File.ReadAllText(path);
+                return JsonUtility.FromJson<SecretSaveData>(json);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"[SaveManager] Failed to load secrets: {e.Message}");
+                return null;
             }
         }
 

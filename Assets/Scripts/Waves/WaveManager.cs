@@ -68,6 +68,9 @@ namespace SciFiRogueLite.Waves
         public Action<WaveCompletedEventArgs> OnWaveCompleted;
         public Action<int> OnEnemiesRemainingChanged;
 
+        // Achievement-specific event: (waveNumber, isEndless)
+        public Action<int, bool> OnWaveComplete;
+
         private WaveSpawner spawner;
         private Coroutine waveCoroutine;
 
@@ -186,6 +189,9 @@ namespace SciFiRogueLite.Waves
                     DifficultyMultiplier = difficultyMultiplier
                 };
                 OnWaveCompleted?.Invoke(eventArgs);
+
+                // Notify achievement system
+                OnWaveComplete?.Invoke(wave, false);
 
                 // Grace period before next wave
                 if (wave < maxWaves)

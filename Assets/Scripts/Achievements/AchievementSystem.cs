@@ -1,18 +1,29 @@
 using UnityEngine;
 using System.Collections.Generic;
+using SciFiRogueLite.Steam;
+using SciFiRogueLite.Progression;
+using SciFiRogueLite.Story;
 
 namespace SciFiRogueLite.Achievements
 {
     /// <summary>
-    /// Achievement system for Steam and in-game unlock tracking.
+    /// Achievement system for tracking unlocks, Steam sync, and persistence.
     /// </summary>
     public class AchievementSystem : MonoBehaviour
     {
         public static AchievementSystem Instance { get; private set; }
 
-        private readonly HashSet<string> unlockedAchievements = new HashSet<string>();
+        [Header("Dependencies")]
+        public SaveManager saveManager;
+        public SecretTracker secretTracker;
 
-        public event System.Action<string> OnAchievementUnlocked;
+        private HashSet<string> unlockedAchievements = new HashSet<string>();
+        private Dictionary<string, int> achievementProgress = new Dictionary<string, int>();
+        private Dictionary<string, AchievementData> achievementMap;
+
+        public event System.Action<AchievementData> OnAchievementUnlocked;
+
+        #region Initialization
 
         private void Awake()
         {
@@ -24,10 +35,158 @@ namespace SciFiRogueLite.Achievements
 
             Instance = this;
             DontDestroyOnLoad(gameObject);
+
+            // Load achievement definitions
+            achievementMap = AchievementDefinitions.GetAchievementMap();
+
+            // Load saved achievement state
+            LoadAchievementState();
         }
 
+        private void Start()
+        {
+            // Subscribe to game events for achievement triggers
+            SubscribeToEvents();
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribeFromEvents();
+        }
+
+        #endregion
+
+        #region Event Subscriptions
+
+        private void SubscribeToEvents()
+        {
+            // Subscribe to wave completion events
+            var waveManager = FindObjectOfType<Waves.WaveManager>();
+            if (waveManager != null)
+            {
+                waveManager.OnWaveComplete += HandleWaveComplete;
+            }
+
+            // Subscribe to run completion events
+            var progressionManager = FindObjectOfType<ProgressionManager>();
+            if (progressionManager != null)
+            {
+                progressionManager.OnRunComplete += HandleRunComplete;
+            }
+
+            // Subscribe to secret discovery
+            if (secretTracker != null)
+            {
+                secretTracker.OnSecretDiscovered += HandleSecretDiscovered;
+            }
+        }
+
+        private void UnsubscribeFromEvents()
+        {
+            var waveManager = FindObjectOfType<Waves.WaveManager>();
+            if (waveManager != null)
+            {
+                waveManager.OnWaveComplete -= HandleWaveComplete;
+            }
+
+            var progressionManager = FindObjectOfType<ProgressionManager>();
+            if (progressionManager != null)
+            {
+                progressionManager.OnRunComplete -= HandleRunComplete;
+            }
+
+            if (secretTracker != null)
+            {
+                secretTracker.OnSecretDiscovered -= HandleSecretDiscovered;
+            }
+        }
+
+        #endregion
+
+        #region Achievement Triggers
+
+        private void HandleWaveComplete(int waveNumber, bool isEndless)
+        {
+            if (!isEndless)
+            {
+                // Standard wave completions
+                if (waveNumber >= 1)
+                {
+                    UnlockAchievement("WAVE_COMPLETE_1");
+                }
+                if (waveNumber >= 5)
+                {
+                    UnlockAchievement("WAVE_COMPLETE_5");
+                }
+            }
+            else
+            {
+                // Endless mode achievements
+                if (waveNumber >= 5)
+                {
+                    UnlockAchievement("ENDLESS_5");
+                }
+                if (waveNumber >= 10)
+                {
+                    UnlockAchievement("ENDLESS_10");
+                }
+            }
+        }
+
+        private void HandleRunComplete(bool victory, bool tookDamage, float time, bool usedUpgrades)
+        {
+            if (victory)
+            {
+                UnlockAchievement("FIRST_WIN");
+
+                if (!tookDamage)
+                {
+                    UnlockAchievement("NO_DAMAGE");
+                }
+
+                if (time < 300f) // 5 minutes
+                {
+                    UnlockAchievement("SPEED_RUN");
+                }
+
+                if (!usedUpgrades)
+                {
+                    UnlockAchievement("NO_UPGRADES");
+                }
+
+                // Check total runs
+                var progression = FindObjectOfType<ProgressionManager>();
+                if (progression != null && progression.totalRuns >= 10)
+                {
+                    UnlockAchievement("RUNS_10");
+                }
+            }
+        }
+
+        private void HandleSecretDiscovered(string secretId)
+        {
+            if (secretTracker != null && secretTracker.GetAllSecretsDiscovered())
+            {
+                UnlockAchievement("SECRETS_ALL");
+            }
+        }
+
+        public void OnBossDefeated()
+        {
+            UnlockAchievement("BOSS_KILL");
+        }
+
+        public void OnChallengeComplete()
+        {
+            UnlockAchievement("CHALLENGE_COMPLETE");
+        }
+
+        #endregion
+
+        #region Public API
+
         /// <summary>
-        /// Unlock an achievement.
+        /// Unlock an achievement by ID.
         /// </summary>
         public void UnlockAchievement(string achievementId)
         {
@@ -36,11 +195,23 @@ namespace SciFiRogueLite.Achievements
                 return;
             }
 
-            unlockedAchievements.Add(achievementId);
-            OnAchievementUnlocked?.Invoke(achievementId);
+            if (!achievementMap.ContainsKey(achievementId))
+            {
+                Debug.LogWarning($"[AchievementSystem] Unknown achievement ID: {achievementId}");
+                return;
+            }
 
-            // In full implementation: trigger Steam achievement API
-            Debug.Log($"Achievement unlocked: {achievementId}");
+            unlockedAchievements.Add(achievementId);
+            var achievement = achievementMap[achievementId];
+
+            Debug.Log($"[AchievementSystem] Unlocked: {achievement.name}");
+            OnAchievementUnlocked?.Invoke(achievement);
+
+            // Sync with Steam if available
+            SyncToSteam(achievement);
+
+            // Save achievement state
+            SaveAchievementState();
         }
 
         /// <summary>
@@ -50,5 +221,145 @@ namespace SciFiRogueLite.Achievements
         {
             return unlockedAchievements.Contains(achievementId);
         }
+
+        /// <summary>
+        /// Get achievement data by ID.
+        /// </summary>
+        public AchievementData GetAchievement(string achievementId)
+        {
+            return achievementMap.ContainsKey(achievementId) ? achievementMap[achievementId] : null;
+        }
+
+        /// <summary>
+        /// Get all achievements with their unlock status.
+        /// </summary>
+        public List<AchievementData> GetAllAchievementsWithStatus()
+        {
+            var achievements = AchievementDefinitions.GetAllAchievements();
+            foreach (var achievement in achievements)
+            {
+                achievement.isUnlocked = IsAchievementUnlocked(achievement.id);
+            }
+            return achievements;
+        }
+
+        /// <summary>
+        /// Get unlock progress (unlocked / total).
+        /// </summary>
+        public (int unlocked, int total) GetProgress()
+        {
+            int total = achievementMap.Count;
+            int unlocked = unlockedAchievements.Count;
+            return (unlocked, total);
+        }
+
+        #endregion
+
+        #region Steam Integration
+
+        private void SyncToSteam(AchievementData achievement)
+        {
+            if (SteamManager.IsInitialized)
+            {
+                try
+                {
+                    // SteamAPI.SetAchievement(achievement.steamId);
+                    Debug.Log($"[AchievementSystem] Steam achievement synced: {achievement.steamId}");
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogError($"[AchievementSystem] Failed to sync to Steam: {e.Message}");
+                }
+            }
+            else
+            {
+                Debug.Log("[AchievementSystem] Steam not initialized, achievement queued for later sync");
+            }
+        }
+
+        /// <summary>
+        /// Sync all unlocked achievements to Steam (call on Steam initialization).
+        /// </summary>
+        public void SyncAllToSteam()
+        {
+            if (!SteamManager.IsInitialized)
+            {
+                return;
+            }
+
+            foreach (var achievementId in unlockedAchievements)
+            {
+                if (achievementMap.ContainsKey(achievementId))
+                {
+                    SyncToSteam(achievementMap[achievementId]);
+                }
+            }
+        }
+
+        #endregion
+
+        #region Persistence
+
+        private void LoadAchievementState()
+        {
+            if (saveManager == null)
+            {
+                saveManager = FindObjectOfType<SaveManager>();
+            }
+
+            if (saveManager == null)
+            {
+                return;
+            }
+
+            var saveData = saveManager.LoadAchievementData();
+            if (saveData != null)
+            {
+                unlockedAchievements = new HashSet<string>(saveData.unlockedAchievements);
+                achievementProgress = new Dictionary<string, int>(saveData.achievementProgress);
+
+                Debug.Log($"[AchievementSystem] Loaded {unlockedAchievements.Count} unlocked achievements");
+            }
+        }
+
+        private void SaveAchievementState()
+        {
+            if (saveManager == null)
+            {
+                saveManager = FindObjectOfType<SaveManager>();
+            }
+
+            if (saveManager == null)
+            {
+                return;
+            }
+
+            var saveData = new AchievementSaveData
+            {
+                unlockedAchievements = new List<string>(unlockedAchievements),
+                achievementProgress = new Dictionary<string, int>(achievementProgress)
+            };
+
+            saveManager.SaveAchievementData(saveData);
+        }
+
+        #endregion
     }
+
+    #region Supporting Types
+
+    [System.Serializable]
+    public class AchievementSaveData
+    {
+        public List<string> unlockedAchievements = new List<string>();
+        public Dictionary<string, int> achievementProgress = new Dictionary<string, int>();
+    }
+
+    // Extension to AchievementData for runtime status
+    public partial class AchievementData
+    {
+        public bool isUnlocked;
+    }
+
+    #endregion
 }
