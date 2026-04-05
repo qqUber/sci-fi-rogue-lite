@@ -89,5 +89,33 @@ Plans:
 | 2. AI Differentiators | 0/3 | Planned    |  |
 | 3. Steam Deck Polish | 0/2 | Pending | - |
 
+---
+
+## Phase 6: Waves, Challenges, Secrets & Achievements
+
+**Goal:** Implement endgame systems including progressive enemy waves, endless survival mode, challenge modifiers, achievements, and secret tracking.
+
+**Depends on:** Phase 5
+
+**Requirements:** WAVE-01 through WAVE-05, ACH-01 through ACH-03, SEC-01 (9 total)
+
+**Success Criteria** (what must be TRUE):
+
+1. **Each level has 5 progressive enemy waves** with increasing difficulty and elite spawns
+2. **Endless survival mode activates after wave 5 completion** with exponential difficulty scaling
+3. **Challenge modifiers are available** to customize run difficulty and rewards
+4. **Achievement system tracks progress** and syncs with Steam
+5. **Secret discoveries are tracked** without revealing content before discovery
+
+**Plans:** 3 plans created, 0/3 executed
+
+Plans:
+- [ ] 06-01-PLAN.md — Wave system implementation
+- [ ] 06-02-PLAN.md — Endless mode & challenge modifiers
+- [ ] 06-03-PLAN.md — Achievements & secret tracking
+
+---
+
 *Roadmap created: 2026-04-04*
-*Next: `/gsd-plan-phase 2` to plan the AI differentiators phase*
+*Updated: 2026-04-05*
+*Next: `/gsd-execute-phase 6` to execute endgame phase*
