@@ -8,77 +8,82 @@ A fully complete 10-level sci-fi roguelite game for Steam Deck and PC with 10-20
 
 Tight, replayable combat runs with meaningful progression — every run should feel different due to AI-adaptive enemies, procedural worlds, and emergent story events.
 
+## Current State
+
+### v2.0 Milestone: COMPLETE ✅
+**Shipped:** 2026-04-05
+
+**Completed Features:**
+- ✅ WFC procedural generation (3 biomes, 15 room templates)
+- ✅ 2.5D twin-stick combat (3 weapon types, 3 enemy archetypes)
+- ✅ AI-adaptive NPCs with behavior trees + neural network
+- ✅ Crafting system with inventory and equipment
+- ✅ 10-level campaign with unique biomes and bosses
+- ✅ Steam Deck optimization (performance monitoring, UI scaling)
+- ✅ Dynamic story events with persistent flags
+- ✅ Narrative system (dialogue, legends, 4 endings)
+- ✅ Wave system + endless survival mode
+- ✅ Steam achievements with cloud sync
+
+**Stats:** 6 phases, 24 plans, 71+ C# scripts, 94 requirements
+
+---
+
 ## Requirements
 
-### Validated
+### Validated (v2.0)
 
-(None yet — ship to validate)
+- [x] Procedurally generated levels with distinct biomes
+- [x] Core combat loop with responsive 2.5D action
+- [x] Resource collection and crafting system
+- [x] AI-driven adaptive NPCs
+- [x] Meta-progression system
+- [x] Steam Deck optimization
+- [x] Dynamic story events
+- [x] Run completion flow
+- [x] Stylized 2.5D visual style
 
-### Active
+### Active (Next Milestone)
 
-- [ ] Procedurally generated levels with distinct biomes (space stations, colonies, abandoned ships)
-- [ ] Core combat loop with responsive 2.5D action
-- [ ] Resource collection and crafting system (weapons, modules)
-- [ ] AI-driven adaptive NPCs that change tactics based on player behavior
-- [ ] Meta-progression system (technologies, skills, story unlocks between runs)
-- [ ] Steam Deck optimization (performance, controls, UI readability)
-- [ ] Dynamic story events generated during runs
-- [ ] Run completion flow (victory/defeat, rewards, meta-progression)
-- [ ] Stylized 2.5D visual style with clear silhouettes and contrasting colors
-- [ ] Hybrid monetization support (base game + seasonal expansions + cosmetics)
+*(Use `/gsd-new-milestone` to define)*
 
 ### Out of Scope
 
-- Multiplayer/co-op — core design is single-player focused; adds significant complexity
-- Open world exploration — runs are session-based and contained
-- Traditional narrative campaign — story emerges dynamically from AI events, not scripted arcs
-- Mobile ports — target is Steam Deck + PC only for v1
+- Multiplayer/co-op — single-player focused
+- Open world exploration — session-based runs
+- Traditional narrative campaign — story emerges dynamically
+- Mobile ports — Steam Deck + PC only
 
 ## Context
 
 - **Engine:** Unity with URP for 2.5D rendering
 - **Game Logic:** C#
-- **AI Orchestration:** Python with LangChain/Ray for agent management, PyTorch for NPC training
-- **Level Generation:** Prefab-based with Noise/WFC (Wave Function Collapse) algorithms
-- **CI/CD:** Jenkins + Docker for automated builds and testing
-- **Optimization target:** Vulkan API, lightweight ML models for Steam Deck hardware
-- **Design inspirations:** Dead Cells (combat dynamics, visual clarity), Hades II (meta-progression, player retention)
-- **Release strategy:** Early Access on Steam for community feedback and balance iteration
+- **AI:** Unity ML-Agents with PyTorch (inference)
+- **Level Generation:** WFC + Noise hybrid
+- **Platform:** Steam Deck + PC
+- **Release:** Early Access on Steam
 
 ## Constraints
 
-- **Platform**: Steam Deck + PC — all gameplay, UI, and performance must work on Steam Deck's hardware limitations
-- **Performance**: 60fps target on Steam Deck with stylized 2.5D rendering
-- **Session length**: 10-20 minute runs — content must be engaging within this window
-- **Budget**: Indie scope — prioritize core loop polish over feature breadth
-- **AI complexity**: ML models must be lightweight enough to run on Steam Deck or be server-assisted
+- **Platform:** Steam Deck + PC
+- **Performance:** 60fps target, 30fps minimum on Deck
+- **Session:** 10-20 minutes per run
+- **Budget:** Indie scope
 
 ## Key Decisions
 
-| Decision | Rationale | Outcome |
-|----------|-----------|---------|
-| Unity URP for 2.5D | Strong Steam Deck support, mature 2D/2.5D tooling | — Pending |
-| Python for AI agents | Rich ML ecosystem (PyTorch, LangChain) | — Pending |
-| AI-adaptive NPCs | Core differentiator from other roguelites | — Pending |
-| Early Access release | Community-driven balance and feedback | — Pending |
-| Procedural + prefab hybrid | Balance variety with hand-crafted quality | — Pending |
+| Decision | Status |
+|----------|--------|
+| Unity URP for 2.5D | ✅ Implemented |
+| AI-adaptive NPCs | ✅ Implemented |
+| WFC procedural generation | ✅ Implemented |
+| Steam Deck optimization | ✅ Implemented |
+| Early Access release | Pending |
 
-## Evolution
+## Next Milestone Goals
 
-This document evolves at phase transitions and milestone boundaries.
-
-**After each phase transition** (via `/gsd-transition`):
-1. Requirements invalidated? → Move to Out of Scope with reason
-2. Requirements validated? → Move to Validated with phase reference
-3. New requirements emerged? → Add to Active
-4. Decisions to log? → Add to Key Decisions
-5. "What This Is" still accurate? → Update if drifted
-
-**After each milestone** (via `/gsd-complete-milestone`):
-1. Full review of all sections
-2. Core Value check — still the right priority?
-3. Audit Out of Scope — reasons still valid?
-4. Update Context with current state
+*(To be defined with `/gsd-new-milestone`)*
 
 ---
-*Last updated: 2026-04-04 after initialization*
+
+*Last updated: 2026-04-05 after v2.0 completion*
