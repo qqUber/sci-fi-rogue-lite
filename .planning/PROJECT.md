@@ -2,7 +2,7 @@
 
 ## What This Is
 
-A fast-paced sci-fi roguelite game for Steam Deck and PC where players explore auto-generated space stations, colonies, and abandoned ships in short 10-20 minute sessions. Players fight adaptive AI-driven NPCs that change tactics, collect resources, craft weapons and modules, and progress their character between runs — blending the meta-progression depth of Hades II with the dynamic 2.5D combat readability of Dead Cells.
+A fully complete 10-level sci-fi roguelite game for Steam Deck and PC with 10-20 minute sessions per level. Features legends, story, NPCs, enemy waves, challenges, secrets, easter eggs, achievements, and full replayable campaign. Blends the meta-progression depth of Hades II with the dynamic 2.5D combat readability of Dead Cells.
 
 ## Core Value
 

@@ -1,80 +1,54 @@
+---
+gsd_state_version: 1.0
+milestone: v2.0
+milestone_name: Full Complete Game
+status: planning
+last_updated: "2026-04-05T02:07:12.479Z"
+progress:
+  total_phases: 6
+  completed_phases: 1
+  total_plans: 20
+  completed_plans: 3
+  percent: 15
+---
+
 # State: Sci-Fi Rogue Lite
 
-**Initialized:** 2026-04-04
+**Milestone Updated:** 2026-04-05 to v2.0 Full Game
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-04-04)
+See: .planning/PROJECT.md (updated 2026-04-05)
 
-**Core value:** Tight, replayable combat runs with meaningful progression — every run should feel different due to AI-adaptive enemies, procedural worlds, and emergent story events.
+**Core value:** Fully complete 10-level roguelite with legends, story, NPCs, waves, challenges, secrets, easter eggs, achievements. 10-20 minute sessions per level.
 
-## Current Phase
+## Completed Phase
 
-**Phase 1: Core Loop Foundation** — Complete
+✅ **Phase 1: Core Loop Foundation** — Complete
+- 3/3 plans executed
+- 19 core scripts implemented
+- WFC level generation, combat system, meta-progression all functional
 
-Context: `.planning/phases/01-core-loop/01-CONTEXT.md`
-Decisions: 17 captured across 5 areas (Procedural Gen, Combat, Progression, Input, Visual)
-
-### Execution
-
-**Plan P1-ProcGen:** Complete (5/5 scripts created)
-- WfcGenerator.cs: Core WFC algorithm with constraint propagation
-- BiomeRoomDatabase.cs: Room templates for 3 biomes with door connections
-- ConnectivityValidator.cs: BFS path validation
-- NoiseDetailGenerator.cs: Perlin noise detail placement
-- LevelSeedSystem.cs: Deterministic seed management
-
-**Plan P2-Combat:** Complete (7/7 scripts created)
-- PlayerController.cs: WASD movement, mouse aim, left-click attack
-- WeaponSystem.cs: Weapon base class + 3 weapon types (melee, ranged, explosive)
-- EnemyManager.cs: Spawning and archetype management
-- HitDetection.cs: Collision-based damage with iframes
-- CombatFeedbackFX.cs: Damage numbers, hit flash, knockback
-- CameraFollow.cs: Orthographic follow with dead zone
-- InputMapper.cs: PC (WASD+click) and Deck (dual-stick) abstraction
-
-**Plan P3-Progression:** Complete (7/7 scripts created)
-- ProgressionManager.cs: Tracks meta + run progress
-- SkillTreeData.cs: Branching skill tree (Combat/Defense/Utility)
-- CurrencySystem.cs: Single Scrap resource system
-- SaveManager.cs: JSON meta + checkpoint saves
-- HubUI.cs: Upgrade interface, run start
-- HUD.cs: In-run health, weapon, scrap display
-- RunScaler.cs: Difficulty scaling with zone breakpoints
-
-### Completed Tasks
-
-| Task | Status | Commit |
-|------|--------|--------|
-| P1-ProcGen scripts | Done | 93e866e |
-| P2-Combat scripts | Done | d9476c2 |
-| P3-Progression scripts | Done | 0e374f0 |
-
-## Roadmap
+## Upcoming Phases
 
 | Phase | Name | Status | Requirements |
 |-------|------|--------|--------------|
-| 1 | Core Loop Foundation | ◆◆◆ Done | 30 reqs |
 | 2 | AI Differentiators | Planned | 12 reqs |
-| 3 | Steam Deck Polish | Pending | 2 reqs |
+| 3 | Steam Deck Polish | Planned | 2 reqs |
+| 4 | 10-Level Campaign + Bosses | Planning | 5 reqs |
+| 5 | Story, NPCs & Legends | Planning | 10 reqs |
+| 6 | Waves, Challenges, Secrets & Achievements | Planning | 20 reqs |
 
-## Notes
+## New Milestone Scope
 
-- Coarse granularity (3 phases)
-- All v1 requirements mapped ✓
-- Config: YOLO mode, parallel execution
-- Phase 1 context: 17 decisions captured, dual-stick controls, WFC+Noise generation, skill tree progression
-- All three plans in Phase 1 have been implemented and committed
+**Total Requirements:** 94
+**Completed:** 30 (Phase 1)
+**Remaining:** 64
 
-### Phase Mapping
+## Next Steps
 
-**Phase 1 (30 reqs):** LOOP-01 through LOOP-06, PROC-01 through PROC-05, COMB-01 through COMB-06, PROG-01 through PROG-05, VIS-01 through VIS-04, DECK-03, DECK-04
-
-**Phase 2 (12 reqs):** AI-01 through AI-04, CRAFT-01 through CRAFT-04, STORY-01 through STORY-04
-
-**Phase 3 (2 reqs):** DECK-01, DECK-02
+Execute: `/gsd-discuss-phase 2` to begin planning AI Differentiators phase
+Or: `/gsd-discuss-phase 4` to skip ahead to campaign content
 
 ---
-
-*State updated: 2026-04-04*
-*Next: `/gsd-plan-phase 2` to plan the AI differentiators phase*
+*State updated: 2026-04-05 for v2.0 milestone*

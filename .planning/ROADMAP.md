@@ -1,14 +1,19 @@
 # Roadmap: Sci-Fi Rogue Lite
 
 **Created:** 2026-04-04
-**Granularity:** Coarse (3 phases)
-**Coverage:** 47/47 v1 requirements mapped
+**Updated:** 2026-04-05
+**Milestone:** v2.0 - Full Complete Game
+**Granularity:** Coarse (6 phases)
+**Coverage:** 94 total requirements mapped
 
 ## Phases
 
 - [x] **Phase 1: Core Loop Foundation** - Foundational roguelite loop with procedural levels, combat, and meta-progression
 - [ ] **Phase 2: AI Differentiators** - Unique AI NPCs, crafting system, and dynamic story events
 - [ ] **Phase 3: Steam Deck Polish** - Platform optimization and ship-ready polish
+- [ ] **Phase 4: 10-Level Campaign + Bosses** - Full level progression, biomes, and boss encounters
+- [ ] **Phase 5: Story, NPCs & Legends** - Narrative, characters, dialogues, and world lore
+- [ ] **Phase 6: Waves, Challenges, Secrets & Achievements** - Enemy waves, challenge modes, secrets, easter eggs, achievement system
 
 ---
 

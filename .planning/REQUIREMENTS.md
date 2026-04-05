@@ -76,28 +76,65 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **DECK-03**: Controls are functional on Deck hardware
 - [ ] **DECK-04**: Quick resume/save functionality
 
-## v2 Requirements
+## v2.0 - Full Game Release Requirements
 
-Deferred to future release. Tracked but not in current roadmap.
+**Milestone: Complete 10-Level Game with all features**
 
-### Multiplayer
+### Level Progression
+- [ ] **LVL-01**: 10 distinct levels with increasing difficulty
+- [ ] **LVL-02**: Each level is a complete 10-20 minute run
+- [ ] **LVL-03**: Unique biome and theme for each level
+- [ ] **LVL-04**: Level boss encounters at level end
+- [ ] **LVL-05**: Unlock gates between levels through progression
 
-- **MULT-01**: Co-op mode for runs
-- **MULT-02**: Leaderboards
-- **MULT-03**: Shared progression
+### Enemy Wave System
+- [ ] **WAVE-01**: Progressive enemy waves within each level
+- [ ] **WAVE-02**: Wave difficulty scaling with time and player performance
+- [ ] **WAVE-03**: Wave completion rewards and breaks
+- [ ] **WAVE-04**: Elite enemy spawns at higher waves
+- [ ] **WAVE-05**: Emergency wave events with increased risk/reward
 
-### Additional Content
+### Story & Legends
+- [ ] **STORY-05**: Overarching narrative spanning all 10 levels
+- [ ] **STORY-06**: Legend characters with backstories and lore
+- [ ] **STORY-07**: Environmental storytelling through level design
+- [ ] **STORY-08**: Audio logs and narrative collectibles
+- [ ] **STORY-09**: Multiple ending paths based on player choices
 
-- **CONT-01**: Additional biomes
-- **CONT-02**: New enemy types
-- **CONT-03**: Expanded story arcs
-- **CONT-04**: Additional weapon types
+### NPC System
+- [ ] **NPC-01**: Friendly NPCs in hub and levels
+- [ ] **NPC-02**: Merchant NPCs for trading and upgrades
+- [ ] **NPC-03**: Quest givers with level-specific objectives
+- [ ] **NPC-04**: NPC allies that assist in combat temporarily
+- [ ] **NPC-05**: Dialogue system with branching conversations
 
-### Cosmetics
+### Challenges & Game Modes
+- [ ] **CHAL-01**: Daily and weekly challenge runs
+- [ ] **CHAL-02**: Level-specific challenge objectives
+- [ ] **CHAL-03**: Hard mode unlocks after first completion
+- [ ] **CHAL-04**: Speed run challenges with leaderboards
+- [ ] **CHAL-05**: No-hit run challenges and achievements
 
-- **COSM-01**: Character skins
-- **COSM-02**: Weapon visual effects
-- **COSM-03**: UI themes
+### Secrets & Easter Eggs
+- [ ] **SECR-01**: Hidden rooms in every level
+- [ ] **SECR-02**: Secret weapons and items
+- [ ] **SECR-03**: Easter egg references and meta content
+- [ ] **SECR-04**: Unlockable secret levels
+- [ ] **SECR-05**: Hidden achievement paths
+
+### Achievements System
+- [ ] **ACH-01**: Steam achievement integration (50+ achievements)
+- [ ] **ACH-02**: Progression achievements for level completion
+- [ ] **ACH-03**: Challenge achievements for difficult tasks
+- [ ] **ACH-04**: Secret achievements for discoveries
+- [ ] **ACH-05**: Perfect run, speed run, and mastery achievements
+
+### Legacy v2 Features (Deferred / Optional)
+| Feature | Status |
+|---------|--------|
+| Multiplayer/co-op | Deferred to v2.1 |
+| Leaderboards | Included in Challenges |
+| Cosmetics | Included in Secrets |
 
 ## Out of Scope
 
