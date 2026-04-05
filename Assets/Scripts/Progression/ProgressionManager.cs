@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
+using SciFiRogueLite.Combat;
 
 namespace SciFiRogueLite.Progression
 {
@@ -21,6 +22,9 @@ namespace SciFiRogueLite.Progression
 
         [Header("Skill Tree")]
         public SkillTreeData skillTree;
+        
+        [Header("Player Stats")]
+        public PlayerStats playerStats;
 
         [Header("Run State")]
         public int currentZone;

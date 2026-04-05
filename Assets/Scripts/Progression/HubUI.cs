@@ -1,11 +1,14 @@
 using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
-using UnityEngine.SceneManagement;
-using SciFiRogueLite.Progression;
+using System.Collections.Generic;
+using SciFiRogueLite.Combat;
 
-namespace SciFiRogueLite.UI
+namespace SciFiRogueLite.Progression
 {
+    /// <summary>
+    /// Hub UI for skill tree and starting runs.
+    /// </summary>
+    public class HubUI : MonoBehaviour
+    {
     /// <summary>
     /// Hub screen UI for skill tree, scrap display, and run start.
     /// Visual style: High contrast, pixel-friendly, minimal chrome.
@@ -177,9 +180,65 @@ namespace SciFiRogueLite.UI
                 if (node != null && CurrencySystem.Instance.SpendScrap(node.cost))
                 {
                     skillTree.UnlockNode(nodeId);
+                    
+                    // Apply skill effect to player stats
+                    ApplySkillEffect(node.effect);
+                    
                     SaveManager.Instance?.SaveMeta();
                     RefreshDisplay();
                 }
+            }
+        }
+
+        /// <summary>
+        /// Apply a skill effect to player stats.
+        /// </summary>
+        private void ApplySkillEffect(SkillTreeData.SkillEffect effect)
+        {
+            if (effect == null) return;
+            
+            var playerStats = ProgressionManager.Instance?.playerStats;
+            if (playerStats == null) return;
+
+            var statType = ConvertEffectToStat(effect.type);
+            var modifier = new StatModifier
+            {
+                statType = statType,
+                type = ModifierType.Flat,
+                value = effect.value,
+                source = effect.modifierId
+            };
+            
+            // Some effects are percentage-based
+            if (effect.type == SkillTreeData.SkillEffect.EffectType.AttackSpeed ||
+                effect.type == SkillTreeData.SkillEffect.EffectType.CritChance ||
+                effect.type == SkillTreeData.SkillEffect.EffectType.CritDamage)
+            {
+                modifier.type = ModifierType.Percent;
+            }
+            
+            playerStats.AddModifier(modifier);
+            Debug.Log($"Applied skill effect: {effect.type} = {effect.value}");
+        }
+
+        private StatType ConvertEffectToStat(SkillTreeData.SkillEffect.EffectType effectType)
+        {
+            switch (effectType)
+            {
+                case SkillTreeData.SkillEffect.EffectType.DamageBoost:
+                case SkillTreeData.SkillEffect.EffectType.DefenseBoost:
+                    return StatType.Damage;
+                case SkillTreeData.SkillEffect.EffectType.AttackSpeed:
+                    return StatType.AttackSpeed;
+                case SkillTreeData.SkillEffect.EffectType.HealthMax:
+                    return StatType.Health;
+                case SkillTreeData.SkillEffect.EffectType.MoveSpeed:
+                    return StatType.MoveSpeed;
+                case SkillTreeData.SkillEffect.EffectType.CritChance:
+                case SkillTreeData.SkillEffect.EffectType.CritDamage:
+                    return StatType.CritChance;
+                default:
+                    return StatType.Damage;
             }
         }
 
