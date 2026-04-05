@@ -1,0 +1,22 @@
+{
+  "complete": false,
+  "phase": "01",
+  "plan_count": 9,
+  "summary_count": 0,
+  "incomplete_plans": [
+    "P1-ProcGen",
+    "P1-ProcGen-Wave2",
+    "P1-ProcGen-Wave3",
+    "P2-Combat",
+    "P2-Combat-Wave2",
+    "P2-Combat-Wave3",
+    "P3-Progression",
+    "P3-Progression-Wave2",
+    "P3-Progression-Wave3"
+  ],
+  "orphan_summaries": [],
+  "errors": [
+    "Plans without summaries: P1-ProcGen, P1-ProcGen-Wave2, P1-ProcGen-Wave3, P2-Combat, P2-Combat-Wave2, P2-Combat-Wave3, P3-Progression, P3-Progression-Wave2, P3-Progression-Wave3"
+  ],
+  "warnings": []
+}

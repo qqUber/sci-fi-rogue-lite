@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using SciFiRogueLite.Inventory;
 
 namespace SciFiRogueLite.Crafting
 {
@@ -11,7 +12,9 @@ namespace SciFiRogueLite.Crafting
     {
         public string recipeName;
         public string description;
+        [Header("Output")]
         public GameObject craftedItemPrefab;
+        public InventoryItem craftedInventoryItem;
         public List<MaterialRequirement> requiredMaterials;
         public bool isDiscovered;
     }

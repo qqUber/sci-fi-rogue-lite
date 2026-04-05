@@ -111,7 +111,7 @@ Plans:
 4. **Environmental storytelling integrates with procedural generation** — Levels contain dynamic lore elements
 5. **Multiple distinct endings are available** — At least 3 endings based on player choices across runs
 
-**Plans:** 3 plans created, 0/3 executed
+**Plans:** 1/3 plans executed
 
 Plans:
 - [ ] 05-01-PLAN.md — Core NPC & Dialogue System

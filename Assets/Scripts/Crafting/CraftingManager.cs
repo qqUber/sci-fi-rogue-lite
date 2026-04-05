@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using SciFiRogueLite.Inventory;
 
 namespace SciFiRogueLite.Crafting
 {
@@ -11,7 +12,8 @@ namespace SciFiRogueLite.Crafting
         [Header("Dependencies")]
         public MaterialSystem materialSystem;
         public RecipeDatabase recipeDatabase;
-        public Transform itemSpawnPoint;
+        [Header("Inventory")]
+        public InventoryManager inventoryManager;
 
         /// <summary>
         /// Try to craft an item using the specified recipe.
@@ -43,13 +45,33 @@ namespace SciFiRogueLite.Crafting
                 materialSystem.UseMaterial(requirement.material, requirement.amount);
             }
 
-            // Spawn crafted item
-            if (recipe.craftedItemPrefab != null && itemSpawnPoint != null)
+            // Add crafted item to inventory (if it's an InventoryItem)
+            if (recipe.craftedInventoryItem != null && inventoryManager != null)
             {
-                Instantiate(recipe.craftedItemPrefab, itemSpawnPoint.position, itemSpawnPoint.rotation);
+                inventoryManager.AddItem(recipe.craftedInventoryItem);
+                Debug.Log($"Successfully crafted: {recipe.recipeName} (added to inventory)");
+            }
+            // Fallback: spawn prefab if no InventoryItem
+            else if (recipe.craftedItemPrefab != null)
+            {
+                var spawnPoint = GetComponent<Transform>();
+                if (spawnPoint == null)
+                {
+                    var player = GameObject.FindGameObjectWithTag("Player");
+                    spawnPoint = player?.transform;
+                }
+                if (spawnPoint != null)
+                {
+                    Instantiate(recipe.craftedItemPrefab, spawnPoint.position, spawnPoint.rotation);
+                }
+                Debug.Log($"Successfully crafted: {recipe.recipeName} (spawned)");
+            }
+            else
+            {
+                Debug.LogWarning($"Recipe {recipe.recipeName} has no item to produce");
+                return false;
             }
 
-            Debug.Log($"Successfully crafted: {recipe.recipeName}");
             return true;
         }
 
