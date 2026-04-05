@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: milestone
 status: Ready to plan
-last_updated: "2026-04-05T10:30:49.344Z"
+last_updated: "2026-04-05T18:06:59.790Z"
 progress:
-  total_phases: 4
+  total_phases: 6
   completed_phases: 2
-  total_plans: 17
-  completed_plans: 5
-  percent: 29
+  total_plans: 20
+  completed_plans: 7
+  percent: 35
 ---
 
 # State: Sci-Fi Rogue Lite
@@ -34,11 +34,12 @@ See: .planning/PROJECT.md (updated 2026-04-05)
 
 | Phase | Name | Status | Requirements |
 |-------|------|--------|--------------|
+| 1 | Core Loop Foundation | Complete | 30 reqs |
 | 2 | AI Differentiators | Planned | 12 reqs |
 | 3 | Steam Deck Polish | Planned | 2 reqs |
-| 4 | 10-Level Campaign + Bosses | Planning | 5 reqs |
+| 4 | 10-Level Campaign + Bosses | Complete | 5 reqs |
 | 5 | Story, NPCs & Legends | Planning | 10 reqs |
-| 6 | Waves, Challenges, Secrets & Achievements | Planning | 20 reqs |
+| 6 | Waves, Challenges, Secrets & Achievements | In Progress | 20 reqs |
 
 ## New Milestone Scope
 
