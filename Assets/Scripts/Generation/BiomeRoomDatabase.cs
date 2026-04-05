@@ -195,6 +195,14 @@ namespace SciFiRogueLite.Generation
             }
             
             /// <summary>
+            /// Checks if this room has a door on the specified side index (0=North, 1=South, 2=East, 3=West).
+            /// </summary>
+            public bool HasDoorOnSide(int sideIndex)
+            {
+                return HasDoor((DoorDirection)sideIndex);
+            }
+            
+            /// <summary>
             /// Gets the number of open connections.
             /// </summary>
             public int OpenDoorCount()

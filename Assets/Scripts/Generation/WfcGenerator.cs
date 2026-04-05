@@ -204,18 +204,82 @@ namespace SciFiRogueLite.Generation
         /// </summary>
         private void GetNeighborConstraints(int x, int y, HashSet<int> allowedTiles)
         {
-            // For each direction, check what tiles can connect
-            // N, S, E, W connection compatibility
+            // Start with all possible tiles
+            allowedTiles.UnionWith(slots[x, y].possibleTiles);
             
-            // TODO: Implement adjacency rules from roomRules JSON
-            // This would check door compatibility between adjacent rooms
-            
-            // Default: all tiles allowed if no constraints
-            if (allowedTiles.Count == 0)
+            // Define direction pairs (we check opposite direction for neighbor)
+            var directionChecks = new (Vector2Int dir, int thisSide, int neighborSide)[]
             {
-                foreach (var tile in slots[x, y].possibleTiles)
+                (Vector2Int.up, 0, 1),    // This tile's North <-> Neighbor's South
+                (Vector2Int.down, 1, 0),  // This tile's South <-> Neighbor's North
+                (Vector2Int.right, 2, 3), // This tile's East <-> Neighbor's West
+                (Vector2Int.left, 3, 2)   // This tile's West <-> Neighbor's East
+            };
+            
+            // Check each neighbor
+            foreach (var check in directionChecks)
+            {
+                int nx = x + check.dir.x;
+                int ny = y + check.dir.y;
+                
+                if (nx >= 0 && nx < gridWidth && ny >= 0 && ny < gridHeight)
                 {
-                    allowedTiles.Add(tile);
+                    var neighbor = slots[nx, ny];
+                    
+                    if (neighbor.collapsed)
+                    {
+                        // Neighbor is collapsed - only allow tiles that connect to it
+                        var neighborRoom = biomeDatabase.GetRoomById(neighbor.tileId);
+                        bool neighborHasDoor = neighborRoom != null && neighborRoom.HasDoorOnSide(check.neighborSide);
+                        
+                        // Filter allowed tiles to only those with matching door state
+                        HashSet<int> compatibleTiles = new HashSet<int>();
+                        foreach (int tileId in allowedTiles)
+                        {
+                            var room = biomeDatabase.GetRoomById(tileId);
+                            bool thisHasDoor = room != null && room.HasDoorOnSide(check.thisSide);
+                            
+                            // Doors must match: both open or both closed
+                            if (thisHasDoor == neighborHasDoor)
+                            {
+                                compatibleTiles.Add(tileId);
+                            }
+                        }
+                        
+                        allowedTiles.IntersectWith(compatibleTiles);
+                    }
+                    else if (neighbor.possibleTiles.Count > 0)
+                    {
+                        // Neighbor not collapsed - find intersection of possible door states
+                        HashSet<int> possibleTiles = new HashSet<int>();
+                        
+                        foreach (int tileId in allowedTiles)
+                        {
+                            var room = biomeDatabase.GetRoomById(tileId);
+                            bool thisDoor = room != null && room.HasDoorOnSide(check.thisSide);
+                            
+                            // Check if neighbor has at least one tile with matching door
+                            bool hasCompatible = false;
+                            foreach (int neighborTile in neighbor.possibleTiles)
+                            {
+                                var nRoom = biomeDatabase.GetRoomById(neighborTile);
+                                bool nDoor = nRoom != null && nRoom.HasDoorOnSide(check.neighborSide);
+                                
+                                if (thisDoor == nDoor)
+                                {
+                                    hasCompatible = true;
+                                    break;
+                                }
+                            }
+                            
+                            if (hasCompatible)
+                            {
+                                possibleTiles.Add(tileId);
+                            }
+                        }
+                        
+                        allowedTiles.IntersectWith(possibleTiles);
+                    }
                 }
             }
         }
@@ -293,10 +357,57 @@ namespace SciFiRogueLite.Generation
         /// </summary>
         private void PropagateCollapse(int x, int y, int tileId)
         {
-            // Propagate to N, S, E, W neighbors
-            // They can now only accept tiles compatible with this one
+            // Queue for constraint propagation
+            Queue<Vector2Int> propagationQueue = new Queue<Vector2Int>();
+            propagationQueue.Enqueue(new Vector2Int(x, y));
             
-            // TODO: Implement actual propagation based on door connections
+            while (propagationQueue.Count > 0)
+            {
+                var pos = propagationQueue.Dequeue();
+                var slot = slots[pos.x, pos.y];
+                
+                if (!slot.collapsed) continue;
+                
+                // Check all 4 directions
+                var directions = new Vector2Int[] {
+                    Vector2Int.up, Vector2Int.down, Vector2Int.right, Vector2Int.left
+                };
+                
+                foreach (var dir in directions)
+                {
+                    int nx = pos.x + dir.x;
+                    int ny = pos.y + dir.y;
+                    
+                    if (nx >= 0 && nx < gridWidth && ny >= 0 && ny < gridHeight)
+                    {
+                        var neighbor = slots[nx, ny];
+                        if (neighbor.collapsed) continue;
+                        
+                        int previousCount = neighbor.possibleTiles.Count;
+                        
+                        // Reduce neighbor constraints based on this collapsed slot
+                        HashSet<int> allowed = new HashSet<int>();
+                        GetNeighborConstraints(nx, ny, allowed);
+                        
+                        if (allowed.Count > 0)
+                        {
+                            neighbor.possibleTiles.IntersectWith(allowed);
+                        }
+                        
+                        // If possibilities were reduced, add neighbor to queue
+                        if (neighbor.possibleTiles.Count < previousCount)
+                        {
+                            propagationQueue.Enqueue(new Vector2Int(nx, ny));
+                        }
+                        
+                        // If only one possibility left, collapse it
+                        if (neighbor.possibleTiles.Count == 1 && !neighbor.collapsed)
+                        {
+                            CollapseSlot(nx, ny);
+                        }
+                    }
+                }
+            }
         }
         
         /// <summary>
