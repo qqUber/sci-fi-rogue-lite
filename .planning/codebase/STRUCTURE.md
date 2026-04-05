@@ -1,96 +1,71 @@
-# Codebase Structure
-
-**Analysis Date:** 2026-04-04
+# Project Structure
 
 ## Directory Layout
 
 ```
 sci-fi-rogue-lite/
-├── Assets/                   # Unity project assets
-│   └── Scripts/              # All C# source code
-│       ├── Combat/           # Combat-related systems
-│       ├── Generation/       # Procedural level generation
-│       └── Progression/      # Player progression and persistence
-├── .planning/                # GSD planning documents
-│   └── codebase/             # Codebase analysis documents
-├ .git/                       # Git version control
-└── AGENTS.md                 # Project-specific agent instructions
+├── Assets/
+│   ├── Scripts/              # All C# game code
+│   │   ├── AI/               # NPC behavior, ML agents
+│   │   ├── Accessibility/     # Accessibility features
+│   │   ├── Achievements/     # Achievement system
+│   │   ├── Audio/            # Audio management
+│   │   ├── Bosses/           # Boss entities
+│   │   ├── Campaign/         # Level/campaign management
+│   │   ├── Challenges/       # Challenge modes
+│   │   ├── Combat/           # Combat systems (player, weapons, enemies)
+│   │   ├── Crafting/         # Crafting and recipes
+│   │   ├── Editor/           # Editor utilities
+│   │   ├── Generation/       # Procedural generation (WFC, noise)
+│   │   ├── Logging/          # Structured logging
+│   │   ├── Modding/          # Mod support
+│   │   ├── Monitoring/       # Health monitoring
+│   │   ├── Networking/       # Network features (placeholder)
+│   │   ├── Performance/      # Performance optimization
+│   │   ├── Platform/         # Steam Deck specific
+│   │   ├── Progression/      # Saves, skills, progression
+│   │   ├── Reliability/      # Crash recovery
+│   │   ├── SRE/              # Site reliability
+│   │   ├── Secrets/          # Easter eggs
+│   │   ├── Steam/            # Steam integration
+│   │   ├── Story/            # Narrative, events, dialogue, quests
+│   │   ├── UI/               # User interface components
+│   │   ├── Waves/            # Wave management
+│   │   └── Tests/            # Test scripts
+│   ├── Scenes/               # Unity scene files
+│   ├── Prefabs/              # Reusable game objects
+│   ├── Resources/            # Runtime-loadable assets
+│   └── Art/                  # Sprites, materials, shaders
+├── Scripts/                  # Standalone scripts (root level)
+├── .planning/                # GSD planning artifacts
+│   ├── codebase/            # This mapping
+│   ├── phases/              # Phase plans
+│   └── research/            # Research findings
+└── .kilo/                   # GSD internal config
 ```
 
-## Directory Purposes
+## Key Locations
 
-**[Assets/Scripts/Combat]:**
-- Purpose: Combat mechanics, player controls, weapon systems, enemy behavior
-- Contains: PlayerController, WeaponSystem, EnemyManager, HitDetection, input handling, visual feedback
-- Key files: `PlayerController.cs`, `WeaponSystem.cs`, `EnemyManager.cs`, `InputMapper.cs`
-
-**[Assets/Scripts/Generation]:**
-- Purpose: Procedural level generation and validation
-- Contains: WfcGenerator (Wave Function Collapse), ConnectivityValidator, LevelSeedSystem, NoiseDetailGenerator, BiomeRoomDatabase
-- Key files: `WfcGenerator.cs`, `ConnectivityValidator.cs`, `BiomeRoomDatabase.cs`
-
-**[Assets/Scripts/Progression]:**
-- Purpose: Player progression, save systems, UI, and run management
-- Contains: ProgressionManager, CurrencySystem, SaveManager, SkillTreeData, HUD, HubUI, RunScaler
-- Key files: `ProgressionManager.cs`, `SaveManager.cs`, `CurrencySystem.cs`, `HUD.cs`
-
-## Key File Locations
-
-**Entry Points:**
-- `Assets/Scripts/Combat/PlayerController.cs`: Main player input and movement handling
-- `Assets/Scripts/Generation/WfcGenerator.cs`: Procedural level generation entry point
-- `Assets/Scripts/Progression/ProgressionManager.cs`: Manages overall game progression and run state
-
-**Configuration:**
-- `Assets/Scripts/Generation/BiomeRoomDatabase.cs`: Defines room types and generation rules
-- `Assets/Scripts/Progression/SkillTreeData.cs`: Defines available player upgrades and skills
-- Inspector-exposed fields in all MonoBehaviour scripts for tuning parameters
-
-**Core Logic:**
-- `Assets/Scripts/Combat/WeaponSystem.cs`: Weapon firing and projectile behavior
-- `Assets/Scripts/Combat/HitDetection.cs`: Collision detection and damage application
-- `Assets/Scripts/Generation/ConnectivityValidator.cs`: Ensures generated levels are solvable
-- `Assets/Scripts/Combat/EnemyManager.cs`: Enemy spawning and AI behavior
-
-**Testing:**
-- No formal test directory detected - appears to rely on manual validation and Unity play mode
+| Path | Purpose |
+|------|---------|
+| `Assets/Scripts/Combat/` | Player, weapons, enemies, input |
+| `Assets/Scripts/Progression/` | Save system, skill tree, currency |
+| `Assets/Scripts/Generation/` | WFC procedural generation |
+| `Assets/Scripts/Story/` | Events, dialogue, quests |
+| `Assets/Scripts/Platform/SteamDeckOptimizer.cs` | Deck-specific code |
 
 ## Naming Conventions
 
-**Files:**
-- PascalCase matching class name: `PlayerController.cs` contains `public class PlayerController`
-- Descriptive names indicating responsibility: `ConnectivityValidator.cs`, `CurrencySystem.cs`
+- **Files:** PascalCase (`PlayerController.cs`, `WaveManager.cs`)
+- **Classes:** PascalCase (`public class PlayerController`)
+- **Methods:** PascalCase (`void Update()`, `public void TakeDamage()`)
+- **Private fields:** camelCase with underscore prefix (`_moveSpeed`, `_rb`)
+- **Constants:** PascalCase (`MAX_SPEED`, `DEFAULT_HEALTH`)
+- **Namespaces:** PascalCase with dots (`SciFiRogueLite.Combat`)
 
-**Directories:**
-- Feature-based grouping: Combat/, Generation/, Progression/
-- PascalCase folder names matching C# namespace conventions
+## Module Organization
 
-## Where to Add New Code
-
-**New Feature:**
-- Primary code: Add to appropriate feature folder (`Assets/Scripts/[Feature]/`)
-- Tests: No formal test structure; would add validation methods in relevant managers
-
-**New Component/Module:**
-- Implementation: `Assets/Scripts/[Feature]/[NewComponent].cs` following existing patterns
-- Example: New weapon type → `Assets/Scripts/Combat/[WeaponName].cs` inheriting from Weapon base
-
-**Utilities:**
-- Shared helpers: Consider creating `Assets/Scripts/Utilities/` for cross-cutting concerns
-- Current utilities are embedded within feature folders (e.g., input abstraction in Combat/)
-
-## Special Directories
-
-**[Assets/]:**
-- Purpose: Unity project container - all game assets, scenes, and scripts
-- Generated: Mixed (some assets imported, some generated in-editor)
-- Committed: Yes (except Library/ and Temp/ which are gitignored)
-
-**[.planning/codebase/]:**
-- Purpose: GSD-generated codebase analysis documents
-- Generated: Yes (by GSD map-codebase command)
-- Committed: Yes (per project configuration)
-
----
-
-*Structure analysis: 2026-04-04*
+- **One class per file** — Standard Unity practice
+- **Namespace-based** — Organized by feature domain
+- **Monobehaviour inheritance** — Most classes extend MonoBehaviour
+- **ScriptableObjects** — Data-driven assets for configs

@@ -1,89 +1,51 @@
-# External Integrations
+# Integrations
 
-**Analysis Date:** 2026-04-04
+## External Services
 
-## APIs & External Services
+### Steam
+- **Purpose:** Steam Deck optimization, achievements, cloud saves
+- **Integration:** Steamworks.NET or official Steamworks SDK
+- **Key files:** `Assets/Scripts/Steam/SteamManager.cs`
+- **Features:** Achievements, cloud sync, controller detection
 
-**[AI/ML Services]:**
-- Unity ML-Agents - Reinforcement learning framework for AI behavior training
-  - SDK/Client: ML-Agents Python package (mlagents)
-  - Auth: None required (local training)
-- PyTorch - Deep learning framework for training neural networks
-  - SDK/Client: torch Python package
-  - Auth: None required (local computation)
-- LangChain 0.3+ - Agent orchestration for NPC decision-making
-  - SDK/Client: langchain Python package
-  - Auth: None required (local LLM inference or API keys for external LLMs)
-- ONNX Runtime - Enables inference of trained models in Unity
-  - SDK/Client: ONNX Runtime Unity package
-  - Auth: None required (local inference)
+### Unity Services (Optional)
+- **Unity Analytics** — Player behavior tracking
+- **Unity Cloud Build** — Automated builds
+- **Unity Engage** — Push notifications (future)
 
-## Data Storage
+## Databases
 
-**Databases:**
-- PlayerPrefs / Serialization - Local player data storage
-  - Connection: Built-in Unity PlayerPrefs and custom binary/json serialization
-  - Client: Custom SaveManager (Assets/Scripts/Progression/SaveManager.cs)
-- File System - Asset bundles, procedural generation caches
-  - Connection: Local filesystem access
-  - Client: Procedural generation systems, asset loading
+### Local Storage
+- **Type:** JSON files (Application.persistentDataPath)
+- **Save files:** `save_meta.json`, `save_checkpoint.json`
+- **Key files:** `Assets/Scripts/Progression/SaveManager.cs`
 
-**File Storage:**
-- Local filesystem only - Procedural level caching, save files, asset bundles
+### ScriptableObjects
+- **Type:** Unity asset-based database
+- **Usage:** Weapon configs, recipe databases, biome definitions
+- **Key files:** `Assets/Scripts/Crafting/RecipeDatabase.cs`, `Assets/Scripts/Generation/BiomeRoomDatabase.cs`
 
-**Caching:**
-- Procedural generation cache - Generated level layouts stored temporarily
-- Asset bundle cache - Loaded assets stored in memory
-- ML model cache - Trained AI models stored for quick inference
+## No External APIs
 
-## Authentication & Identity
+The game does not currently integrate with:
+- No authentication services
+- No backend servers
+- No third-party analytics (privacy-focused)
+- No online multiplayer
 
-**Auth Provider:**
-- None - No external authentication required for v1
-  - Implementation: All data stored locally, no online services
+## Modding Support
 
-## Monitoring & Observability
+- **ModManager** — `Assets/Scripts/Modding/ModManager.cs`
+- **Purpose:** Community mod support (future feature)
+- **Implementation:** JSON mod loading from user directories
 
-**Error Tracking:**
-- Unity Console - Built-in error logging and exception reporting
-- Custom logging - Debug.Log calls throughout codebase (seen in PlayerController.cs)
+## Audio
 
-**Logs:**
-- Unity Editor Console - Primary logging during development
-- Build logs - Runtime logging in standalone builds
-- ML training logs - Python console output during AI training sessions
+- **Audio Manager** — `Assets/Scripts/Audio/AudioManager.cs`
+- **Implementation:** Unity AudioSource with mixer support
 
-## CI/CD & Deployment
+## Networking
 
-**Hosting:**
-- Steam Deck + PC - Target platforms (Steam via Steamworks implied)
-
-**CI Pipeline:**
-- Jenkins - Continuous integration for automated builds
-- Docker - Containerized build environments for consistency across agents
-- Unity Batch Mode - Command-line build execution for headless CI
-
-## Environment Configuration
-
-**Required env vars:**
-- None detected for core game functionality
-- Python virtual environment paths (for ML components)
-- Unity license activation (CI/CD agents)
-
-**Secrets location:**
-- Not applicable - No API keys or secrets required for v1 scope
-- ML training uses local data only
-- Any future external LLM integration would use environment variables
-
-## Webhooks & Callbacks
-
-**Incoming:**
-- None - No incoming webhooks planned for v1
-
-**Outgoing:**
-- None - No outgoing webhooks planned for v1
-- Future potential: Telemetry reporting, update checking, cloud saves
-
----
-
-*Integration audit: 2026-04-04*
+- **NetworkManager** — `Assets/Scripts/Networking/NetworkManager.cs`
+- **Purpose:** Placeholder for future online features
+- **Current state:** No actual networking implemented

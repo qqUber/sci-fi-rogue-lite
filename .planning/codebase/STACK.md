@@ -1,84 +1,54 @@
-# Technology Stack
+# Tech Stack
 
-**Analysis Date:** 2026-04-04
+## Languages & Runtime
 
-## Languages
+- **Primary:** C# (.NET Standard 2.1 / Unity)
+- **Secondary:** None (pure C# Unity project)
+- **Runtime:** Unity 2022.3+ LTS
 
-**Primary:**
-- C# 10.0 - Game logic, Unity scripting, all core gameplay systems
-- Python 3.11+ - AI training, LangChain orchestration, ML backend
+## Frameworks & Libraries
 
-**Secondary:**
-- HLSL/ShaderLab - Custom shaders, visual effects
-- YAML - Configuration files, CI/CD pipelines
-- JSON - Data serialization, save files, configuration
+### Core Framework
+- **Unity Engine** — 2022.3+ LTS — 2.5D game engine with URP
+- **Unity URP** — Universal Render Pipeline for stylized 2.5D graphics
+- **Unity Input System** — Cross-platform input handling
 
-## Runtime
+### Key Dependencies (Unity Packages)
+| Package | Purpose |
+|---------|---------|
+| Unity.InputSystem | Controller/keyboard input abstraction |
+| Unity.TextMeshPro | UI text rendering |
+| Unity.Collections | ECS-compatible collections |
+| Unity.Burst | C# compilation optimization |
+| Unity.Jobs | Multithreading |
 
-**Environment:**
-- Unity 6.3 LTS Long-Term Support - Main game engine
-- .NET 4.x Equivalent - Unity's Mono runtime
+## Build & Tooling
 
-**Package Manager:**
-- Unity Package Manager - Built-in Unity package system
-- pip [present] - Python package management for AI components
-- Lockfile: requirements.txt (inferred from research)
-
-## Frameworks
-
-**Core:**
-- Unity 6.3 LTS + URP (Universal Render Pipeline) - Game engine with 2.5D sprite layering and RenderGraph optimizations
-- Unity ML-Agents - Reinforcement learning framework for AI behavior training
-
-**Testing:**
-- NUnit - Integrated with Unity Test Runner for edit-mode and playmode tests
-- Unity Test Framework - Native Unity testing infrastructure
-
-**Build/Dev:**
-- Jenkins [Version not specified] - CI/CD automation
-- Docker [Version not specified] - Containerization for builds and deployment
-- Git [Version not specified] - Version control
-
-## Key Dependencies
-
-**Critical:**
-- Unity 6.3 LTS - Engine choice with native Steam Deck support
-- ML-Agents 3.0+ - RL training infrastructure for adaptive NPC behavior
-- PyTorch 2.0+ - Deep learning framework for AI model training
-- LangChain 0.3+ - Agent orchestration for NPC decision-making
-- ONNX Runtime - Enables inference of trained models in Unity without real-time training
-
-**Infrastructure:**
-- Jenkins - Industry-standard game CI/CD with Unity batch mode support
-- Docker - Containerized build environments for consistency
-- Git LFS - Large file storage for assets (inferred)
+- **Build:** Unity Editor / Unity Cloud Build
+- **IDE:** JetBrains Rider or Visual Studio
+- **Version Control:** Git (Git LFS for assets)
 
 ## Configuration
 
-**Environment:**
-- Configured via Unity Editor settings and ProjectSettings/
-- Key configs: Graphics quality, input management, physics settings
-- AI training configuration: Python virtual environments, Ray cluster settings
+- **ProjectSettings/** — Editor and build configuration
+- **Assets/Resources/** — Runtime-loadable assets
+- **Packages/manifest.json** — Package dependencies (if present)
 
-**Build:**
-- Jenkins CI/CD pipeline configuration
-- Dockerfiles for build environments
-- Unity batch mode build scripts
+## Platform Targets
 
-## Platform Requirements
+- **PC (Windows/Linux)** — Primary target
+- **Steam Deck** — Optimized performance target (30fps min, 60fps target)
+- **Unity WebGL** — Future consideration (not current)
 
-**Development:**
-- Windows 10/11 or macOS (Unity Editor compatible)
-- 16GB RAM minimum recommended
-- GPU with DirectX 11/Metal support
-- Unity 6.3 LTS installed
+## Architecture Pattern
 
-**Production:**
-- Steam Deck (AMD APU, 1280x800 resolution)
-- PC (Windows 10/11, flexible hardware targets)
-- Target: 60fps on PC, 30fps minimum on Steam Deck
-- Build size target: <2GB
+- **Unity Component-Based** — GameObjects with MonoBehaviour scripts
+- **Event-Driven** — Central EventManager for system communication
+- **Singleton Pattern** — Instance-based managers (SaveManager, AudioManager, etc.)
 
----
+## Key Technical Characteristics
 
-*Stack analysis: 2026-04-04*
+- **2.5D Rendering:** Orthographic camera with 3D sprites/shapes
+- **Physics:** Unity 2D Physics (Rigidbody2D, Collider2D)
+- **Serialization:** JSON for saves, ScriptableObjects for data
+- **No external databases:** Local file storage only
