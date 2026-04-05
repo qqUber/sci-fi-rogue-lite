@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using Steamworks;
 using SciFiRogueLite.Steam;
 using SciFiRogueLite.Progression;
 using SciFiRogueLite.Story;
@@ -47,11 +48,21 @@ namespace SciFiRogueLite.Achievements
         {
             // Subscribe to game events for achievement triggers
             SubscribeToEvents();
+            
+            // When Steam initializes, sync all achievements
+            SciFiRogueLite.Steam.SteamManager.OnSteamInitialized += OnSteamReady;
         }
 
         private void OnDestroy()
         {
             UnsubscribeFromEvents();
+            SciFiRogueLite.Steam.SteamManager.OnSteamInitialized -= OnSteamReady;
+        }
+        
+        private void OnSteamReady()
+        {
+            // Sync all achievements when Steam becomes available
+            SyncAllToSteam();
         }
 
         #endregion
@@ -263,7 +274,8 @@ namespace SciFiRogueLite.Achievements
             {
                 try
                 {
-                    // SteamAPI.SetAchievement(achievement.steamId);
+                    SteamUserStats.SetAchievement(achievement.steamId);
+                    SteamUserStats.StoreStats();
                     Debug.Log($"[AchievementSystem] Steam achievement synced: {achievement.steamId}");
                 }
                 catch (System.Exception e)

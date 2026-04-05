@@ -9,6 +9,8 @@ namespace SciFiRogueLite.Steam
     public class SteamManager : MonoBehaviour
     {
         public static bool IsInitialized { get; private set; }
+        
+        public static event System.Action OnSteamInitialized;
 
         protected virtual void Awake()
         {
@@ -30,15 +32,17 @@ namespace SciFiRogueLite.Steam
                     Debug.LogError("[Steamworks.NET] SteamAPI_Init() failed.");
                     return;
                 }
+                
+                Debug.Log("Steamworks initialized successfully");
+                
+                // Notify other systems that Steam is ready
+                OnSteamInitialized?.Invoke();
             }
             catch (System.DllNotFoundException e)
             {
                 Debug.LogError("[Steamworks.NET] Could not load Steamworks native library: " + e);
                 IsInitialized = false;
-                return;
             }
-
-            Debug.Log("Steamworks initialized successfully");
         }
 
         protected virtual void Update()
