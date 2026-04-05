@@ -90,7 +90,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Core Loop Foundation | 3/3 | ◆◆◆ Done | 19 scripts |
-| 2. AI Differentiators | 3/3 | Complete   | 2026-04-05 |
+| 2. AI Differentiators | 3/3 | Complete    | 2026-04-05 |
 | 3. Steam Deck Polish | 0/2 | Pending | - |
 
 ---

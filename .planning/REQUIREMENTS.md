@@ -35,17 +35,17 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### AI NPCs
 
-- [ ] **AI-01**: NPCs exhibit adaptive behavior based on player actions
+- [x] **AI-01**: NPCs exhibit adaptive behavior based on player actions
 - [ ] **AI-02**: NPCs have personality/variation (not uniform behavior)
 - [ ] **AI-03**: NPC difficulty adjusts to player skill level
-- [ ] **AI-04**: NPCs interact with world events meaningfully
+- [x] **AI-04**: NPCs interact with world events meaningfully
 
 ### Crafting
 
-- [ ] **CRAFT-01**: Player can collect crafting materials
+- [x] **CRAFT-01**: Player can collect crafting materials
 - [ ] **CRAFT-02**: Player can craft weapons/modules from materials
 - [ ] **CRAFT-03**: Crafted items can be equipped during runs
-- [ ] **CRAFT-04**: Crafting recipes are discoverable in-game
+- [x] **CRAFT-04**: Crafting recipes are discoverable in-game
 
 ### Progression
 
@@ -57,10 +57,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Story Events
 
-- [ ] **STORY-01**: Dynamic events trigger during runs
+- [x] **STORY-01**: Dynamic events trigger during runs
 - [ ] **STORY-02**: Events respond to player choices
 - [ ] **STORY-03**: Events integrate with NPC interactions
-- [ ] **STORY-04**: Events unlock narrative content over time
+- [x] **STORY-04**: Events unlock narrative content over time
 
 ### Visual Style
 
@@ -172,23 +172,23 @@ Which phases cover which requirements. Updated during roadmap creation.
 | COMB-04 | Phase 1 | Pending |
 | COMB-05 | Phase 1 | Pending |
 | COMB-06 | Phase 1 | Pending |
-| AI-01 | Phase 2 | Pending |
+| AI-01 | Phase 2 | Complete |
 | AI-02 | Phase 2 | Pending |
 | AI-03 | Phase 2 | Pending |
-| AI-04 | Phase 2 | Pending |
-| CRAFT-01 | Phase 2 | Pending |
+| AI-04 | Phase 2 | Complete |
+| CRAFT-01 | Phase 2 | Complete |
 | CRAFT-02 | Phase 2 | Pending |
 | CRAFT-03 | Phase 2 | Pending |
-| CRAFT-04 | Phase 2 | Pending |
+| CRAFT-04 | Phase 2 | Complete |
 | PROG-01 | Phase 1 | Pending |
 | PROG-02 | Phase 1 | Pending |
 | PROG-03 | Phase 1 | Pending |
 | PROG-04 | Phase 1 | Pending |
 | PROG-05 | Phase 1 | Pending |
-| STORY-01 | Phase 2 | Pending |
+| STORY-01 | Phase 2 | Complete |
 | STORY-02 | Phase 2 | Pending |
 | STORY-03 | Phase 2 | Pending |
-| STORY-04 | Phase 2 | Pending |
+| STORY-04 | Phase 2 | Complete |
 | VIS-01 | Phase 1 | Pending |
 | VIS-02 | Phase 1 | Pending |
 | VIS-03 | Phase 1 | Pending |

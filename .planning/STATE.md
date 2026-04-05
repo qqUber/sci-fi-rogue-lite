@@ -1,15 +1,15 @@
 ---
 gsd_state_version: 1.0
 milestone: v2.0
-milestone_name: Full Complete Game
-status: planning
-last_updated: "2026-04-05T02:07:12.479Z"
+milestone_name: milestone
+status: Ready to plan
+last_updated: "2026-04-05T09:58:47.091Z"
 progress:
-  total_phases: 6
+  total_phases: 4
   completed_phases: 1
-  total_plans: 20
+  total_plans: 17
   completed_plans: 3
-  percent: 15
+  percent: 18
 ---
 
 # State: Sci-Fi Rogue Lite
@@ -25,6 +25,7 @@ See: .planning/PROJECT.md (updated 2026-04-05)
 ## Completed Phase
 
 ✅ **Phase 1: Core Loop Foundation** — Complete
+
 - 3/3 plans executed
 - 19 core scripts implemented
 - WFC level generation, combat system, meta-progression all functional
