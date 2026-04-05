@@ -45,10 +45,17 @@ See: .planning/PROJECT.md (updated 2026-04-05)
 **Completed:** 30 (Phase 1)
 **Remaining:** 64
 
+## Quick Tasks
+
+| ID | Created | Status | Description |
+|----|---------|--------|-------------|
+| | | | |
+
 ## Next Steps
 
 Execute: `/gsd-discuss-phase 2` to begin planning AI Differentiators phase
 Or: `/gsd-discuss-phase 4` to skip ahead to campaign content
+Or: `/gsd-quick` for small ad-hoc tasks
 
 ---
 *State updated: 2026-04-05 for v2.0 milestone*
