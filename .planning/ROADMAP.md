@@ -9,7 +9,7 @@
 ## Phases
 
 - [x] **Phase 1: Core Loop Foundation** - Foundational roguelite loop with procedural levels, combat, and meta-progression
-- [ ] **Phase 2: AI Differentiators** - Unique AI NPCs, crafting system, and dynamic story events
+- [x] **Phase 2: AI Differentiators** - Unique AI NPCs, crafting system, and dynamic story events (completed 2026-04-05)
 - [ ] **Phase 3: Steam Deck Polish** - Platform optimization and ship-ready polish
 - [ ] **Phase 4: 10-Level Campaign + Bosses** - Full level progression, biomes, and boss encounters
 - [ ] **Phase 5: Story, NPCs & Legends** - Narrative, characters, dialogues, and world lore
@@ -53,12 +53,12 @@
 4. **Dynamic events trigger and respond to player choices** — Story events fire during runs based on player actions, integrate with NPCs
 5. **AI NPCs interact with story events** — Adaptive behavior influences and is influenced by story events
 
-**Plans:** 3 plans created, 0/3 executed
+**Plans:** 3/3 plans complete
 
 Plans:
-- [ ] 02-01-PLAN.md — AI-adaptive NPC system (behavior trees + neural network adaptation)
-- [ ] 02-02-PLAN.md — Crafting system (materials, recipes, UI)
-- [ ] 02-03-PLAN.md — Dynamic story event system (triggers, persistent flags, NPC integration)
+- [x] 02-01-PLAN.md — AI-adaptive NPC system (behavior trees + neural network adaptation)
+- [x] 02-02-PLAN.md — Crafting system (materials, recipes, UI)
+- [x] 02-03-PLAN.md — Dynamic story event system (triggers, persistent flags, NPC integration)
 
 ---
 
@@ -77,7 +77,11 @@ Plans:
 3. **Quick resume/save works reliably** — Save system functions correctly; quick resume returns to correct state
 4. **Game passes Steam Deck verification** — Meets all Steam Deck compatibility requirements
 
-**Plans:** TBD
+**Plans:** 2 plans created, 0/2 executed
+
+Plans:
+- [ ] 03-01-PLAN.md — Performance monitoring and frame rate limiting
+- [ ] 03-02-PLAN.md — UI scaling and controller navigation enhancement
 
 ---
 
@@ -86,7 +90,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Core Loop Foundation | 3/3 | ◆◆◆ Done | 19 scripts |
-| 2. AI Differentiators | 0/3 | Planned    |  |
+| 2. AI Differentiators | 3/3 | Complete   | 2026-04-05 |
 | 3. Steam Deck Polish | 0/2 | Pending | - |
 
 ---
