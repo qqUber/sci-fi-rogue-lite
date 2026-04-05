@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.SceneManagement;
 using SciFiRogueLite.Progression;
 
 namespace SciFiRogueLite.UI

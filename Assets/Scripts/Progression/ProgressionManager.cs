@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Collections;
 
 namespace SciFiRogueLite.Progression
 {
@@ -39,8 +40,20 @@ namespace SciFiRogueLite.Progression
 
         private void Start()
         {
+            // Wait for SaveManager to be ready, then load meta data
+            StartCoroutine(InitializeAfterSaveManager());
+        }
+
+        private System.Collections.IEnumerator InitializeAfterSaveManager()
+        {
+            // Wait for next frame to ensure SaveManager Awake has run
+            yield return null;
+            
             // Load meta data on game start
-            SaveManager.Instance?.LoadMeta();
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.LoadMeta();
+            }
         }
 
         /// <summary>
