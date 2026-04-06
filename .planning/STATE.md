@@ -1,15 +1,15 @@
 ---
 gsd_state_version: 1.0
 milestone: v3.0
-milestone_name: Early Access Preparation
+milestone_name: milestone
 status: Planning
-last_updated: "2026-04-06"
+last_updated: "2026-04-06T15:15:58.319Z"
 progress:
-  total_phases: 4
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_phases: 7
+  completed_phases: 4
+  total_plans: 31
+  completed_plans: 22
+  percent: 71
 ---
 
 # State: Sci-Fi Rogue Lite
@@ -29,6 +29,7 @@ v2.0 Complete (archived) — Full game with 10 levels, basic bosses, story, NPCs
 ## Critical Bugs From Codebase Analysis
 
 ✅ **ALL BUGS FIXED:**
+
 1. ~~BUG-001: Biome type mismatch~~ → Unified BiomeType enum (commit d84beb6)
 2. ~~BUG-002: AdaptiveNNComponent mock~~ → Rule-based adaptation (commit ff6d8f4)
 3. ~~BUG-003: WFC constraint propagation~~ → Completed + fallback (commit df7485a)
