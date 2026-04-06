@@ -222,62 +222,65 @@ namespace SciFiRogueLite.Generation
             return validTiles;
         }
         
-        /// <summary>
-        /// Propagates constraints through the grid.
-        /// Iterates until all slots have valid possibilities or are collapsed.
-        /// </summary>
-        private void PropagateConstraints()
+    /// <summary>
+    /// Propagates constraints through the grid.
+    /// Iterates until all slots have valid possibilities or are collapsed.
+    /// </summary>
+    private void PropagateConstraints()
+    {
+        bool changed = true;
+        int iterations = 0;
+        int maxIterations = gridWidth * gridHeight * 10;
+
+        while (changed && iterations < maxIterations)
         {
-            // TODO: Implement constraint propagation
-            // 1. For each slot, check adjacency constraints
-            // 2. Remove impossible tiles based on neighbor states
-            // 3. Repeat until stable (no more reductions)
-            
-            bool changed = true;
-            int iterations = 0;
-            int maxIterations = gridWidth * gridHeight * 10;
-            
-            while (changed && iterations < maxIterations)
+            changed = false;
+            iterations++;
+
+            for (int x = 0; x < gridWidth; x++)
             {
-                changed = false;
-                iterations++;
-                
-                for (int x = 0; x < gridWidth; x++)
+                for (int y = 0; y < gridHeight; y++)
                 {
-                    for (int y = 0; y < gridHeight; y++)
+                    if (!slots[x, y].collapsed && slots[x, y].possibleTiles.Count > 1)
                     {
-                        if (!slots[x, y].collapsed && slots[x, y].possibleTiles.Count > 1)
+                        if (ReduceConstraints(x, y))
                         {
-                            if (ReduceConstraints(x, y))
-                            {
-                                changed = true;
-                            }
+                            changed = true;
                         }
                     }
                 }
             }
         }
+    }
         
-        /// <summary>
-        /// Reduces constraints for a single slot based on neighbors.
-        /// </summary>
-        private bool ReduceConstraints(int x, int y)
+    /// <summary>
+    /// Reduces constraints for a single slot based on neighbors.
+    /// </summary>
+    private bool ReduceConstraints(int x, int y)
+    {
+        bool reduced = false;
+        HashSet<int> allowedTiles = new HashSet<int>();
+
+        // Get constraints from neighbors
+        GetNeighborConstraints(x, y, allowedTiles);
+
+        // Remove disallowed tiles
+        if (allowedTiles.Count > 0)
         {
-            bool reduced = false;
-            HashSet<int> allowedTiles = new HashSet<int>();
+            int previousCount = slots[x, y].possibleTiles.Count;
+            slots[x, y].possibleTiles.IntersectWith(allowedTiles);
+            reduced = slots[x, y].possibleTiles.Count < previousCount;
             
-            // Get constraints from neighbors
-            GetNeighborConstraints(x, y, allowedTiles);
-            
-            // Remove disallowed tiles
-            if (allowedTiles.Count > 0)
+            // Check for contradiction (no valid tiles)
+            if (slots[x, y].possibleTiles.Count == 0)
             {
-                slots[x, y].possibleTiles.IntersectWith(allowedTiles);
-                reduced = slots[x, y].possibleTiles.Count > 0;
+                Debug.LogWarning($"Contradiction detected at ({x}, {y}) - no valid tiles remain");
+                return false;
             }
-            
-            return reduced;
         }
+
+        return reduced;
+    }
         
         /// <summary>
         /// Gets allowed tile IDs based on neighbor connections.
@@ -405,32 +408,49 @@ namespace SciFiRogueLite.Generation
             return order;
         }
         
-        /// <summary>
-        /// Collapses a single slot to a deterministic state.
-        /// </summary>
-        private void CollapseSlot(int x, int y)
+    /// <summary>
+    /// Collapses a single slot to a deterministic state.
+    /// </summary>
+    private void CollapseSlot(int x, int y)
+    {
+        var slot = slots[x, y];
+
+        if (slot.possibleTiles.Count == 0)
         {
-            var slot = slots[x, y];
-            
-            if (slot.possibleTiles.Count == 0)
-            {
-                Debug.LogWarning($"Slot at ({x}, {y}) has no valid tiles!");
-                return;
-            }
-            
-            // Select a tile based on weighted random
-            int[] tileArray = new int[slot.possibleTiles.Count];
-            slot.possibleTiles.CopyTo(tileArray);
-            
-            int selectedIndex = random.Next(tileArray.Length);
-            slot.tileId = tileArray[selectedIndex];
+            Debug.LogError($"Slot at ({x}, {y}) has no valid tiles! Assigning fallback tile.");
+            slot.tileId = GetFallbackTile();
             slot.collapsed = true;
-            
             grid[x, y] = slot.tileId;
-            
-            // Propagate this collapse to neighbors
-            PropagateCollapse(x, y, slot.tileId);
+            return;
         }
+
+        // Select a tile based on weighted random
+        int[] tileArray = new int[slot.possibleTiles.Count];
+        slot.possibleTiles.CopyTo(tileArray);
+
+        int selectedIndex = random.Next(tileArray.Length);
+        slot.tileId = tileArray[selectedIndex];
+        slot.collapsed = true;
+
+        grid[x, y] = slot.tileId;
+
+        // Propagate this collapse to neighbors
+        PropagateCollapse(x, y, slot.tileId);
+    }
+
+    /// <summary>
+    /// Gets a fallback tile when no valid tiles remain.
+    /// </summary>
+    private int GetFallbackTile()
+    {
+        if (biomeDatabase != null && biomeDatabase.Biomes != null && 
+            biomeDatabase.Biomes.Length > 0 && biomeDatabase.Biomes[0].Rooms != null &&
+            biomeDatabase.Biomes[0].Rooms.Length > 0)
+        {
+            return 0;
+        }
+        return 0;
+    }
         
         /// <summary>
         /// Propagates a collapsed slot's state to neighbors.
