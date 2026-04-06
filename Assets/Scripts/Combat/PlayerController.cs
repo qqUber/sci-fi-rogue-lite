@@ -1,10 +1,13 @@
 using UnityEngine;
+using SciFiRogueLite.Player;
+using SciFiRogueLite.Input;
 
 namespace SciFiRogueLite.Combat
 {
     /// <summary>
     /// Player controller with WASD movement and mouse aim.
     /// Implements twin-stick controls for PC (D-11, D-12).
+    /// Integrates aim assist for gamepad targeting (D-19, UI-002).
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerController : MonoBehaviour
@@ -24,9 +27,14 @@ namespace SciFiRogueLite.Combat
         [Tooltip("Input source (PC or Deck)")]
         public IInputSource inputSource;
 
+        [Header("Aim Assist")]
+        [Tooltip("Aim assist component reference (auto-found if null)")]
+        public AimAssist aimAssist;
+
         private Rigidbody2D rb;
         private Vector2 moveInput;
         private Vector2 aimInput;
+        private Vector2 rawAimInput; // For debugging
         private bool isAttacking;
 
         private void Awake()
@@ -34,10 +42,21 @@ namespace SciFiRogueLite.Combat
             rb = GetComponent<Rigidbody2D>();
             rb.gravityScale = 0f;
             rb.freezeRotation = true;
-            
+
             // Default to PC input if not set
             if (inputSource == null)
                 inputSource = new PCInput();
+
+            // Find AimAssist if not assigned
+            if (aimAssist == null)
+            {
+                aimAssist = AimAssist.Instance;
+                if (aimAssist == null)
+                {
+                    // Try to find in scene
+                    aimAssist = FindObjectOfType<AimAssist>();
+                }
+            }
         }
 
         private void Start()
@@ -52,8 +71,18 @@ namespace SciFiRogueLite.Combat
         {
             // Get input from abstraction layer
             moveInput = inputSource.GetMove();
-            aimInput = inputSource.GetAim();
+            rawAimInput = inputSource.GetAim();
             isAttacking = inputSource.GetAttack();
+
+            // Apply aim assist if gamepad is active and assist enabled
+            if (IsGamepadActive() && aimAssist != null && aimAssist.assistEnabled)
+            {
+                aimInput = aimAssist.GetAimAssistPosition(rawAimInput, transform.position);
+            }
+            else
+            {
+                aimInput = rawAimInput;
+            }
 
             // Attack on input press
             if (isAttacking && weapons != null && weapons.Length > 0)
@@ -95,6 +124,31 @@ namespace SciFiRogueLite.Combat
         public Vector2 GetAimDirection()
         {
             return aimInput.normalized;
+        }
+
+        /// <summary>
+        /// Get raw aim input (before assist) for debugging.
+        /// </summary>
+        public Vector2 GetRawAimInput()
+        {
+            return rawAimInput.normalized;
+        }
+
+        /// <summary>
+        /// Check if gamepad is currently active.
+        /// Uses ControllerNavigator if available, else checks Input System.
+        /// </summary>
+        private bool IsGamepadActive()
+        {
+            if (ControllerNavigator.Instance != null)
+            {
+                return ControllerNavigator.Instance.IsGamepadActive();
+            }
+#if ENABLE_INPUT_SYSTEM
+            return UnityEngine.InputSystem.Gamepad.current != null;
+#else
+            return false;
+#endif
         }
     }
 }
