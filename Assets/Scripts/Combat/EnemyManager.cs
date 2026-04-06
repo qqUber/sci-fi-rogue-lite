@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using SciFiRogueLite.Data;
 
 namespace SciFiRogueLite.Combat
 {
@@ -161,13 +162,24 @@ namespace SciFiRogueLite.Combat
         public float projectileSpeed = 10f;
         public float rangedAttackRange = 8f;
 
-        private EnemyState currentState = EnemyState.Idle;
-        private Transform target;
-        private float lastAttackTime;
-        private float currentHealth;
-        private Rigidbody2D rb;
-        private SpriteRenderer spriteRenderer;
-        private Color originalColor;
+    private EnemyState currentState = EnemyState.Idle;
+    private Transform target;
+    private float lastAttackTime;
+    private float currentHealth;
+    private Rigidbody2D rb;
+    private SpriteRenderer spriteRenderer;
+    private Color originalColor;
+
+    // Telegraph system (D-05)
+    private TelegraphIndicator telegraph;
+    private float telegraphDuration = 0.75f;
+    
+    // Weakness system (D-06)
+    private WeaponType[] weaknesses;
+    private float weaknessMultiplier = 1.5f;
+    
+    // Variant abilities (D-04)
+    private List<AbilityData> activeAbilities = new List<AbilityData>();
 
         private void Awake()
         {
@@ -187,38 +199,109 @@ namespace SciFiRogueLite.Combat
             }
         }
 
-        public void Initialize(EnemyArchetype arch, Transform player)
+    public void Initialize(EnemyArchetype arch, Transform player)
+    {
+        archetype = arch;
+        target = player;
+
+        // Configure based on archetype
+        switch (arch)
         {
-            archetype = arch;
-            target = player;
+            case EnemyArchetype.FastWeak:
+                moveSpeed = 5f;
+                maxHealth = 30f;
+                damage = 5f;
+                attackRange = 1.5f;
+                break;
 
-            // Configure based on archetype
-            switch (arch)
-            {
-                case EnemyArchetype.FastWeak:
-                    moveSpeed = 5f;
-                    maxHealth = 30f;
-                    damage = 5f;
-                    attackRange = 1.5f;
-                    break;
+            case EnemyArchetype.SlowStrong:
+                moveSpeed = 2f;
+                maxHealth = 100f;
+                damage = 20f;
+                attackRange = 1f;
+                break;
 
-                case EnemyArchetype.SlowStrong:
-                    moveSpeed = 2f;
-                    maxHealth = 100f;
-                    damage = 20f;
-                    attackRange = 1f;
-                    break;
-
-                case EnemyArchetype.Ranged:
-                    moveSpeed = 3f;
-                    maxHealth = 40f;
-                    damage = 8f;
-                    attackRange = rangedAttackRange;
-                    break;
-            }
-
-            currentHealth = maxHealth;
+            case EnemyArchetype.Ranged:
+                moveSpeed = 3f;
+                maxHealth = 40f;
+                damage = 8f;
+                attackRange = rangedAttackRange;
+                break;
         }
+
+        currentHealth = maxHealth;
+    }
+
+    /// <summary>
+    /// Initialize with EnemyData for variant support (D-04, D-05, D-06).
+    /// </summary>
+    public void Initialize(EnemyData data, Transform player)
+    {
+        archetype = data.baseArchetype;
+        target = player;
+
+        // Get base stats from archetype
+        float baseHealth, baseDamage, baseSpeed;
+        switch (archetype)
+        {
+            case EnemyArchetype.FastWeak:
+                baseHealth = 30f;
+                baseDamage = 5f;
+                baseSpeed = 5f;
+                attackRange = 1.5f;
+                break;
+
+            case EnemyArchetype.SlowStrong:
+                baseHealth = 100f;
+                baseDamage = 20f;
+                baseSpeed = 2f;
+                attackRange = 1f;
+                break;
+
+            case EnemyArchetype.Ranged:
+                baseHealth = 40f;
+                baseDamage = 8f;
+                baseSpeed = 3f;
+                attackRange = rangedAttackRange;
+                break;
+
+            default:
+                baseHealth = 50f;
+                baseDamage = 10f;
+                baseSpeed = 3f;
+                attackRange = 2f;
+                break;
+        }
+
+        // Apply variant multipliers (D-04)
+        maxHealth = baseHealth * data.healthMultiplier;
+        damage = baseDamage * data.damageMultiplier;
+        moveSpeed = baseSpeed * data.speedMultiplier;
+        knockbackResistance = data.knockbackResistance;
+
+        // Configure telegraph (D-05)
+        if (data.telegraphPrefab != null)
+        {
+            GameObject telegraphObj = Instantiate(data.telegraphPrefab, transform);
+            telegraph = telegraphObj.GetComponent<TelegraphIndicator>();
+            telegraphDuration = data.telegraphDuration;
+        }
+
+        // Configure abilities for Support/Tank variants
+        if (data.abilities != null)
+        {
+            foreach (var ability in data.abilities)
+            {
+                activeAbilities.Add(ability);
+            }
+        }
+
+        // Store weakness data (D-06)
+        weaknesses = data.weaknesses;
+        weaknessMultiplier = data.weaknessMultiplier;
+
+        currentHealth = maxHealth;
+    }
 
         private void Update()
         {
@@ -273,24 +356,46 @@ namespace SciFiRogueLite.Combat
             }
         }
 
-        private void UpdateAttack(float distance)
+    private void UpdateAttack(float distance)
+    {
+        if (distance > GetActualAttackRange() * 1.2f)
         {
-            if (distance > GetActualAttackRange() * 1.2f)
+            currentState = EnemyState.Chase;
+            return;
+        }
+
+        // Stop moving when attacking
+        rb.velocity = Vector2.zero;
+
+        // Perform attack if cooldown ready
+        if (Time.time >= lastAttackTime + attackCooldown)
+        {
+            // Show telegraph BEFORE attack (D-05)
+            if (telegraph != null && target != null)
             {
-                currentState = EnemyState.Chase;
-                return;
+                telegraph.ShowTelegraph(target.position, telegraphDuration);
+                StartCoroutine(ExecuteAttackAfterTelegraph());
             }
-
-            // Stop moving when attacking
-            rb.velocity = Vector2.zero;
-
-            // Perform attack if cooldown ready
-            if (Time.time >= lastAttackTime + attackCooldown)
+            else
             {
                 Attack();
-                lastAttackTime = Time.time;
             }
+            lastAttackTime = Time.time;
         }
+    }
+
+    /// <summary>
+    /// Executes attack after telegraph duration.
+    /// </summary>
+    private System.Collections.IEnumerator ExecuteAttackAfterTelegraph()
+    {
+        yield return new UnityEngine.WaitForSeconds(telegraphDuration);
+        Attack();
+        if (telegraph != null)
+        {
+            telegraph.HideTelegraph();
+        }
+    }
 
         private void Attack()
         {
