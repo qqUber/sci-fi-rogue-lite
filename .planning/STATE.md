@@ -28,11 +28,11 @@ v2.0 Complete (archived) — Full game with 10 levels, basic bosses, story, NPCs
 
 ## Critical Bugs From Codebase Analysis
 
-⚠️ **MUST FIX BEFORE v3.0:**
-1. Biome type mismatch - BiomeRoomDatabase (3) vs LevelManager (10 types) vs BiomeSelector
-2. AdaptiveNNComponent is a mock - Core "AI-adaptive" feature not functional
-3. WFC constraint propagation TODO - May produce invalid level layouts
-4. DifficultyManager references non-existent types - Scaling silently fails
+✅ **ALL BUGS FIXED:**
+1. ~~BUG-001: Biome type mismatch~~ → Unified BiomeType enum (commit d84beb6)
+2. ~~BUG-002: AdaptiveNNComponent mock~~ → Rule-based adaptation (commit ff6d8f4)
+3. ~~BUG-003: WFC constraint propagation~~ → Completed + fallback (commit df7485a)
+4. ~~BUG-004: DifficultyManager type errors~~ → Fixed references (commit 6b9d3e1)
 
 ## Phase Structure
 
@@ -47,14 +47,16 @@ v2.0 Complete (archived) — Full game with 10 levels, basic bosses, story, NPCs
 
 | ID | Created | Status | Description |
 |----|---------|--------|-------------|
-| BUG-001 | 2026-04-06 | Pending | Fix biome type mismatch bug |
-| BUG-002 | 2026-04-06 | Pending | Implement or remove AdaptiveNNComponent mock |
-| BUG-003 | 2026-04-06 | Pending | Complete WFC constraint propagation |
+| BUG-001 | 2026-04-06 | ✅ Complete | Fix biome type mismatch bug |
+| BUG-002 | 2026-04-06 | ✅ Complete | Implement or remove AdaptiveNNComponent mock |
+| BUG-003 | 2026-04-06 | ✅ Complete | Complete WFC constraint propagation |
+| BUG-004 | 2026-04-06 | ✅ Complete | Fix DifficultyManager type errors |
 
 ## Next Steps
 
 Execute: `/gsd-discuss-phase 1` to begin planning Content Expansion phase
-Or: `/gsd-discuss-bug BUG-001` to fix critical bug first
+
+All critical bugs fixed. Ready to start Phase 1.
 
 ---
 *State updated: 2026-04-06 for v3.0 milestone*
