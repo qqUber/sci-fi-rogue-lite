@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: milestone
 status: In Progress
-last_updated: "2026-04-06T21:28:05.029Z"
+last_updated: "2026-04-06T21:47:35.759Z"
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 38
-  completed_plans: 31
-  percent: 82
+  completed_plans: 32
+  percent: 84
 ---
 
 # State: Sci-Fi Rogue Lite
@@ -86,6 +86,7 @@ Plans executed:
 | Files Created | 300+ |
 | Tests Written | 50+ |
 | Total Commits | 80+ |
+| Phase 02 P03 | 45min | 5 tasks | 4 files |
 
 ## Decisions
 
@@ -95,6 +96,10 @@ Plans executed:
 | 02-01 | Frame-based hit stop (2-6 frames, not seconds) | 2026-04-06 |
 | 02-01 | Perlin noise for smooth shake direction (not random) | 2026-04-06 |
 | 02-01 | Fixed pool sizes: 20 hit, 10 explosion, 10 status effects | 2026-04-06 |
+
+- [Phase 02]: Audio variance via temporary AudioSource preserves sfxSource defaults
+- [Phase 02]: Crossfade: 0.5s fade out + 0.5s fade in = 1s total transition
+- [Phase 02]: UI sounds at 0.6x master volume for subtlety
 
 ## Next Steps
 
