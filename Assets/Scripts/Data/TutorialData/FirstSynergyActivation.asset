@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {instanceID: 0}
+  m_PrefabInstance: {instanceID: 0}
+  m_PrefabAsset: {instanceID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorClassIdentifier: 
+  tutorialID: first_synergy
+  displayName: First Synergy Activation
+  hintText: "Weapon synergies activate when you equip matching elements! Combine Ice + Explosive for Frozen Explosion."
+  hintIcon: {fileID: 0}
+  triggerCondition: 4
+  displayDuration: 7
+  pauseGameplay: 0

@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {instanceID: 0}
+  m_PrefabInstance: {instanceID: 0}
+  m_PrefabAsset: {instanceID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorClassIdentifier: 
+  tutorialID: first_enemy_encounter
+  displayName: First Enemy Encounter
+  hintText: "Enemies have weaknesses! Use weapons matching their weakness type for bonus damage."
+  hintIcon: {fileID: 0}
+  triggerCondition: 2
+  displayDuration: 6
+  pauseGameplay: 0

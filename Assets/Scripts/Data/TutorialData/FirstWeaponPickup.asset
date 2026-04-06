@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {instanceID: 0}
+  m_PrefabInstance: {instanceID: 0}
+  m_PrefabAsset: {instanceID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorClassIdentifier: 
+  tutorialID: first_weapon_pickup
+  displayName: First Weapon Pickup
+  hintText: "Press [Fire] to use your weapon. Experiment with different weapons to find your playstyle!"
+  hintIcon: {fileID: 0}
+  triggerCondition: 1
+  displayDuration: 5
+  pauseGameplay: 0
