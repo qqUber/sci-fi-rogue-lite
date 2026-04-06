@@ -47,8 +47,23 @@ public class DamageNumberPool : MonoBehaviour
         
         Instance = this;
         
+        // Find UI canvas if not assigned
+        if (uiCanvas == null)
+        {
+            uiCanvas = FindMainUICanvas();
+        }
+        
         // Pre-warm pool
         PreWarmPool();
+    }
+    
+    private void Start()
+    {
+        // Try to find canvas again in Start if not found in Awake
+        if (uiCanvas == null)
+        {
+            uiCanvas = FindMainUICanvas();
+        }
     }
     
     /// <summary>
@@ -185,6 +200,49 @@ public class DamageNumberPool : MonoBehaviour
             return false;
         
         return true;
+    }
+    
+    /// <summary>
+    /// Find the main UI canvas in the scene.
+    /// Searches for Canvas with "UI" in name or Overlay render mode.
+    /// </summary>
+    /// <returns>Main UI canvas, or null if not found</returns>
+    private Canvas FindMainUICanvas()
+    {
+        Canvas[] allCanvases = FindObjectsOfType<Canvas>();
+        
+        // Priority 1: Find canvas with "UI" in name
+        foreach (Canvas canvas in allCanvases)
+        {
+            if (canvas.name.Contains("UI") || canvas.name.Contains("ui"))
+            {
+                Debug.Log($"[DamageNumberPool] Found UI canvas: {canvas.name}");
+                return canvas;
+            }
+        }
+        
+        // Priority 2: Find canvas with Screen Space - Overlay
+        foreach (Canvas canvas in allCanvases)
+        {
+            if (canvas.renderMode == RenderMode.ScreenSpaceOverlay)
+            {
+                Debug.Log($"[DamageNumberPool] Found overlay canvas: {canvas.name}");
+                return canvas;
+            }
+        }
+        
+        // Priority 3: Find canvas with Screen Space - Camera
+        foreach (Canvas canvas in allCanvases)
+        {
+            if (canvas.renderMode == RenderMode.ScreenSpaceCamera)
+            {
+                Debug.Log($"[DamageNumberPool] Found camera canvas: {canvas.name}");
+                return canvas;
+            }
+        }
+        
+        Debug.LogWarning("[DamageNumberPool] No suitable UI canvas found in scene!");
+        return null;
     }
     
     #region Test Methods (Editor-only validation)
