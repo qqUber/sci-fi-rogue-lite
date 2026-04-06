@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using SciFiRogueLite.Data;
+using SciFiRogueLite.Tutorial;
 
 namespace SciFiRogueLite.Combat
 {
@@ -48,6 +49,9 @@ namespace SciFiRogueLite.Combat
 
         // Lookup map: (element1, element2) -> SynergyData
         private Dictionary<(WeaponElement, WeaponElement), SynergyData> synergyMap;
+
+        // Tutorial tracking (per D-25: contextual triggers)
+        private bool hasTriggeredSynergyTutorial = false;
 
         private void Awake()
         {
@@ -98,19 +102,25 @@ namespace SciFiRogueLite.Combat
 
             var key = (w1.element, w2.element);
 
-            if (synergyMap != null && synergyMap.TryGetValue(key, out var synergy))
+        if (synergyMap != null && synergyMap.TryGetValue(key, out var synergy))
+        {
+            // Trigger first synergy tutorial (D-25: contextual triggers)
+            if (!hasTriggeredSynergyTutorial)
             {
-                return new SynergyResult
-                {
-                    synergyName = synergy.synergyName,
-                    damageMultiplier = synergy.damageMultiplier,
-                    addedEffect = synergy.addedEffect,
-                    effectDuration = synergy.effectDuration,
-                    effectValue = synergy.effectValue,
-                    synergyColor = synergy.synergyColor,
-                    comboVFX = synergy.comboVFX
-                };
+                TriggerSynergyTutorial();
             }
+
+            return new SynergyResult
+            {
+                synergyName = synergy.synergyName,
+                damageMultiplier = synergy.damageMultiplier,
+                addedEffect = synergy.addedEffect,
+                effectDuration = synergy.effectDuration,
+                effectValue = synergy.effectValue,
+                synergyColor = synergy.synergyColor,
+                comboVFX = synergy.comboVFX
+            };
+        }
 
             return new SynergyResult();
         }
@@ -176,8 +186,20 @@ namespace SciFiRogueLite.Combat
                 {
                     names.Add(synergy.synergyName);
                 }
-            }
-            return names.ToArray();
+        }
+        return names.ToArray();
+    }
+
+    /// <summary>
+    /// Trigger first synergy activation tutorial (D-25: contextual triggers).
+    /// </summary>
+    private void TriggerSynergyTutorial()
+    {
+        if (TutorialSystem.Instance != null)
+        {
+            TutorialSystem.Instance.TriggerTutorial("first_synergy");
+            hasTriggeredSynergyTutorial = true;
         }
     }
+}
 }

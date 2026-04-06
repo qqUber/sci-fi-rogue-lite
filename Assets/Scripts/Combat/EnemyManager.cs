@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using SciFiRogueLite.Data;
+using SciFiRogueLite.Tutorial;
 
 namespace SciFiRogueLite.Combat
 {
@@ -55,8 +56,11 @@ namespace SciFiRogueLite.Combat
         [Header("Debug")]
         public bool showDebugGizmos;
 
-        private List<GameObject> activeEnemies = new List<GameObject>();
-        private Transform playerTransform;
+    private List<GameObject> activeEnemies = new List<GameObject>();
+    private Transform playerTransform;
+
+    // Tutorial tracking (per D-25: contextual triggers)
+    private bool hasTriggeredEnemyTutorial = false;
 
         private void Start()
         {
@@ -80,14 +84,20 @@ namespace SciFiRogueLite.Combat
             GameObject enemy = Instantiate(prefab, position, Quaternion.identity);
             activeEnemies.Add(enemy);
 
-            // Initialize enemy AI
-            EnemyAI ai = enemy.GetComponent<EnemyAI>();
-            if (ai != null)
-            {
-                ai.Initialize(archetype, playerTransform);
-            }
+        // Initialize enemy AI
+        EnemyAI ai = enemy.GetComponent<EnemyAI>();
+        if (ai != null)
+        {
+            ai.Initialize(archetype, playerTransform);
+        }
 
-            return enemy;
+        // Trigger first enemy encounter tutorial (D-25: contextual triggers)
+        if (!hasTriggeredEnemyTutorial)
+        {
+            TriggerEnemyTutorial();
+        }
+
+        return enemy;
         }
 
         /// <summary>
@@ -126,17 +136,29 @@ namespace SciFiRogueLite.Combat
             }
         }
 
-        private void OnDrawGizmos()
+    private void OnDrawGizmos()
+    {
+        if (showDebugGizmos)
         {
-            if (showDebugGizmos)
-            {
-                Gizmos.color = Color.yellow;
-                Gizmos.DrawWireSphere(transform.position, minSpawnDistance);
-                Gizmos.color = Color.red;
-                Gizmos.DrawWireSphere(transform.position, maxSpawnDistance);
-            }
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(transform.position, minSpawnDistance);
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireSphere(transform.position, maxSpawnDistance);
         }
     }
+
+    /// <summary>
+    /// Trigger first enemy encounter tutorial (D-25: contextual triggers).
+    /// </summary>
+    private void TriggerEnemyTutorial()
+    {
+        if (TutorialSystem.Instance != null)
+        {
+            TutorialSystem.Instance.TriggerTutorial("first_enemy_encounter");
+            hasTriggeredEnemyTutorial = true;
+        }
+    }
+}
 
     /// <summary>
     /// Enemy AI controller with state machine behavior.

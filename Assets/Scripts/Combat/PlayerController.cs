@@ -1,6 +1,7 @@
 using UnityEngine;
 using SciFiRogueLite.Player;
 using SciFiRogueLite.Input;
+using SciFiRogueLite.Tutorial;
 
 namespace SciFiRogueLite.Combat
 {
@@ -31,11 +32,14 @@ namespace SciFiRogueLite.Combat
         [Tooltip("Aim assist component reference (auto-found if null)")]
         public AimAssist aimAssist;
 
-        private Rigidbody2D rb;
-        private Vector2 moveInput;
-        private Vector2 aimInput;
-        private Vector2 rawAimInput; // For debugging
-        private bool isAttacking;
+    private Rigidbody2D rb;
+    private Vector2 moveInput;
+    private Vector2 aimInput;
+    private Vector2 rawAimInput; // For debugging
+    private bool isAttacking;
+
+    // Tutorial tracking (per D-25: contextual triggers)
+    private bool hasTriggeredWeaponTutorial = false;
 
         private void Awake()
         {
@@ -84,11 +88,17 @@ namespace SciFiRogueLite.Combat
                 aimInput = rawAimInput;
             }
 
-            // Attack on input press
-            if (isAttacking && weapons != null && weapons.Length > 0)
+        // Attack on input press
+        if (isAttacking && weapons != null && weapons.Length > 0)
+        {
+            Attack();
+
+            // Trigger first weapon tutorial (D-25: contextual triggers)
+            if (!hasTriggeredWeaponTutorial)
             {
-                Attack();
+                TriggerWeaponTutorial();
             }
+        }
         }
 
         private void FixedUpdate()
@@ -134,21 +144,44 @@ namespace SciFiRogueLite.Combat
             return rawAimInput.normalized;
         }
 
-        /// <summary>
-        /// Check if gamepad is currently active.
-        /// Uses ControllerNavigator if available, else checks Input System.
-        /// </summary>
-        private bool IsGamepadActive()
+    /// <summary>
+    /// Check if gamepad is currently active.
+    /// Uses ControllerNavigator if available, else checks Input System.
+    /// </summary>
+    private bool IsGamepadActive()
+    {
+        if (ControllerNavigator.Instance != null)
         {
-            if (ControllerNavigator.Instance != null)
-            {
-                return ControllerNavigator.Instance.IsGamepadActive();
-            }
-#if ENABLE_INPUT_SYSTEM
-            return UnityEngine.InputSystem.Gamepad.current != null;
-#else
-            return false;
-#endif
+            return ControllerNavigator.Instance.IsGamepadActive();
         }
+#if ENABLE_INPUT_SYSTEM
+        return UnityEngine.InputSystem.Gamepad.current != null;
+#else
+        return false;
+#endif
+    }
+
+    /// <summary>
+    /// Trigger first weapon pickup tutorial (D-25: contextual triggers).
+    /// </summary>
+    private void TriggerWeaponTutorial()
+    {
+        if (TutorialSystem.Instance != null)
+        {
+            TutorialSystem.Instance.TriggerTutorial("first_weapon_pickup");
+            hasTriggeredWeaponTutorial = true;
+        }
+    }
+
+    /// <summary>
+    /// Public method to trigger weapon tutorial (called by pickup system).
+    /// </summary>
+    public void OnWeaponPickup()
+    {
+        if (!hasTriggeredWeaponTutorial)
+        {
+            TriggerWeaponTutorial();
+        }
+    }
     }
 }
