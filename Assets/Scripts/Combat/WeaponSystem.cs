@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using SciFiRogueLite.Data;
 
 namespace SciFiRogueLite.Combat
 {
@@ -27,6 +28,10 @@ namespace SciFiRogueLite.Combat
         [Tooltip("Optional fire point offset from origin")]
         public Vector2 fireOffset = Vector2.zero;
 
+        [Header("Data Integration")]
+        [Tooltip("Weapon configuration data")]
+        public WeaponData weaponData;
+
         protected float lastFired;
         protected Transform playerTransform;
 
@@ -41,6 +46,78 @@ namespace SciFiRogueLite.Combat
         public virtual void Initialize(Transform player)
         {
             playerTransform = player;
+        }
+
+        /// <summary>
+        /// Initialize weapon with WeaponData configuration.
+        /// Applies mod stat modifiers.
+        /// </summary>
+        public virtual void Initialize(WeaponData data)
+        {
+            weaponData = data;
+            cooldown = data.GetModifiedCooldown();
+            damage = data.GetModifiedDamage();
+            maxAmmo = data.GetModifiedMaxAmmo();
+            currentAmmo = maxAmmo;
+        }
+
+        /// <summary>
+        /// Apply a mod to a specific slot.
+        /// </summary>
+        public bool ApplyMod(ModData mod, int slotIndex)
+        {
+            if (weaponData == null || slotIndex >= weaponData.modSlots.Length)
+            {
+                return false;
+            }
+
+            ModSlot slot = weaponData.modSlots[slotIndex];
+            if (slot.isFilled)
+            {
+                return false; // Slot occupied
+            }
+
+            // Type matching: Damage type is universal, others must match
+            if (slot.allowedType != mod.modType && slot.allowedType != ModType.Damage)
+            {
+                return false; // Type mismatch
+            }
+
+            weaponData.modSlots[slotIndex].mod = mod;
+
+            // Reapply stat modifiers
+            if (weaponData != null)
+            {
+                cooldown = weaponData.GetModifiedCooldown();
+                damage = weaponData.GetModifiedDamage();
+                maxAmmo = weaponData.GetModifiedMaxAmmo();
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Remove a mod from a specific slot.
+        /// </summary>
+        public ModData RemoveMod(int slotIndex)
+        {
+            if (weaponData == null || slotIndex >= weaponData.modSlots.Length)
+            {
+                return null;
+            }
+
+            ModData mod = weaponData.modSlots[slotIndex].mod;
+            weaponData.modSlots[slotIndex].mod = null;
+
+            // Reapply stat modifiers
+            if (weaponData != null)
+            {
+                cooldown = weaponData.GetModifiedCooldown();
+                damage = weaponData.GetModifiedDamage();
+                maxAmmo = weaponData.GetModifiedMaxAmmo();
+            }
+
+            return mod;
         }
 
         /// <summary>
@@ -174,6 +251,22 @@ namespace SciFiRogueLite.Combat
 
         [Tooltip("Should projectiles pass through enemies?")]
         public bool piercing;
+
+        /// <summary>
+        /// Initialize with WeaponData configuration.
+        /// </summary>
+        public override void Initialize(WeaponData data)
+        {
+            base.Initialize(data);
+
+            if (data != null)
+            {
+                projectileSpeed = data.projectileSpeed;
+                projectileCount = data.projectileCount;
+                spreadAngle = data.spreadAngle;
+                projectilePrefab = data.projectilePrefab;
+            }
+        }
 
         public override void Fire(Transform origin, Vector2 direction)
         {
