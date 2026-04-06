@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: PLACEHOLDER, type: 3}
+  m_Name: FrozenStation
+  m_EditorClassIdentifier:
+  biomeType: 13
+  displayName: Frozen Station
+  description: Abandoned cryogenic facility. Ice particles drift through frozen corridors. Beware of slippery surfaces.
+  floorMaterial: {fileID: 0}
+  wallMaterial: {fileID: 0}
+  ambientColor: {r: 0.6, g: 0.8, b: 0.95, a: 1}
+  accentColor: {r: 0.8, g: 0.95, b: 1, a: 1}
+  particleEffectPrefab: {fileID: 0}
+  fogVolume: {fileID: 0}
+  ambientLoop: {fileID: 0}
+  eventSounds: []
+  biomeEnemies: []
+  minEnemiesPerRoom: 2
+  maxEnemiesPerRoom: 5
+  difficultyWeight: 2
+  maxParticleCount: 50
+  useLODCulling: 1
