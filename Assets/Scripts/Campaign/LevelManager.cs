@@ -3,11 +3,14 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 using SciFiRogueLite.Core;
+using SciFiRogueLite.Audio;
+using SciFiRogueLite.Data;
 
 namespace SciFiRogueLite.Campaign
 {
     /// <summary>
     /// Manages 10-level campaign progression and level loading.
+    /// Per D-18: Triggers biome ambience on level start.
     /// </summary>
     public class LevelManager : MonoBehaviour
     {
@@ -17,6 +20,10 @@ namespace SciFiRogueLite.Campaign
         public int currentLevel = 0;
         public int totalLevels = 10;
         public float averageLevelDuration = 15f; // Minutes
+
+        [Header("Biome Data")]
+        [Tooltip("BiomeData assets for each level (indexed by level number)")]
+        public BiomeData[] biomeDataAssets;
 
         public List<LevelData> levels = new List<LevelData>();
         private int _maxUnlockedLevel = 0;
@@ -123,7 +130,42 @@ namespace SciFiRogueLite.Campaign
             currentLevel = levelNumber;
             OnLevelStarted?.Invoke(levelNumber);
             Debug.Log($"Starting level {levelNumber}: {levels[levelNumber].name}");
+            
+            // Trigger biome ambience
+            PlayBiomeAmbience(levelNumber);
+            
             return true;
+        }
+
+        /// <summary>
+        /// Play biome ambience for the specified level.
+        /// Per D-18: Uses BiomeData.ambientLoop from Phase 1.
+        /// </summary>
+        private void PlayBiomeAmbience(int levelNumber)
+        {
+            if (AudioManager.Instance == null)
+            {
+                Debug.LogWarning("[LevelManager] AudioManager not found - cannot play biome ambience");
+                return;
+            }
+
+            if (biomeDataAssets == null || levelNumber < 0 || levelNumber >= biomeDataAssets.Length)
+            {
+                Debug.LogWarning($"[LevelManager] No BiomeData for level {levelNumber} - stopping ambience");
+                AudioManager.Instance.PlayAmbience(null);
+                return;
+            }
+
+            BiomeData biomeData = biomeDataAssets[levelNumber];
+            if (biomeData == null)
+            {
+                Debug.LogWarning($"[LevelManager] BiomeData asset at index {levelNumber} is null");
+                AudioManager.Instance.PlayAmbience(null);
+                return;
+            }
+
+            AudioManager.Instance.PlayAmbience(biomeData);
+            Debug.Log($"[LevelManager] Playing ambience for biome: {biomeData.displayName}");
         }
 
         /// <summary>
