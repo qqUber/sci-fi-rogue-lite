@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorClassIdentifier: 
+  synergyName: Toxic Burn
+  description: "Toxic damage melts enemy armor, causing them to take 50% more damage for 4 seconds."
+  weapon1Element: 4  # Toxic
+  weapon2Element: 1  # Fire
+  damageMultiplier: 2
+  addedEffect: 5  # ArmorMelt
+  effectDuration: 4
+  effectValue: 0.5
+  synergyColor:
+    serializedVersion: 2
+    r: 1
+    g: 0.6
+    b: 0.2
+    a: 1
+  comboVFX: {fileID: 0}
+  comboSound: {fileID: 0}
+  requireBothEquipped: true
+  minWeaponLevel: 1
