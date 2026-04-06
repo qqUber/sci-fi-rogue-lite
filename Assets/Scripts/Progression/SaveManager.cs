@@ -16,26 +16,48 @@ namespace SciFiRogueLite.Progression
     {
         public static SaveManager Instance { get; private set; }
 
-        [Header("Save Paths")]
-        public string metaSaveFile = "save_meta.json";
-        public string checkpointSaveFile = "save_checkpoint.json";
+    [Header("Save Paths")]
+    public string metaSaveFile = "save_meta.json";
+    public string checkpointSaveFile = "save_checkpoint.json";
+    public string unlockSaveFile = "unlocks.json"; // Per T-02-07: Discovery unlock persistence
 
-        [Header("Settings")]
-        public bool autoSaveOnCheckpoint = true;
-        public int maxCheckpoints = 3; // Keep last N checkpoints
+    [Header("Settings")]
+    public bool autoSaveOnCheckpoint = true;
+    public int maxCheckpoints = 3; // Keep last N checkpoints
 
-        private string SavePath => Application.persistentDataPath;
+    private string SavePath => Application.persistentDataPath;
 
-        private void Awake()
+    // Per T-02-07: Unlock system integration
+    private UnlockManager unlockManager;
+    private float lastUnlockSaveTime;
+    private const float SAVE_DEBOUNCE = 2f; // Per T-02-07-03: Max 1 save per 2 seconds
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
+            Destroy(gameObject);
+            return;
         }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+
+        // Per T-02-07: Auto-load unlock data on start
+        LoadUnlockData();
+    }
+
+    private void OnApplicationPause(bool pause)
+    {
+        if (pause)
+        {
+            SaveUnlockData();
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        SaveUnlockData();
+    }
 
         #region Meta Save (Permanent)
 
@@ -243,55 +265,179 @@ namespace SciFiRogueLite.Progression
 
         #endregion
 
-        #region Secret Save
+    #region Secret Save
 
-        public SecretSaveData secretData = new SecretSaveData();
+    public SecretSaveData secretData = new SecretSaveData();
 
-        /// <summary>
-        /// Save secret discovery progress.
-        /// </summary>
-        public void SaveSecretData(SecretSaveData data)
+    /// <summary>
+    /// Save secret discovery progress.
+    /// </summary>
+    public void SaveSecretData(SecretSaveData data)
+    {
+        secretData = data;
+        string json = JsonUtility.ToJson(data, true);
+        string path = Path.Combine(SavePath, "save_secrets.json");
+
+        try
         {
-            secretData = data;
-            string json = JsonUtility.ToJson(data, true);
-            string path = Path.Combine(SavePath, "save_secrets.json");
+            File.WriteAllText(path, json);
+            Debug.Log($"[SaveManager] Secret data saved");
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[SaveManager] Failed to save secrets: {e.Message}");
+        }
+    }
 
-            try
-            {
-                File.WriteAllText(path, json);
-                Debug.Log($"[SaveManager] Secret data saved");
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError($"[SaveManager] Failed to save secrets: {e.Message}");
-            }
+    /// /// <summary>
+    /// Load secret discovery progress.
+    /// </summary>
+    public SecretSaveData LoadSecretData()
+    {
+        string path = Path.Combine(SavePath, "save_secrets.json");
+
+        if (!File.Exists(path))
+        {
+            return null;
         }
 
-        ///         /// <summary>
-        /// Load secret discovery progress.
-        /// </summary>
-        public SecretSaveData LoadSecretData()
+        try
         {
-            string path = Path.Combine(SavePath, "save_secrets.json");
+            string json = File.ReadAllText(path);
+            return JsonUtility.FromJson<SecretSaveData>(json);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[SaveManager] Failed to load secrets: {e.Message}");
+            return null;
+        }
+    }
 
-            if (!File.Exists(path))
-            {
-                return null;
-            }
+    #endregion
 
-            try
-            {
-                string json = File.ReadAllText(path);
-                return JsonUtility.FromJson<SecretSaveData>(json);
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError($"[SaveManager] Failed to load secrets: {e.Message}");
-                return null;
-            }
+    #region Unlock Save (T-02-07: Discovery Unlocks)
+
+    /// <summary>
+    /// Get reference to UnlockManager (lazy initialization).
+    /// </summary>
+    public UnlockManager GetUnlockManager()
+    {
+        if (unlockManager == null)
+        {
+            unlockManager = UnlockManager.Instance;
+        }
+        return unlockManager;
+    }
+
+    /// <summary>
+    /// Save unlock data to file.
+    /// Per T-02-07-03: Debounce saves to prevent rapid writes.
+    /// </summary>
+    public void SaveUnlockData()
+    {
+        // Debounce check
+        if (Time.unscaledTime - lastUnlockSaveTime < SAVE_DEBOUNCE)
+        {
+            Debug.Log("[SaveManager] Save debounced (too soon)");
+            return;
         }
 
-        #endregion
+        if (GetUnlockManager() == null)
+        {
+            Debug.LogWarning("[SaveManager] No UnlockManager to save");
+            return;
+        }
+
+        UnlockData data = unlockManager.GetUnlockData();
+        if (data == null)
+        {
+            Debug.LogWarning("[SaveManager] No unlock data to save");
+            return;
+        }
+
+        string json = JsonUtility.ToJson(data, true);
+        string path = Path.Combine(SavePath, unlockSaveFile);
+
+        try
+        {
+            // Per T-02-07-01: Validate structure before writing
+            if (string.IsNullOrEmpty(json))
+            {
+                Debug.LogError("[SaveManager] Invalid unlock data (empty JSON)");
+                return;
+            }
+
+            File.WriteAllText(path, json);
+            lastUnlockSaveTime = Time.unscaledTime;
+            Debug.Log($"[SaveManager] Unlock data saved to {path}");
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[SaveManager] Failed to save unlocks: {e.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Load unlock data from file.
+    /// Per T-02-07-01: Validate JSON structure before loading.
+    /// Per T-02-07-02: Check if item IDs exist in database before adding.
+    /// </summary>
+    public UnlockData LoadUnlockData()
+    {
+        string path = Path.Combine(SavePath, unlockSaveFile);
+
+        if (!File.Exists(path))
+        {
+            Debug.Log("[SaveManager] No unlock save found, starting fresh");
+            return new UnlockData();
+        }
+
+        try
+        {
+            string json = File.ReadAllText(path);
+
+            // Per T-02-07-01: Validate JSON structure
+            if (string.IsNullOrEmpty(json))
+            {
+                Debug.LogWarning("[SaveManager] Empty unlock file, creating new");
+                return new UnlockData();
+            }
+
+            UnlockData data = JsonUtility.FromJson<UnlockData>(json);
+
+            // Per T-02-07-01: Validate structure
+            if (data == null)
+            {
+                Debug.LogWarning("[SaveManager] Malformed unlock JSON, creating new");
+                return new UnlockData();
+            }
+
+            // Per T-02-07-02: Validate item IDs exist (integration with UnlockManager)
+            if (GetUnlockManager() != null)
+            {
+                unlockManager.InitializeWithData(data);
+            }
+
+            Debug.Log($"[SaveManager] Unlock data loaded: {data.unlockedWeapons.Count} weapons, {data.unlockedItems.Count} items");
+            return data;
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[SaveManager] Failed to load unlocks: {e.Message}");
+            return new UnlockData();
+        }
+    }
+
+    /// <summary>
+    /// Force save unlock data (bypass debounce).
+    /// </summary>
+    public void ForceSaveUnlockData()
+    {
+        lastUnlockSaveTime = 0f; // Reset debounce
+        SaveUnlockData();
+    }
+
+    #endregion
 
         #region System
 
