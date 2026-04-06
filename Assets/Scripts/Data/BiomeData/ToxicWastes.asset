@@ -23,7 +23,16 @@ MonoBehaviour:
   fogVolume: {fileID: 0}
   ambientLoop: {fileID: 0}
   eventSounds: []
-  biomeEnemies: []
+  biomeEnemies:
+  - enemyData: {fileID: 11400000, guid: SlowStrongSupportToxic, type: 2}
+    spawnWeight: 1.5
+    minFloor: 1
+  - enemyData: {fileID: 11400000, guid: SlowStrong, type: 2}
+    spawnWeight: 2
+    minFloor: 1
+  - enemyData: {fileID: 11400000, guid: FastWeak, type: 2}
+    spawnWeight: 1
+    minFloor: 2
   minEnemiesPerRoom: 2
   maxEnemiesPerRoom: 6
   difficultyWeight: 3
