@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00000000000000000000000000000000, type: 3}
+  m_Name: CryoWarden
+  m_EditorClassAssembly:
+  bossName: Cryo Warden
+  tier: 1
+  description: Frozen guardian of the cryogenic facility. Launches ice shard barrages
+    and creates freezing zones.
+  associatedBiome: 10
+  maxHealth: 500
+  baseDamage: 15
+  moveSpeed: 2.5
+  phases:
+  - healthThreshold: 1
+    patterns:
+    - patternName: Ice Shard Barrage
+      type: 0
+      cooldown: 3
+      range: 10
+      damage: 15
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 3
+      areaRadius: 3
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 1
+    attackInterval: 3
+    phaseTransitionEffect: {fileID: 0}
+    phaseTransitionSound: {fileID: 0}
+    phaseTintColor: {r: 0.5, g: 0.8, b: 1, a: 1}
+    speedMultiplier: 1
+    damageMultiplier: 1
+    enableNewMechanics: 0
+  - healthThreshold: 0.66
+    patterns:
+    - patternName: Ice Shard Barrage
+      type: 0
+      cooldown: 3
+      range: 10
+      damage: 15
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 3
+      areaRadius: 3
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 1
+    - patternName: Freeze Zone
+      type: 2
+      cooldown: 5
+      range: 8
+      damage: 10
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 3
+      areaRadius: 4
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 1.5
+    attackInterval: 2.5
+    phaseTransitionEffect: {fileID: 0}
+    phaseTransitionSound: {fileID: 0}
+    phaseTintColor: {r: 0.3, g: 0.6, b: 1, a: 1}
+    speedMultiplier: 1.1
+    damageMultiplier: 1.2
+    enableNewMechanics: 0
+  - healthThreshold: 0.33
+    patterns:
+    - patternName: Ice Shard Barrage
+      type: 0
+      cooldown: 3
+      range: 10
+      damage: 15
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 3
+      areaRadius: 3
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 1
+    - patternName: Freeze Zone
+      type: 2
+      cooldown: 5
+      range: 8
+      damage: 10
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 3
+      areaRadius: 4
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 1.5
+    - patternName: Ice Wall
+      type: 5
+      cooldown: 8
+      range: 6
+      damage: 20
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 3
+      areaRadius: 3
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 2
+    attackInterval: 2
+    phaseTransitionEffect: {fileID: 0}
+    phaseTransitionSound: {fileID: 0}
+    phaseTintColor: {r: 0.1, g: 0.4, b: 0.9, a: 1}
+    speedMultiplier: 1.2
+    damageMultiplier: 1.5
+    enableNewMechanics: 1
+  phaseTransitionDuration: 2
+  lootPrefab: {fileID: 0}
+  scrapReward: 100
+  bossPrefab: {fileID: 0}
+  phaseTransitionSounds: []
+  defeatSound: {fileID: 0}
