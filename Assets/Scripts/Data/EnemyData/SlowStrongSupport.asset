@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: placeholder, type: 3}
+  m_Name: SlowStrongSupport
+  m_EditorClassIdentifier: 
+  baseArchetype: 1
+  variant: 2
+  enemyName: Healer Brute
+  description: Support variant. Heals nearby allies within 5 units every 8 seconds.
+  healthMultiplier: 1.2
+  damageMultiplier: 0.8
+  speedMultiplier: 1
+  knockbackResistance: 0.5
+  abilities:
+  - abilityName: Heal Aura
+    cooldown: 8
+    range: 5
+    effectPrefab: {fileID: 0}
+  abilityNames:
+  - Heal Aura
+  tint: {r: 0.2, g: 1, b: 0.4, a: 1}
+  trailEffect: {fileID: 0}
+  telegraphPrefab: {fileID: 0}
+  deathEffect: {fileID: 0}
+  telegraphDuration: 1
+  telegraphColor: {r: 0.2, g: 1, b: 0.4, a: 1}
+  showTargetingLine: 0
+  weaknesses:
+  - name: Fire
+  - name: Explosive
+  weaknessMultiplier: 1.5
+  restrictedToBiomes: []
