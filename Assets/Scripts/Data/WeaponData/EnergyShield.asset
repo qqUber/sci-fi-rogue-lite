@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorClassIdentifier: 
+  weaponName: Energy Shield
+  element: 0
+  description: 'Projects temporary energy shield. Reduces incoming damage by 50% for 5 seconds.'
+  icon: {fileID: 0}
+  cooldown: 0
+  damage: 0
+  maxAmmo: 0
+  projectileSpeed: 0
+  projectileCount: 0
+  spreadAngle: 0
+  range: 0
+  modSlots: []
+  maxModSlots: 0
+  synergyPartner: 0
+  synergyName: 
+  synergyDamageMultiplier: 1
+  synergyEffect: 0
+  projectilePrefab: {fileID: 0}
+  muzzleFlash: {fileID: 0}
+  fireSound: {fileID: 0}
+  projectileColor: {r: 0.3, g: 0.5, b: 1, a: 1}
+  isConsumable: 1
+  consumableEffect: 2
+  consumableCharges: 2

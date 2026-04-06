@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorClassIdentifier: 
+  weaponName: Health Stim
+  element: 0
+  description: 'Emergency medical stimulant. Restores 30 health instantly.'
+  icon: {fileID: 0}
+  cooldown: 0
+  damage: 30
+  maxAmmo: 0
+  projectileSpeed: 0
+  projectileCount: 0
+  spreadAngle: 0
+  range: 0
+  modSlots: []
+  maxModSlots: 0
+  synergyPartner: 0
+  synergyName: 
+  synergyDamageMultiplier: 1
+  synergyEffect: 0
+  projectilePrefab: {fileID: 0}
+  muzzleFlash: {fileID: 0}
+  fireSound: {fileID: 0}
+  projectileColor: {r: 0.2, g: 1, b: 0.3, a: 1}
+  isConsumable: 1
+  consumableEffect: 1
+  consumableCharges: 3
