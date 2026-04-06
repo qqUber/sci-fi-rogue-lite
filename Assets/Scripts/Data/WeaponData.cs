@@ -154,16 +154,29 @@ namespace SciFiRogueLite.Data
         [Tooltip("Projectile color")]
         public Color projectileColor = Color.white;
 
-        [Header("Consumable (WPN-003)")]
-        [Tooltip("Is this a consumable item?")]
-        public bool isConsumable;
+    [Header("Consumable (WPN-003)")]
+    [Tooltip("Is this a consumable item?")]
+    public bool isConsumable;
 
-        [Tooltip("Effect type for consumable")]
-        public ConsumableEffect consumableEffect;
+    [Tooltip("Effect type for consumable")]
+    public ConsumableEffect consumableEffect;
 
-        [Tooltip("Number of uses for consumable")]
-        [Range(1, 10)]
-        public int consumableCharges = 3;
+    [Tooltip("Number of uses for consumable")]
+    [Range(1, 10)]
+    public int consumableCharges = 3;
+
+    [Header("Combat Feedback (GFX-001, GFX-002)")]
+    [Tooltip("Screen shake intensity per hit (D-01: 0.1-0.2 for regular, 0.3-0.5 for heavy)")]
+    [Range(0.05f, 0.5f)]
+    public float shakeIntensity = 0.15f;
+
+    [Tooltip("Screen shake duration in seconds (D-02: 0.1-0.2s for regular)")]
+    [Range(0.05f, 0.5f)]
+    public float shakeDuration = 0.15f;
+
+    [Tooltip("Hit stop frames on hit (D-05: 2 frames for regular, 4 for crits, 6 for boss)")]
+    [Range(0, 6)]
+    public int hitStopFrames = 2;
 
         /// <summary>
         /// Get damage after applying all mod multipliers.
