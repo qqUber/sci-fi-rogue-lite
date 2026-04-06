@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: milestone
 status: In Progress
-last_updated: "2026-04-06T22:07:34.196Z"
+last_updated: "2026-04-06T22:34:34.409Z"
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 38
-  completed_plans: 34
-  percent: 89
+  completed_plans: 35
+  percent: 92
 ---
 
 # State: Sci-Fi Rogue Lite
@@ -88,6 +88,7 @@ Plans executed:
 | Total Commits | 80+ |
 | Phase 02 P03 | 45min | 5 tasks | 4 files |
 | Phase 02 P04 | 655 | 5 tasks | 4 files |
+| Phase 02 P07 | 32 | 7 tasks | 6 files |
 
 ## Decisions
 
@@ -103,6 +104,8 @@ Plans executed:
 - [Phase 02]: UI sounds at 0.6x master volume for subtlety
 - [Phase 02]: T-02-04: Unified HitFeedback orchestrator for combat feedback integration
 - [Phase 02]: TDD workflow for aim assist (tests first)
+- [Phase 02]: Discovery-based unlocks: No grind/currency, pure discovery progression (D-27/D-28/D-29)
+- [Phase 02]: JSON save format: Application.persistentDataPath/unlocks.json for cross-session persistence
 
 ## Next Steps
 
