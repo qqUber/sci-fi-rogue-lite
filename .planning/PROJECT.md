@@ -27,6 +27,23 @@ Tight, replayable combat runs with meaningful progression — every run should f
 
 **Stats:** 6 phases, 24 plans, 71+ C# scripts, 94 requirements
 
+### v3.0 Milestone: PLANNING 🚧
+**Started:** 2026-04-06
+
+**Goals:**
+- Expand content (6 biomes, 10 enemies, 8 weapons, 3 bosses)
+- Polish game feel (screen shake, hit stop, VFX pooling)
+- Steam Deck verification (60fps target, 2hr battery)
+- Early Access launch preparation
+
+**Timeline:** 12 months (4 phases)
+
+**Critical Bugs Identified:**
+- ⚠️ Biome type mismatch (3 vs 10) — BUG-001
+- ⚠️ AdaptiveNNComponent is mock — BUG-002
+- ⚠️ WFC constraint propagation incomplete — BUG-003
+- ⚠️ DifficultyManager type errors — BUG-004
+
 ---
 
 ## Requirements
@@ -43,9 +60,15 @@ Tight, replayable combat runs with meaningful progression — every run should f
 - [x] Run completion flow
 - [x] Stylized 2.5D visual style
 
-### Active (Next Milestone)
+### Active (v3.0)
 
-*(Use `/gsd-new-milestone` to define)*
+- [ ] Expand biomes (3 → 6)
+- [ ] Expand enemies (3 → 10)
+- [ ] Expand weapons (3 → 8)
+- [ ] Add 3 boss encounters
+- [ ] Implement game feel polish
+- [ ] Verify Steam Deck performance
+- [ ] Prepare Early Access launch
 
 ### Out of Scope
 
@@ -82,8 +105,22 @@ Tight, replayable combat runs with meaningful progression — every run should f
 
 ## Next Milestone Goals
 
-*(To be defined with `/gsd-new-milestone`)*
+### v3.0: Early Access Preparation (12 months)
+
+1. **Phase 1:** Content Expansion (4 months)
+   - 3 new biomes, 7 new enemies, 5 new weapons, 3 bosses
+   
+2. **Phase 2:** Game Feel Polish (3 months)
+   - Screen shake, hit stop, VFX pooling, audio
+   
+3. **Phase 3:** Steam Deck Verification (2 months)
+   - Performance optimization, hardware testing
+   
+4. **Phase 4:** EA Launch Prep (3 months)
+   - Steam page, trailer, wishlist campaign
+
+**Next Step:** `/gsd-discuss-phase 1` to begin planning content expansion
 
 ---
 
-*Last updated: 2026-04-05 after v2.0 completion*
+*Last updated: 2026-04-06 with v3.0 milestone*

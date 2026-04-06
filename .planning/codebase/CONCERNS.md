@@ -1,302 +1,434 @@
 # Codebase Concerns
 
-**Analysis Date:** 2026-04-05
+**Analysis Date:** 2026-04-06
 
-## Incomplete Implementations
+## Executive Summary
 
-### WFC Constraint Propagation Stub
-- Issue: Core WFC algorithm has a TODO stub — constraint propagation loop iterates but `ReduceConstraints` doesn't actually enforce adjacency rules properly. The `GetNeighborConstraints` method starts with all possible tiles and only filters against already-collapsed neighbors, meaning the propagation phase is effectively a no-op until collapse begins.
-- Files: `Assets/Scripts/Generation/WfcGenerator.cs:151`
-- Impact: Level generation may produce disconnected or invalid layouts. This is the #1 rewrite risk per project notes.
-- Fix approach: Implement proper constraint propagation that iteratively removes incompatible tiles from all slots before any collapse occurs.
+| Category | Health | Priority |
+|----------|--------|----------|
+| Architecture | 4/10 | Critical |
+| Content | 3/10 | High |
+| Performance | 5/10 | High |
+| Technical Debt | 6/10 | Medium |
 
-### Audio Log Spawning Not Implemented
-- Issue: `PlaceAudioLogs` finds valid tiles but never spawns the collectible — the spawn logic is a TODO comment.
-- Files: `Assets/Scripts/Story/EnvironmentalStorytelling.cs:149`
-- Impact: Audio log collectibles never appear, breaking environmental storytelling.
-- Fix approach: Instantiate audio log prefab at the selected tile position.
+---
 
-### Quest Prerequisite Checking Not Implemented
-- Issue: `GetAvailableQuests` always sets `prerequisitesMet = true` — prerequisite logic is a TODO stub.
-- Files: `Assets/Scripts/Story/NPC/QuestGiverNPC.cs:30`
-- Impact: All quests appear available regardless of player progress, breaking quest gating.
-- Fix approach: Check player's completed quests, story flags, and level requirements before marking quest available.
+## Architecture Health Score: 4/10
 
-### Wave Progression Integration Missing
-- Issue: `CompleteWave` has an empty block where progression rewards should be granted.
-- Files: `Assets/Scripts/Waves/WaveManager.cs:176`
-- Impact: Players receive no scrap or rewards for completing waves.
-- Fix approach: Call `CurrencySystem.AddScrap()` and integrate with `ProgressionManager`.
+### Critical Issues
 
-### Procedural Endless Wave Generation Incomplete
-- Issue: `GenerateProceduralEndlessWave` creates a WaveConfig with no enemy entries.
-- Files: `Assets/Scripts/Waves/WaveManager.cs:223`
-- Impact: Endless mode spawns no enemies after fixed waves complete.
-- Fix approach: Populate `waveConfig.enemies` based on biome and difficulty scaling.
+**[Singleton Abuse - 42+ instances]:**
+- Issue: Nearly every manager uses `public static Instance { get; private set; }` with `DontDestroyOnLoad`
+- Files: `ProgressionManager.cs`, `EnemyManager.cs`, `WaveManager.cs`, `CurrencySystem.cs`, `AchievementSystem.cs`, `UIDescaler.cs`, `FontScaler.cs`, `ControllerNavigationHelper.cs`, `TouchTargetEnhancer.cs`, `FrameRateLimiter.cs`, `PerformanceMonitor.cs`, `HealthMonitor.cs`, `CrashRecovery.cs`, `BiomeSelector.cs`, `ModManager.cs`, `NetworkManager.cs`, `ChallengeManager.cs`, `AccessibilityManager.cs`, `AudioManager.cs`, `RunScaler.cs`, `DialogueManager.cs`, `NarrativeGraph.cs`, `EndingManager.cs`, `EnvironmentalStorytelling.cs`, `EnemySpawner.cs`, `BossSpawner.cs`, `DifficultyManager.cs`, `LevelManager.cs`, `SaveManager.cs`, `InventoryManager.cs`
+- Impact: Hidden dependencies, testability nearly impossible, initialization order issues, memory leaks across scenes
+- Fix approach: Implement Service Locator or DI container (VContainer recommended for Unity)
 
-### Enemy Stat Modifiers Not Applied
-- Issue: `WaveSpawner.SpawnEnemy` calculates difficulty modifiers but never applies them to the spawned enemy.
-- Files: `Assets/Scripts/Waves/WaveSpawner.cs:126`
-- Impact: Difficulty scaling has no effect on spawned enemies — all enemies use base stats.
-- Fix approach: Access enemy's `HitDetection` and scale `maxHealth`, `damage`, and `moveSpeed`.
+**`FindObjectOfType` Spam - 26+ instances:**
+```csharp
+// BAD: Fragile, slow, creates hidden dependencies
+var enemyManager = FindObjectOfType<EnemyManager>();
+var progressionManager = FindObjectOfType<ProgressionManager>();
 
-### Biome Material Override Not Implemented
-- Issue: `ApplyBiomeVariance` iterates renderers but does nothing — the material override is a TODO.
-- Files: `Assets/Scripts/Generation/NoiseDetailGenerator.cs:169`
-- Impact: All rooms look identical regardless of biome — no visual differentiation.
-- Fix approach: Apply biome accent colors to material properties or swap materials.
+// BETTER: Inject via constructor or property
+public class MySystem : MonoBehaviour {
+    [SerializeField] private EnemyManager enemyManager;
+    [SerializeField] private ProgressionManager progressionManager;
+}
+```
+- Key offenders:
+  - `AchievementSystem.cs:75-103` - 6 calls in methods
+  - `EnemyManager.cs:62,369` - Called on spawn and death
+  - `HitDetection.cs:162` - Called every damage event
+  - `CurrencySystem.cs:48,89` - Called every scrap change
+- Impact: Order-of-execution bugs, severe O(n) performance hits per frame on Steam Deck
 
-### Spawn Point Detection Not Enhanced
-- Issue: `FindSpawnPoint` defaults to first valid tile at (0,0) instead of finding a designated start room.
-- Files: `Assets/Scripts/Generation/ConnectivityValidator.cs:103`
-- Impact: Connectivity validation may start from wrong position, giving false results.
-- Fix approach: Search for a start room marker tag or use level metadata.
+**[Missing Dependency Injection Container]:**
+- No DI framework despite complex inter-system dependencies
+- Recommendation: VContainer (lightweight, Unity-native) or Zenject
 
-## Singleton Proliferation
+**[Missing Event Bus - Incomplete Implementation]:**
+- `EventManager.cs` exists but is incomplete, used minimally
+- `StoryEvent` system exists but not integrated with combat
+- Impact: Tight coupling, memory leak risk from unsubscribed events
+- Fix approach: Implement event bus pattern with automatic cleanup
 
-### Excessive Singleton Pattern Usage
-- Issue: **28+ classes** use the singleton pattern with `DontDestroyOnLoad`. This creates a massive web of persistent game objects that survive scene transitions and can cause initialization order issues, memory leaks, and cross-scene state pollution.
-- Files: Nearly every manager class — `WaveManager`, `SaveManager`, `ProgressionManager`, `CurrencySystem`, `EnvironmentalStorytelling`, `DialogueManager`, `NarrativeGraph`, `EndingManager`, `EnemySpawner`, `BossSpawner`, `DifficultyManager`, `LevelManager`, `UIDescaler`, `FontScaler`, `ControllerNavigationHelper`, `TouchTargetEnhancer`, `FrameRateLimiter`, `PerformanceMonitor`, `AchievementSystem`, `HealthMonitor`, `CrashRecovery`, `BiomeSelector`, `ModManager`, `NetworkManager`, `ChallengeManager`, `AccessibilityManager`, `AudioManager`, `RunScaler`
-- Impact: 
-  - Scene transitions may leave orphaned singletons
-  - No way to reset state between runs without explicit cleanup
-  - Testing is extremely difficult (static state persists across tests)
-  - Initialization order is non-deterministic
-- Fix approach: Use a dependency injection container or service locator pattern. Group related managers into scene-specific contexts.
+---
+
+## Top 5 Refactoring Priorities
+
+### 1. Implement Dependency Injection Container
+**Priority:** CRITICAL | **Files:** 42 singleton files | **Effort:** High
+
+**Why Critical:**
+- Singleton pattern creates hidden dependencies everywhere
+- Testing is nearly impossible
+- Scene load order determines runtime behavior
+
+**Implementation:**
+1. Add VContainer package
+2. Replace `static Instance` pattern with `[Inject]` attributes
+3. Create `GameInstaller` for scene dependencies
+
+```csharp
+// Target pattern (VContainer)
+public class CombatInstaller : IInstaller {
+    public void Install(IContainerBuilder builder) {
+        builder.Register<EnemyManager>(Lifetime.Scene);
+        builder.Register<PlayerStats>(Lifetime.Scene);
+        builder.RegisterEntryPoint<CombatSystem>();
+    }
+}
+```
+
+### 2. Complete WFC Constraint Propagation
+**Priority:** CRITICAL | **Files:** `WfcGenerator.cs:231` | **Effort:** Medium
+
+**Issue:** Line 231 has `// TODO: Implement constraint propagation`
+**Impact:** Procedural generation produces suboptimal/arbitrary room connections
+**Current state:** Basic WFC works but doesn't properly propagate constraints
+
+**Fix:** The `PropagateConstraints()` method exists but needs enhancement:
+- Implement full constraint propagation from collapsed neighbors
+- Add connectivity validation during generation (already has `ValidateConnectivity()`)
+- Ensure all rooms connect to valid adjacent rooms
+
+### 3. Fix Biome Type Mismatch (NEW - Critical Bug)
+**Priority:** HIGH | **Files:** `BiomeRoomDatabase.cs` vs `LevelManager.cs` vs `BiomeSelector.cs` | **Effort:** Low
+
+**Issue:** 
+- `BiomeRoomDatabase.cs` defines 3 biomes: SpaceStation, Colony, AbandonedShip
+- `LevelManager.cs` defines 10 `BiomeType` enum values: IndustrialDeck, Hydroponics, ReactorCore, CrewQuarters, ResearchLab, StorageBay, CommandBridge, AlienNest, EngineRoom, FinalCore
+- `BiomeSelector.cs:38` randomly selects from LevelManager's 10 biome types
+- **These systems don't align!**
+
+**Fix:** Either:
+1. Expand `BiomeRoomDatabase` to 10 biomes matching `BiomeType` enum
+2. Create mapping between the systems
+
+### 4. Replace FindObjectOfType with Explicit Dependencies
+**Priority:** HIGH | **Files:** 15 files | **Effort:** Medium
+
+**Pattern to eliminate:**
+```csharp
+// BAD - Causes O(n) scans every call
+var player = GameObject.FindGameObjectWithTag("Player");
+var hud = FindObjectOfType<HUD>();
+var enemyManager = FindObjectOfType<EnemyManager>();
+
+// GOOD - Cached references
+[SerializeField] private PlayerController player;
+[SerializeField] private HUD hud;
+[SerializeField] private EnemyManager enemyManager;
+```
+
+### 5. Implement Event Bus Pattern
+**Priority:** MEDIUM | **Files:** All systems | **Effort:** Medium
+
+**Current state:** Systems subscribe directly to each other
+**Target state:** Decouple via events
+
+```csharp
+// Create centralized event bus
+public static class EventBus {
+    private static Dictionary<Type, List<Delegate>> _handlers = new();
+    
+    public static void Subscribe<T>(Action<T> handler) { ... }
+    public static void Unsubscribe<T>(Action<T> handler) { ... }
+    public static void Publish<T>(T eventData) { ... }
+}
+
+// Usage
+EventBus.Subscribe<EnemyKilledEvent>(OnEnemyKilled);
+EventBus.Publish(new EnemyKilledEvent { Enemy = enemy });
+```
+
+---
+
+## Content Gaps
+
+### Current State
+
+| Content Type | Current Count | Required for V1 | Gap |
+|--------------|--------------|-----------------|-----|
+| Enemy Archetypes | 3 (FastWeak, SlowStrong, Ranged) | 8-12 | -9 |
+| Weapon Types | 3 (Melee, Ranged, Explosive) | 6-8 | -5 |
+| Biomes | 3 (mismatched with LevelManager's 10) | 10 | -7 |
+| Bosses | 0 (abstract only) | 5 | -5 |
+| Enemies per biome | 5 templates | 10-15 | -10 |
+| Weapons per type | 1-2 implementations | 4-6 | -8 |
+| Unique rooms | ~15 total | 50+ | -35 |
+
+### Detailed Gaps
+
+**[Enemy Types - Critical Gap]:**
+Current: `FastWeak`, `SlowStrong`, `Ranged` only
+
+**Missing archetypes needed:**
+1. `Swarm` - Spawns smaller enemies on death
+2. `Healer` - Buffs nearby allies  
+3. `Tank` - Invulnerable phases
+4. `Assassin` - Teleports behind player
+5. `Builder` - Spawns environmental hazards
+6. `Splitter` - Splits into 2 smaller enemies
+7. `Phaser` - Becomes invulnerable periodically
+8. `AOE` - Damages area around self
+
+**Enemy variants needed per archetype:**
+- Base, Elite (1.5x stats), Mini-boss (3x stats + special ability), Boss
+
+**[Weapon Types - Moderate Gap]:**
+Current: `MeleeWeapon`, `RangedWeapon`, `ExplosiveWeapon`
+
+**Missing weapon categories:**
+1. `BeamWeapon` - Continuous damage beam
+2. `SummonWeapon` - Spawns minions
+3. `DebuffWeapon` - Applies status effects
+4. `ShieldWeapon` - Defensive/offensive hybrid
+5. `BounceWeapon` - Projectiles ricochet
+
+**Weapons per type needed:**
+- Melee: Slash, Stab, Smash, Spin, Throw
+- Ranged: Pistol, Rifle, Shotgun, Sniper, SMG
+- Explosive: Grenade, Rocket, Mine, Mortar
+
+**[Biome Definitions - Mismatch Bug]:**
+- `BiomeRoomDatabase.cs`: SpaceStation, Colony, AbandonedShip (3)
+- `LevelManager.cs`: IndustrialDeck, Hydroponics, ReactorCore, CrewQuarters, ResearchLab, StorageBay, CommandBridge, AlienNest, EngineRoom, FinalCore (10)
+- `BiomeSelector.cs:38` randomly selects from LevelManager's 10 biome types
+
+**Required:** Align these systems - create 10 biomes or map the 10 types to the 3 databases
+
+**[Boss System - Empty]:**
+- `Boss.cs` is abstract base only
+- No concrete boss implementations
+- Need 5 bosses (one per zone 3, 6, 9, and 2 finale bosses)
+- `Boss.SetPhase()` never called - multi-phase fights don't work
+
+---
+
+## Performance Optimizations
+
+### Top 5 for Steam Deck (60fps target, 30fps minimum)
+
+### 1. Implement Object Pooling for Projectiles
+**Priority:** CRITICAL | **Files:** `WeaponSystem.cs`, `Projectile.cs`
+
+**Current:** `Instantiate()` called every shot
+**Problem:** GC spikes during combat, especially with rapid-fire weapons
+
+```csharp
+// Add pooling
+public class ProjectilePool : MonoBehaviour {
+    private Queue<Projectile> _pool = new();
+    
+    public Projectile Get() {
+        return _pool.Count > 0 ? _pool.Dequeue() : CreateNew();
+    }
+    
+    public void Return(Projectile proj) {
+        proj.gameObject.SetActive(false);
+        _pool.Enqueue(proj);
+    }
+}
+```
+
+### 2. Steam Deck Optimizer is Naive
+**Priority:** HIGH | **Files:** `SteamDeckOptimizer.cs`
+
+**Current:**
+```csharp
+// Only sets resolution and framerate
+Screen.SetResolution(1280, 800, FullScreenMode.FullScreenWindow);
+```
+
+**Missing optimizations:**
+- Shadow quality reduction
+- Particle system LOD
+- Texture resolution scaling
+- Dynamic resolution for combat scenes
+- Audio quality adjustment
+- Post-processing disable/reduce
+- `resolutionScale` field exists but is never used
+
+### 3. Reduce FindObjectOfType Calls Per Frame
+**Priority:** HIGH | **Files:** `AchievementSystem.cs`, `EnemyManager.cs`, `HitDetection.cs`
+
+**Problem:** Some systems call `FindObjectOfType` every frame or on events
+**Impact:** O(n) scan of all GameObjects each call
+
+**Critical fixes:**
+- `HitDetection.cs:162` - Called every damage event
+- `CurrencySystem.cs:48,89` - Called every scrap change
+- `EnemyManager.cs:369` - Called on enemy death
+
+### 4. Optimize WFC Generation
+**Priority:** MEDIUM | **Files:** `WfcGenerator.cs`
+
+**Current:** Runs on main thread, can cause frame drops on level load
+**Problem:** WFC TODO at line 231 means generation may produce invalid layouts
+
+**Optimizations needed:**
+- Async generation with coroutines
+- Limit retry attempts
+- Cache intermediate results
+- Use Unity Job system for constraint checking
+
+### 5. Performance Monitor Logging Overhead
+**Priority:** MEDIUM | **Files:** `PerformanceMonitor.cs`
+
+**Current:** Logs to file every second, Debug.Log every frame below 30fps
+**Problem:** I/O overhead, console spam
+
+**Fix:**
+- Reduce file logging frequency (every 30s)
+- Use conditional compilation
+- Batch debug logs
+- Remove forced `GC.Collect()` from CrashRecovery
+
+---
+
+## Duplicate/Broken Code Issues
 
 ### Duplicate UIDescaler Classes
-- Issue: Two `UIDescaler` classes exist — one at `Assets/Scripts/UIDescaler.cs` (global namespace) and one at `Assets/Scripts/UI/UIDescaler.cs` (likely in `SciFiRogueLite.UI` namespace). Both implement the same singleton + DontDestroyOnLoad pattern.
+- Issue: Two `UIDescaler` classes - one global, one in `SciFiRogueLite.UI` namespace
 - Files: `Assets/Scripts/UIDescaler.cs`, `Assets/Scripts/UI/UIDescaler.cs`
-- Impact: Confusion about which to use; potential conflicts if both are in a scene.
-- Fix approach: Consolidate into one implementation.
+- Impact: Confusion about which to use
 
 ### Duplicate NPCManager Classes
-- Issue: Two `NPCManager` classes exist in different namespaces and locations — `Assets/Scripts/AI/NPCManager.cs` and `Scripts/AI/NPCManager.cs`. They have different implementations (one uses behavior trees + adaptive NN, the other is simpler).
+- Issue: Two `NPCManager` in different namespaces and paths
 - Files: `Assets/Scripts/AI/NPCManager.cs`, `Scripts/AI/NPCManager.cs`
-- Impact: Unclear which is the canonical implementation; the `Scripts/` version is outside the standard `Assets/Scripts/` path.
-- Fix approach: Merge implementations and remove the duplicate.
-
-## FindObjectOfType Abuse
-
-### Performance-Critical FindObjectOfType Calls
-- Issue: **15+ FindObjectOfType calls** scattered across the codebase. Many are in `Update()` loops or called every frame, causing O(n) scene-wide searches.
-- Files:
-  - `Assets/Scripts/Combat/HitDetection.cs:162` — `FindObjectOfType<CombatFeedbackFX>()` called every time damage is taken
-  - `Assets/Scripts/Progression/CurrencySystem.cs:48,89` — `FindObjectOfType<HUD>()` called every scrap change
-  - `Assets/Scripts/Combat/EnemyManager.cs:369` — `FindObjectOfType<EnemyManager>()` in `Die()` method
-  - `Assets/Scripts/Story/EventTriggerSystem.cs:16,22` — called on enable
-  - `Assets/Scripts/Combat/InputMapper.cs:298` — `FindObjectOfType<InputMapper>()` in `OnGUI()` every frame
-- Impact: Severe performance degradation on Steam Deck, especially during combat with many damage events.
-- Fix approach: Cache references in `Awake()`/`Start()` or use event-based communication.
-
-## Hard-Coded Values
-
-### Combat Balance Values
-- Issue: All combat stats are hard-coded as public serialized fields with no data-driven configuration.
-- Files:
-  - `Assets/Scripts/Combat/EnemyManager.cs:154-162` — Enemy stats (50 HP, 100 HP, 40 HP) hard-coded in `Initialize()`
-  - `Assets/Scripts/Combat/WeaponSystem.cs:17-18` — Weapon cooldown (0.3s) and damage (10) defaults
-  - `Assets/Scripts/Combat/PlayerController.cs:14` — Player move speed (5) hard-coded
-- Impact: Balancing requires code changes and recompilation. Cannot tune without rebuilding.
-- Fix approach: Move to ScriptableObject-based stat tables.
-
-### RunScaler Hard-Coded Breakpoints
-- Issue: Zone transition messages are hard-coded strings, and breakpoint zones are a fixed array.
-- Files: `Assets/Scripts/Progression/RunScaler.cs:190-197`
-- Impact: Adding new zones requires code changes.
-- Fix approach: Use a data-driven zone configuration system.
-
-### Camera.main Usage
-- Issue: `PCInput.GetAim()` uses `Camera.main` which performs a tagged GameObject search every call.
-- Files: `Assets/Scripts/Combat/InputMapper.cs:68-69`
-- Impact: Called every frame for aim direction — unnecessary overhead.
-- Fix approach: Cache camera reference in `Awake()`.
-
-## Missing Error Handling
-
-### Save System Silent Failures
-- Issue: `SaveManager.SaveMeta()` catches exceptions but only logs — if save fails, the game continues with no user notification or retry logic.
-- Files: `Assets/Scripts/Progression/SaveManager.cs:56-64`
-- Impact: Player progress can be silently lost.
-- Fix approach: Add retry logic, user notification, and fallback save mechanism.
-
-### JSON Serialization of DateTime
-- Issue: `MetaSaveData` contains `System.DateTime` which Unity's `JsonUtility` does not serialize properly. It will be lost on save/load.
-- Files: `Assets/Scripts/Progression/SaveManager.cs:222`
-- Impact: `lastPlayed` field is always default after loading.
-- Fix approach: Serialize as ISO 8601 string and parse on load.
-
-### Null Reference Risks in ProgressionManager
-- Issue: `ProgressionManager.Start()` calls `SaveManager.Instance?.LoadMeta()` but `SaveManager` may not be initialized yet due to singleton initialization order.
-- Files: `Assets/Scripts/Progression/ProgressionManager.cs:42`
-- Impact: Meta data may not load on game start.
-- Fix approach: Use explicit initialization ordering or dependency injection.
-
-### NetworkManager No Error Handling
-- Issue: `NetworkManager.StartHost()` and `StartClient()` have no error handling — if Unity Netcode fails to start, the game continues in an undefined state.
-- Files: `Assets/Scripts/Networking/NetworkManager.cs:32-46`
-- Impact: Silent multiplayer failures.
-- Fix approach: Check return values and display error UI.
-
-## Performance Concerns (Steam Deck)
-
-### Physics2D.OverlapCircleAll in Explosions
-- Issue: `ExplosiveWeapon.Explode()` uses `Physics2D.OverlapCircleAll` which allocates a new array every call. In combat with multiple explosions, this creates GC pressure.
-- Files: `Assets/Scripts/Combat/WeaponSystem.cs:288`
-- Impact: GC spikes during combat, causing frame drops on Steam Deck.
-- Fix approach: Use `Physics2D.OverlapCircleNonAlloc` with a pre-allocated buffer.
-
-### Instantiate Without Object Pooling
-- Issue: All projectiles, enemies, particles, and details use `Instantiate()` without any object pooling.
-- Files: `Assets/Scripts/Combat/WeaponSystem.cs:210`, `Assets/Scripts/Combat/EnemyManager.cs:79`, `Assets/Scripts/Generation/NoiseDetailGenerator.cs:192`
-- Impact: Frequent allocations and deallocations cause GC pressure, especially during combat-heavy sections.
-- Fix approach: Implement object pools for projectiles, enemies, and VFX.
-
-### PerformanceMonitor Logs Every Second
-- Issue: `PerformanceMonitor.LogPerformanceMetrics()` writes to disk every second via `File.AppendAllText`. This is I/O heavy and unnecessary during gameplay.
-- Files: `Assets/Scripts/Performance/PerformanceMonitor.cs:89-97`
-- Impact: Disk I/O contention on Steam Deck's storage, potential frame hitches.
-- Fix approach: Buffer logs in memory and flush periodically (e.g., every 30 seconds or on scene change).
-
-### CrashRecovery GC.Collect Every Exception
-- Issue: `CrashRecovery.StartRecovery()` calls `System.GC.Collect()` on every exception, which can cause a full GC pause during gameplay.
-- Files: `Assets/Scripts/Reliability/CrashRecovery.cs:44`
-- Impact: Visible frame hitch when exceptions occur.
-- Fix approach: Remove forced GC; let Unity's incremental GC handle it.
-
-### HealthMonitor Reduces Quality Level Aggressively
-- Issue: `HealthMonitor.OnPerformanceDegradation()` reduces quality level on every frame that exceeds `maxFrameTime`. This can rapidly cascade to lowest quality.
-- Files: `Assets/Scripts/Monitoring/HealthMonitor.cs:50-53`
-- Impact: Visual quality can degrade rapidly during a single heavy scene.
-- Fix approach: Use a moving average and only adjust after sustained degradation.
-
-### SteamDeckOptimizer Resolution Scale Ignored
-- Issue: `SteamDeckOptimizer` has a `resolutionScale` field that is never used. The resolution is hard-coded to 1280x800.
-- Files: `Assets/Scripts/Platform/SteamDeckOptimizer.cs:23`
-- Impact: Cannot dynamically adjust resolution for performance.
-- Fix approach: Apply `resolutionScale` to `Screen.SetResolution`.
-
-### FrameRateLimiter Redundant Logic
-- Issue: `FrameRateLimiter.ApplyFrameRateLimit()` duplicates the logic in `Update()` — the same frame rate adjustment code exists in two places.
-- Files: `Assets/Scripts/Performance/FrameRateLimiter.cs:50-73` vs `88-108`
-- Impact: Maintenance burden; changes to one copy may not be applied to the other.
-- Fix approach: Extract shared logic into a private method.
-
-## Fragile Systems
-
-### EnemyAI Tightly Coupled to Player
-- Issue: `EnemyAI` directly accesses `target.GetComponent<HitDetection>()` for melee attacks. If the player doesn't have `HitDetection`, attacks silently fail.
-- Files: `Assets/Scripts/Combat/EnemyManager.cs:314-324`
-- Impact: Fragile dependency on player component configuration.
-- Fix approach: Use events or a damage system interface.
-
-### WaveSpawner Falls Back to Invalid Spawn
-- Issue: When no valid spawn points are found, `GetValidSpawnPoint()` returns a random point from the full list (including invalid ones).
-- Files: `Assets/Scripts/Waves/WaveSpawner.cs:143-146`
-- Impact: Enemies may spawn inside walls or other colliders.
-- Fix approach: Return null and handle the failure case, or use a fallback spawn location.
-
-### NPCManager Death Tracking Broken
-- Issue: `HandleNPCDied()` removes the last NPC from the list regardless of which NPC actually died. The death event has no reference to the dying NPC.
-- Files: `Scripts/AI/NPCManager.cs:84-93`
-- Impact: Active NPC count becomes inaccurate over time.
-- Fix approach: Pass the dying NPC as a parameter to the death event.
-
-### Boss Phase Transitions Not Monitored
-- Issue: `Boss.SetPhase()` is called only at start — there's no mechanism to transition phases based on health thresholds.
-- Files: `Assets/Scripts/Bosses/Boss.cs:32-38`
-- Impact: Multi-phase boss fights never actually transition phases.
-- Fix approach: Monitor health in `Update()` and call `SetPhase()` when thresholds are crossed.
-
-### DifficultyManager References Non-Existent Types
-- Issue: `ApplyDifficultyToEnemy` references `ICombatEntity`, `Attacker`, and `NPCMovement` — none of which exist in the codebase.
-- Files: `Assets/Scripts/Campaign/DifficultyManager.cs:68-88`
-- Impact: Method silently does nothing — no enemies are ever difficulty-scaled through this path.
-- Fix approach: Update to use actual component types (`HitDetection`, `EnemyAI`).
-
-### LevelManager Hard-Coded Secret Salt
-- Issue: `SECRET_SALT = "SFRG_LVL_2026"` is hard-coded in source. While not a critical security issue for a single-player game, it provides no real anti-tamper protection.
-- Files: `Assets/Scripts/Campaign/LevelManager.cs:29`
-- Impact: Trivially bypassable save file modification.
-- Fix approach: Accept that client-side saves cannot be truly secure; focus on fun over anti-cheat for single-player.
-
-## Duplicated Code
+- Impact: The `Scripts/` version is outside standard `Assets/Scripts/` path
 
 ### BFS Implementation Duplicated 4 Times
-- Issue: `ConnectivityValidator` contains 4 nearly identical BFS implementations (`BfsPathExists`, `BfsReachableTiles`, `BfsFindPath`, `BfsMarkConnected`) with only minor variations in what they track.
-- Files: `Assets/Scripts/Generation/ConnectivityValidator.cs:119-323`
-- Impact: Bug fixes must be applied in 4 places; code is hard to maintain.
-- Fix approach: Extract a generic BFS method with a callback or strategy pattern.
+- Issue: `ConnectivityValidator` contains 4 nearly identical BFS implementations
+- Files: `ConnectivityValidator.cs:119-323`
+- Impact: Bug fixes must be applied in 4 places
 
-### Singleton Awake Pattern Duplicated 28+ Times
-- Issue: Every singleton has the same `if (Instance != null && Instance != this) { Destroy(gameObject); return; }` pattern.
-- Impact: Boilerplate across the entire codebase.
-- Fix approach: Create a `Singleton<T>` base class.
+### DifficultyManager References Non-Existent Types
+- Issue: `ApplyDifficultyToEnemy` references `ICombatEntity`, `Attacker`, `NPCMovement` - none exist
+- Files: `DifficultyManager.cs:68-88`
+- Impact: Method silently does nothing
 
-### FlashColor Duplicated
-- Issue: Both `EnemyAI.FlashColor()` and `HitDetection.HitFlash()` implement the same sprite flash-on-damage pattern.
-- Files: `Assets/Scripts/Combat/EnemyManager.cs:357-362`, `Assets/Scripts/Combat/HitDetection.cs:148-155`
-- Impact: Inconsistent flash behavior; duplicated coroutine logic.
-- Fix approach: Extract to a shared `VisualFeedback` component.
+---
 
-## Code Smells
+## Known Bugs (Existing Analysis + New Findings)
 
-### EnemyAI and EnemyManager in Same File
-- Issue: `EnemyManager` and `EnemyAI` are both defined in `EnemyManager.cs`. `EnemyAI` is 200+ lines and should be its own file.
-- Files: `Assets/Scripts/Combat/EnemyManager.cs:143-377`
-- Impact: File is 378 lines with two unrelated responsibilities.
-- Fix approach: Move `EnemyAI` to its own file.
+### WFC Constraint Propagation Stub
+- Issue: `PropagateConstraints()` is a TODO - constraint loop doesn't enforce adjacency rules
+- Files: `WfcGenerator.cs:231`
+- Impact: Level generation may produce disconnected layouts
 
-### Weapon Classes in Single File
-- Issue: `Weapon`, `MeleeWeapon`, `RangedWeapon`, `ExplosiveWeapon`, `Projectile`, and `TimedExplosive` are all in one 425-line file.
-- Files: `Assets/Scripts/Combat/WeaponSystem.cs`
-- Impact: Hard to navigate; violates single responsibility.
-- Fix approach: Split each weapon type into its own file.
+### Enemy Die() calls FindObjectOfType
+- Issue: `Die()` calls `FindObjectOfType<EnemyManager>()` on every enemy death
+- Files: `EnemyManager.cs:369`
+- Impact: O(n) lookup per death, potential memory leak
 
-### ModManager Loads Mods from JSON Without Validation
-- Issue: `ModManager.LoadMod()` parses JSON directly into a `Mod` object without validating required fields or checking for malicious content.
-- Files: `Assets/Scripts/Modding/ModManager.cs:52-64`
-- Impact: Malformed or malicious mod files could crash the game or inject unexpected data.
-- Fix approach: Validate manifest fields and sandbox mod loading.
+### Boss Phase Transitions Not Monitored
+- Issue: `Boss.SetPhase()` only called at Start - no health threshold monitoring
+- Files: `Boss.cs:32-38`
+- Impact: Multi-phase bosses never transition phases
 
-### AdaptiveNNComponent is a Mock
-- Issue: `AdaptiveNNComponent` uses random mock weights instead of a real neural network. `SaveModel` and `LoadModel` are stubs. `TrainModel` just adds random noise.
-- Files: `Assets/Scripts/AI/AdaptiveNNComponent.cs`
-- Impact: The "AI-adaptive enemies" core differentiator is not functional.
-- Fix approach: Integrate Unity Barracuda or a proper ML inference runtime.
+### NPCManager Death Tracking Broken
+- Issue: `HandleNPCDied()` removes last NPC regardless of which died
+- Files: `Scripts/AI/NPCManager.cs:84-93`
+- Impact: Active NPC count becomes inaccurate
 
-### LearnableDecorator Randomly Fails
-- Issue: `LearnableDecorator.Execute()` randomly returns `Failure` based on the NN signal, which means behaviors can randomly not execute even when they should.
-- Files: `Assets/Scripts/AI/NPCBehaviorTree.cs:102-118`
-- Impact: Enemy behavior is unpredictable in a way that feels buggy, not adaptive.
-- Fix approach: Use the signal to modify behavior parameters rather than randomly skipping execution.
+### Wave Progression Integration Missing
+- Issue: `CompleteWave` has empty block - no rewards granted
+- Files: `WaveManager.cs:176`
+- Impact: Players receive no scrap for wave completion
+
+### Biome Type System Mismatch (NEW)
+- Issue: Three biome systems don't align - causes undefined behavior
+- Files: `BiomeRoomDatabase.cs`, `LevelManager.cs`, `BiomeSelector.cs`
+- Impact: Procedural generation uses random mismatched biome data
+
+### AdaptiveNNComponent is a Mock (NEW)
+- Issue: AI uses random weights instead of real neural network
+- Files: `AI/AdaptiveNNComponent.cs`
+- Impact: "AI-adaptive enemies" core differentiator not functional
+
+---
+
+## UI/UX Debt
+
+### Missing UI Systems
+
+| System | Status | Impact |
+|--------|--------|--------|
+| Pause Menu | None | Critical for Deck |
+| Death Screen | None | Can't restart |
+| Weapon Selection Wheel | None | Can't switch weapons mid-run |
+| Skill Tree UI | SkillTreeData exists, no visual | Can't upgrade |
+| Boss Health Bar | None | Can't track boss HP |
+| Run Summary Screen | None | No victory/defeat stats |
+| Map/Compass | None | Can't navigate |
+
+### HUD Placeholder Methods
+- `HUD.cs:88-99` - `ShowDamageTaken()`, `ShowHealing()` are empty
+- Combat feedback not implemented
+
+---
 
 ## Test Coverage Gaps
 
 ### No Unit Tests Exist
-- Issue: The `Tests/` directory contains only `Performance/` and `UI/` subdirectories with no actual test files. Zero `.test.*` or `.spec.*` files found.
-- Files: `Tests/Performance/`, `Tests/UI/` (empty)
-- Risk: No automated verification of core systems. Any refactoring risks silent breakage.
-- Priority: **High**
+- `Tests/` directory is empty
+- Zero `.test.*` or `.spec.*` files
+- Risk: Silent breakage on any refactoring
 
-### WFC Generator Untested
-- Issue: The most complex algorithm (WFC) has no tests for connectivity, constraint satisfaction, or determinism.
-- Files: `Assets/Scripts/Generation/WfcGenerator.cs`
-- Risk: Level generation bugs won't be caught until runtime.
-- Priority: **High**
-
-### Save/Load System Untested
-- Issue: No tests for serialization, deserialization, or corruption handling.
-- Files: `Assets/Scripts/Progression/SaveManager.cs`
-- Risk: Save corruption could silently lose player progress.
-- Priority: **High**
-
-### Difficulty Scaling Untested
-- Issue: No tests verify that difficulty curves produce expected values at breakpoints.
-- Files: `Assets/Scripts/Progression/RunScaler.cs`, `Assets/Scripts/Campaign/DifficultyManager.cs`
-- Risk: Difficulty could scale incorrectly, making the game impossible or trivial.
-- Priority: **Medium**
+**Priority tests needed:**
+1. WFC connectivity validation
+2. Difficulty scaling curves
+3. Save/load serialization
+4. Combat damage calculations
+5. Enemy AI state transitions
 
 ---
 
-*Concerns audit: 2026-04-05*
+## Recommended v3.0 Technical Focus Areas
+
+Based on this analysis, **v3.0 should prioritize:**
+
+### Phase 1: Architecture Foundation (40% effort, 3 phases)
+1. **Implement VContainer DI** - Replace all 42 singletons
+2. **Event Bus** - Decouple all systems
+3. **Remove FindObjectOfType** - Inject all dependencies
+4. **Unit Test Framework** - Add automated tests
+
+### Phase 2: Content Expansion (30% effort, 4 phases)
+1. **Fill enemy gaps** - 9 missing archetypes
+2. **Fill weapon gaps** - 5 missing categories
+3. **Fix biome mismatch** - Align BiomeRoomDatabase with LevelManager
+4. **Implement 5 bosses** - Concrete boss classes
+
+### Phase 3: Performance (20% effort, 2 phases)
+1. **Object pooling** - Projectiles, enemies, VFX
+2. **Steam Deck optimizations** - Full optimizer implementation
+3. **Async WFC** - Coroutine-based generation
+
+### Phase 4: Polish (10% effort, 1 phase)
+1. **Complete UI systems** - Pause, death screen, skill tree
+2. **Sound effects** - No audio implementation found
+3. **Controller support** - Steam Deck controls polish
+
+---
+
+## Risk Matrix
+
+| Issue | Severity | Likelihood | Priority |
+|-------|----------|------------|----------|
+| WFC produces invalid layouts | High | High | P1 |
+| Biome mismatch breaks generation | High | High | P1 |
+| FindObjectOfType performance | Medium | High | P2 |
+| No object pooling | Medium | High | P2 |
+| Missing boss implementations | High | High | P3 |
+| DifficultyManager does nothing | High | Medium | P2 |
+| No tests | Medium | High | P3 |
+| No pause menu | High | Medium | P2 |
+| AdaptiveNN is mock | Medium | High | P2 |
+
+---
+
+*Concerns audit: 2026-04-06*
+*Previous analysis: 2026-04-05*

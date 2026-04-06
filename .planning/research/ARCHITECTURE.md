@@ -1,352 +1,261 @@
-# Architecture Research: Roguelite Game
+# Architecture Patterns: v3.0 Early Access
 
-**Domain:** 2.5D Action Roguelite (Unity URP)
-**Researched:** 2026-04-04
-**Overall confidence:** HIGH
+**Domain:** 2.5D Roguelite (Unity URP)
+**Researched:** 2026-04-06
 
-## Executive Summary
+---
 
-Roguelite games use layered architecture separating core game loop, entity management, procedural generation, AI behavior, progression, and event systems. The Unity/C# stack should use standard MonoBehaviour patterns with event-driven communication between components, behavior trees for NPC AI, and a dual-layer save system (run-state + meta-progression). The Python AI subsystem (LangChain/Ray) requires separate process communication via IPC or network sockets. Steam Deck optimization focuses on draw calls, shader complexity, and memory budget.
+## Current Architecture Assessment
 
-## Core Systems
+Existing codebase follows reasonable layered architecture:
 
-### Game Loop
-**Purpose:** Main game state management, frame pacing, input processing
-**Components:**
-- `GameManager` — Singleton coordinating game state (menu, playing, paused, run_complete)
-- `TimeManager` — Fixed delta time for physics, scaled time for effects
-- `InputManager` — Unified input (controller + keyboard) abstraction
-- `StateMachine` — Main menu / Run /结果 / Upgrade shop states
-**Data Flow:**
 ```
-Input → InputManager → GameManager → StateMachine → Active State Update
-                                        ↓
-                                  EventSystem (fires state events)
+GameManager (State Machine)
+    ├── Campaign/Progression
+    ├── Combat
+    ├── Generation
+    ├── AI/Story
+    └── Platform
 ```
 
-### Entity System
-**Purpose:** Game objects, NPCs, items, projectiles
-**Architecture:** Hybrid MonoBehaviour + Custom Component
-- Entity components implement `IEntityComponent` for lifecycle
-- Factories create entities from `EntityData` (ScriptableObject)
-- Spatial partitioning for frustum culling (Quadtree for 2.5D)
-- Object pooling required for combat (projectiles, particles)
-**Patterns:**
-- `Entity` base class with `EntityType`, `EntityId`
-- `Damageable` interface for health/damage
-- `Effectible` interface for status effects
-- Tags for collision layers (Enemy, Player, Prop, Interactive)
+### Existing Components to Retain
 
-| Entity Type | Base Class | Specializes |
-|------------|-----------|-------------|
-| Player | `Entity` | Movement, combat, inventory |
-| Enemy | `AIEntity` | BehaviorTree, adaptive AI |
-| NPC | `AIEntity` | Dialogue, shop, quest |
-| Item | `PickupEntity` | Collect, equip |
-| Prop | `Entity` | Destructible, interactive |
-| Projectile | `ProjectileEntity` | Velocity, lifetime |
+| Component | File | v3.0 Action |
+|-----------|------|-------------|
+| WFC Generator | `WfcGenerator.cs` | Expand room templates |
+| Combat System | `WeaponSystem.cs` | Add weapon types |
+| Enemy Manager | `EnemyManager.cs` | Add archetypes |
+| Steam Deck | `SteamDeckOptimizer.cs` | Expand optimizations |
 
-### Procedural Generation
-**Purpose:** Level/world creation with biomes
-**Pipeline:**
+---
+
+## v3.0 Architecture Additions
+
+### 1. Game Feel Layer (New - Critical)
+
 ```
-1. Biome Selection
-   └─ Weighted random (station/colonize/ship)
-   └─ Difficulty scaling based on run depth
-   
-2. WFC Grid Initialization
-   └─ Load tile constraints per biome
-   └─ Apply designer adjacency rules
-   
-3. Wave Collapse
-   └─ Entropy-based tile selection
-   └─ Backtrack on failure (max attempts)
-   
-4. Post-Process
-   └─ Spawn point validation
-   └─ Hazard density check
-   └─ Secret room injection
-   
-5. Prefab Placement
-   └─ Spawn enemy groups
-   └─ Place items, NPCs
-   └─ Add scannable lore objects
-   
-6. Lighting/Baked Data
-   └─ Light probe groups
-   └─ Navigation mesh bake
+Combat/
+├── GameFeelController.cs      (NEW)
+│   ├── ScreenShakeController
+│   ├── HitStopController
+│   └── KnockbackController
+├── VFXPoolManager.cs          (NEW)
+│   ├── Category-based pools
+│   ├── Deck-aware sizing
+│   └── Quality presets
+└── CombatFeedbackFX.cs        (EXPAND)
 ```
 
-**WFC Configuration:**
-- Tile categories: Floor, Wall, Door, Platform, Hazard,spawn, Exit
-- Adjacency rules per biome (space station = industrial, colony = habitation)
-- Constraint overrides for guaranteed paths
+**Why separate:** Game feel needs to be tunable independently from combat balance.
 
-### AI Behavior System
-**Purpose:** NPC decision making with adaptive tactics
-**Components:**
-- `BehaviorTreeEngine` — Runs behavior tree per tick
-- `BTNodes` — Composite/Decorators/Leaf nodes (Unity-compatible)
-- `Blackboard` — Shared AI state (player position, threat level, etc.)
-- `AdaptiveModule` — Records player tactics, adjusts AI difficulty
-- `PythonBridge` — IPC to LangChain/Ray process
-**Architecture:**
+### 2. Audio Pool Manager (New - High)
+
 ```
-┌─────────────────────────────────────┐
-│         Behavior Tree                 │
-│  Selector (Adaptive Priority)        │
-│  ├─ Check Player Distance          │
-│  ├─ Evaluate Combat Style         │
-│  ├─ Select Tactical Action        │
-│  └─ Execute (Attack/Dodge/Retreat)│
-└─────────────────────────────────────┘
-              ↓
-┌─────────────────────────────────────┐
-│       Adaptive Module               │
-│  - Track: attack patterns           │
-│  - Track: dodge timing            │
-│  - Track: weapon preferences      │
-│  - Adjust: difficulty per session │
-└─────────────────────────────────────┘
-              ↓
-┌─────────────────────────────────────┐
-│      Python AI Process              │
-│  LangChain Agents                 │
-│  - Tactical Planner              │
-│  - Dialogue Generator           │
-│  - Event Story Advisor           │
-└─────────────────────────────────────┘
+Audio/
+├── AudioPoolManager.cs        (NEW)
+│   ├── SFX pools by category
+│   ├── Dynamic mixing bus
+│   └── Deck: reduced sounds
+├── WeaponImpactSounds.cs      (NEW)
+├── EnemyDeathSounds.cs        (NEW)
+└── BiomeAmbientTracks.cs      (NEW)
 ```
 
-**Python Communication:**
-- HTTP REST or named pipes for Unity ↔ Python IPC
-- Async request queue for non-blocking calls
-- Fallback to native behavior trees if Python unavailable
+**Priority sounds:**
+1. Weapon impacts (per weapon type)
+2. Enemy deaths (per archetype)
+3. UI feedback (menu, selections)
+4. Ambient loops (per biome)
+5. Boss music transitions
 
-### Progression System
-**Purpose:** Run + meta progression persistence
-**Data Flow:**
+### 3. Steam Deck Optimization Suite (Expand)
+
 ```
-Run Progression (per run):
-┌─────────────────────────────────────┐
-│  RunData                           │
-│  - depth, enemies_killed, damage   │
-│  - collected resources              │
-│  - current loadout               │
-│  - unlocked shortcuts           │
-└─────────────────────────────────────┘
-         ↓ (on death/victory)
-┌─────────────────────────────────────┐
-│  MetaProgression                  │
-│  - permanent unlocks             │
-│  - technology tree              │
-│  - character levels             │
-│  - lore/story flags              │
-└─────────────────────────────────────┘
+Platform/
+├── SteamDeckOptimizer.cs      (EXPAND)
+├── DynamicResolutionScaler.cs  (NEW)
+├── ParticleBudgetController.cs (NEW)
+├── ObjectPoolExpander.cs      (NEW)
+└── PerformanceTelemetry.cs    (NEW)
 ```
 
-**Architecture:**
-| Layer | Storage | Persists |
-|-------|---------|----------|
-| Current Run | Runtime object | No |
-| Run History | Save file (last 10) | Yes |
-| Meta Progress | Save file | Yes |
-| Settings | PlayerPrefs | Yes |
+### 4. Content Factory System (New - High)
 
-**Meta-Progression Types:**
-- **Tech Tree** — Unlocks weapon types, modules (1-time purchase)
-- **Character Progress** — Base stats, abilities (persistent)
-- **Narrative Flags** — Story events, lore, faction reputation
-
-### Event System
-**Purpose:** Dynamic story generation, random encounters
-**Architecture:** Event-driven with rule-based triggers
 ```
-┌─────────────────────────────────────┐
-│      EventManager                  │
-│  - Event Queue (priority)         │
-│  - Rule Engine                   │
-│  - Story State                  │
-└─────────────────────────────────────┘
-         ↓
-┌─────────────────────────────────────┐
-│    Event Templates                 │
-│  - Combat: ambush, reinforced   │
-│  - Environmental: breach       │
-│  - NPC: rescue, trade, dialogue │
-│  - Story: faction encounter     │
-└─────────────────────────────────────┘
+Content/
+├── BiomeFactory.cs            (NEW)
+│   ├── Room template generation
+│   ├── Visual theme inheritance
+│   └── Enemy spawn tables
+├── EnemyFactory.cs           (NEW)
+│   ├── Archetype-based creation
+│   ├── Stat scaling by biome
+│   └── Variant inheritance
+├── WeaponFactory.cs          (NEW)
+│   ├── Base type + modifiers
+│   ├── Upgrade paths
+│   └── Synergy rules
+└── BossFactory.cs           (NEW)
+    ├── Phase templates
+    ├── Attack patterns
+    └── Weakness mapping
 ```
 
-**Event Triggers:**
-- Room entry (first enter = guaranteed)
-- Kill count thresholds
-- Health percentage
-- Random (weighted by biome/difficulty)
-- Player actions (scan, help, attack)
+### 5. Telemetry Service (New - Medium)
 
-**Python Story Integration:**
-- Events pass context to LangChain for flavor text
-- NPC dialogue queries trigger generation
-- Fallback to template text if Python slow
-
-### Save System
-**Purpose:** Progress persistence
-**Architecture:** Layered with versioning
-
-| Layer | Format | When |
-|-------|--------|------|
-| Quick Save | Memory | Auto every 30s |
-| Checkpoint | File | Room complete |
-| Run End | File | Death/Victory |
-| Meta | File | On unlock |
-| Settings | PlayerPrefs | Change |
-
-**Save Data Structure:**
-```csharp
-[Serializable]
-public class SaveData {
-    public int version;
-    public DateTime timestamp;
-    public RunState runState;
-    public MetaProgress metaProgress;
-    public List<Resource> currency;
-    public Dictionary<string, bool> flags;
-}
+```
+Analytics/
+├── PlaytestTelemetry.cs      (NEW)
+│   ├── Frame metrics
+│   ├── Memory tracking
+│   └── Performance alerts
+├── BalanceMetrics.cs         (NEW)
+│   ├── Death locations
+│   ├── Build usage
+│   └── Run completion
+└── RetentionTracker.cs      (NEW)
 ```
 
-**Key Patterns:**
-- `ISaveable` interface for entity state capture
-- `SaveManager` singleton handles serialization
-- Binary + compression for smallest files
-- Encryption to prevent tampering
+---
 
 ## Component Boundaries
 
-| Component | Boundary | Talks To |
-|------------|----------|----------|
-| GameManager | Game state, scene management | All systems |
-| EntityManager | Spawning, pooling, lifecycle | GameManager, Combat |
-| ProceduralGen | Level creation | EntityManager, Save |
-| AIBehavior | NPC decision making | EntityManager, Event |
-| ProgressionManager | Runs/meta unlocks | Save, EntityManager |
-| EventManager | Story triggers | AIBehavior, UI |
-| SaveManager | Persistence | ProgressionManager |
-| PythonBridge | C# ↔ Python comm | AIBehavior, Event |
-| UIController | HUD, menus | GameManager |
+| Component | Responsibility | Communicates With |
+|-----------|----------------|-------------------|
+| GameManager | State machine, scene flow | All systems |
+| GameFeelController | Visual/audio response | WeaponSystem, EnemyManager |
+| VFXPoolManager | Effect pooling | GameFeelController, EnemyAI |
+| AudioPoolManager | Sound pooling | GameFeelController, UI |
+| SteamDeckOptimizer | Platform optimization | All systems |
+| ContentFactory | Entity creation | All gameplay systems |
+| TelemetryService | Analytics | All systems (async) |
 
-## Data Flow Summary
+---
 
-```
-                    ┌─────────────────┐
-                    │   Main Menu     │
-                    └───────┬────────┘
-                            │ New/Continue
-                            ▼
-┌─────────────────────────────────────────────────┐
-│            NEW RUN                               │
-│  ProceduralGen → EntityManager                  │
-│       ↓                                         │
-│  Game Loop (Input → Update → Render)            │
-│       ↓                                         │
-│  Events: Room Entry → Spawn Enemies              │
-│  Combat: Player → EntityManager → AIBehavior    │
-│  Progression: Collect → ProgressionManager      │
-│  AI: BehaviorTree + Python adaptive             │
-└─────────────────────────────────────────────────┘
-                            │
-                            ▼ Run Complete
-                    ┌─────────────────┐
-                    │  SaveManager    │
-                    │  - Run state    │
-                    │  - Meta progress│
-                    └─────────────────┘
-```
+## Scalability Considerations
 
-## Suggested Build Order
+| Concern | At 100 Wishlists | At 1K | At 10K |
+|---------|-----------------|-------|--------|
+| Build iteration | Manual | Cloud build | Cloud + QA |
+| Content creation | Hand-crafted | Tool-assisted | Data-driven |
+| Balance data | Intuition | Internal tests | External telemetry |
+| Performance | One Deck | Multiple configs | Platform matrix |
 
-1. **GameManager + Basic Loop** — Core state, testing foundation
-   - Why first: All other systems depend on state machine
+---
 
-2. **Entity System + Pooling** — Spawning, basic combat
-   - Why second: Visible progress, everything is an entity
+## Anti-Patterns to Avoid
 
-3. **Procedural Generation** — Level creation
-   - Why third: Needs entities to place, validates design
+### 1. Polish Before Content Lock
+**What:** Adding game feel to systems still changing.
+**Why bad:** Wastes polish time when systems change.
+**Instead:** Lock content scope, then polish.
 
-4. **AI Behavior Tree** — Basic enemy AI
-   - Why fourth: Requires entities, environment context
+### 2. Single-Pool VFX
+**What:** One shared pool for all particles.
+**Why bad:** Can't tune by context (combat vs. ambient).
+**Instead:** Category-based pools with independent sizing.
 
-5. **Progression System** — Run + meta data
-   - Why fifth: Needs existing entities to track progress
+### 3. Hardcoded Deck Checks
+**What:** `if (IsSteamDeck) { ... }` scattered everywhere.
+**Why bad:** Unmaintainable.
+**Instead:** Quality tier system with platform detection.
 
-6. **Event System** — Story, random encounters
-   - Why sixth: Works with AI and progression
+### 4. Mock Systems in Production
+**What:** `AdaptiveNNComponent` mock still at launch.
+**Why bad:** "AI" feels broken, destroys trust.
+**Instead:** Either implement or remove.
 
-7. **Save System** — Persistence layer
-   - Why seventh: Depends on progression system structure
+---
 
-8. **Python AI Integration** — LangChain agents
-   - Why eighth: Works with AI behavior, event system
+## Performance Architecture Patterns
 
-9. **Steam Deck Optimization** — Performance tuning
-   - Why last: Profile-driven, needs full game to measure
-
-## Steam Deck Considerations
-
-### Performance Targets
-| Metric | Target | Notes |
-|--------|--------|-------|
-| Frame rate | 60 FPS | Locked, no tearing |
-| Draw calls | < 100 | Batching essential |
-| Texture VRAM | < 512MB | Shared with system |
-| Memory | < 2GB total | Linux overhead |
-
-### Key Optimizations
-
-**Rendering:**
-- URP render scale 0.75x (1280x800 effective)
-- Disable post-processing on low-end
-- GPU instancing for repeated sprites
-- Atlasing for 2.5D sprites
-- Shader LOD for simple/clear variants
-
-**Gameplay:**
-- Object pooling mandatory (spawning is expensive)
-- AI tick rate: 10Hz on Deck vs 30Hz desktop
-- WFC pre-computed at build time
-- Culling: Only update visible entities
-
-**UI:**
-- Touch-friendly hit targets (48px minimum)
-- Font scaling for 800p display
-- Controller focus indicators
-- Gyro aim option
-
-**Storage:**
-- Max save file: 1MB compressed
-- Quick save to memory, not disk
-- Async loading with loading screens
-
-### Build Settings
+### Object Pooling (Critical for Deck)
 
 ```csharp
-// Recommended URP Settings for Steam Deck
-URPAsset.quality = Low // or Custom
-RenderScale = 0.75f
-VSync = true
-FrameRate = 60
-AntiAliasing = Off // or FXAA only
-Shadows = HardOnly
-ShadowDistance = 15f
+// Standard pool interface
+public interface IPoolable {
+    void OnSpawn();
+    void OnDespawn();
+    bool IsActive { get; }
+}
+
+// Generic pool for type-safe spawning
+public class ObjectPool<T> where T : MonoBehaviour, IPoolable {
+    private Queue<T> available = new Queue<T>();
+    private List<T> active = new List<T>();
+    
+    public T Get() { /* spawn or recycle */ }
+    public void Return(T obj) { /* return to pool */ }
+}
 ```
+
+### Frame Budget Monitoring
+
+```csharp
+public class FrameBudgetMonitor {
+    public float msBudget = 16.6f; // 60fps target
+    public float[] recentFrames = new float[60];
+    
+    public void RecordFrame(float ms) {
+        // Track rolling average
+        // Alert if sustained > 80% budget
+        // Trigger quality reduction if > 95%
+    }
+}
+```
+
+---
+
+## Game Feel Implementation Guide
+
+### Screen Shake
+
+```csharp
+public class ScreenShakeController : MonoBehaviour
+{
+    public float trauma = 0f;
+    public float traumaDecay = 1f;
+    public float maxShake = 1f;
+    
+    void Update() {
+        trauma = Mathf.Clamp01(trauma - traumaDecay * Time.deltaTime);
+        
+        float shake = trauma * trauma * maxShake;
+        Vector2 offset = Random.insideUnitCircle * shake;
+        transform.localPosition = (Vector3)offset;
+    }
+    
+    public void AddTrauma(float amount) {
+        trauma = Mathf.Clamp01(trauma + amount);
+    }
+}
+```
+
+### Hit Stop
+
+```csharp
+public class HitStopController : MonoBehaviour
+{
+    public float baseStopDuration = 0.05f;
+    
+    public void ApplyHitStop(float intensity = 1f) {
+        float duration = baseStopDuration * intensity;
+        Time.timeScale = 0f;
+        StartCoroutine(ResumeAfter(duration));
+    }
+    
+    IEnumerator ResumeAfter(float seconds) {
+        yield return new WaitForSecondsRealtime(seconds);
+        Time.timeScale = 1f;
+    }
+}
+```
+
+---
 
 ## Sources
 
-- **Game Architecture Patterns**: GeneralistProgrammer Game Programming Hub
-- **WFC + BSP**: Medium implementation guides
-- **Unity Behavior Trees**: Unity Technologies official tutorials
-- **Save Systems**: GeneralistProgrammer data persistence guide 2025
-- **Steam Deck**: 80.lv best practices, GeneralistProgrammer guide
-- **Event Systems**: RogueBasin rule/event architecture
-- **Meta-Progression**: Hades analysis (DeepWiki)
+- Unity best practices for object pooling (HIGH)
+- Game feel architecture patterns (MEDIUM)
+- Steam Deck performance case studies (HIGH)
+- Existing codebase review (HIGH)
