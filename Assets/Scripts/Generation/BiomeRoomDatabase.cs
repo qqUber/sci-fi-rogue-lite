@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using SciFiRogueLite.Core;
+using SciFiRogueLite.Data;
 
 namespace SciFiRogueLite.Generation
 {
@@ -14,12 +15,12 @@ namespace SciFiRogueLite.Generation
         [Header("Biomes")]
         [SerializeField]
         private Biome[] biomes;
-        
+
         /// <summary>
         /// Gets all biomes in the database.
         /// </summary>
         public Biome[] Biomes => biomes;
-        
+
         /// <summary>
         /// Gets a biome by index.
         /// </summary>
@@ -29,21 +30,21 @@ namespace SciFiRogueLite.Generation
                 return null;
             return biomes[index];
         }
-        
+
         /// <summary>
         /// Gets a biome by name.
         /// </summary>
         public Biome GetBiomeByName(string name)
         {
             if (biomes == null) return null;
-            
+
             foreach (var biome in biomes)
             {
                 if (biome.name == name) return biome;
             }
             return null;
         }
-        
+
         /// <summary>
         /// Gets the total number of rooms across all biomes.
         /// </summary>
@@ -59,14 +60,14 @@ namespace SciFiRogueLite.Generation
             }
             return count;
         }
-        
+
         /// <summary>
         /// Gets a room by global ID.
         /// </summary>
         public RoomTemplate GetRoomById(int globalId)
         {
             if (biomes == null) return null;
-            
+
             int currentId = 0;
             foreach (var biome in biomes)
             {
@@ -81,14 +82,14 @@ namespace SciFiRogueLite.Generation
             }
             return null;
         }
-        
+
         /// <summary>
         /// Gets the biome index for a given global room ID.
         /// </summary>
         public int GetBiomeIndexForRoomId(int globalId)
         {
             if (biomes == null) return 0;
-            
+
             int currentId = 0;
             for (int biomeIndex = 0; biomeIndex < biomes.Length; biomeIndex++)
             {
@@ -103,7 +104,7 @@ namespace SciFiRogueLite.Generation
             }
             return 0;
         }
-        
+
         /// <summary>
         /// Gets a random room for a specific biome.
         /// </summary>
@@ -112,9 +113,78 @@ namespace SciFiRogueLite.Generation
             var biome = GetBiome(biomeIndex);
             if (biome == null || biome.rooms == null || biome.rooms.Length == 0)
                 return null;
-            
+
             int index = random.Next(biome.rooms.Length);
             return biome.rooms[index];
+        }
+
+        /// <summary>
+        /// Adds a new biome from BiomeData ScriptableObject.
+        /// Validates BiomeType and creates Biome entry with room templates.
+        /// Per D-01, D-02, D-03.
+        /// </summary>
+        public void AddNewBiome(BiomeData data)
+        {
+            // Validate BiomeType exists in enum
+            if (!System.Enum.IsDefined(typeof(BiomeType), data.biomeType))
+            {
+                Debug.LogError($"Invalid BiomeType: {data.biomeType}");
+                return;
+            }
+
+            // Expand biome array
+            var newBiomes = new Biome[biomes.Length + 1];
+            System.Array.Copy(biomes, newBiomes, biomes.Length);
+
+            // Create Biome entry from BiomeData
+            newBiomes[biomes.Length] = new Biome
+            {
+                biomeType = data.biomeType,
+                rooms = GenerateBiomeRooms(data),
+                ambientColor = data.ambientColor,
+                accentColor = data.accentColor,
+                difficultyWeight = data.difficultyWeight
+            };
+
+            biomes = newBiomes;
+        }
+
+        /// <summary>
+        /// Generates room templates for a biome based on BiomeData.
+        /// </summary>
+        private RoomTemplate[] GenerateBiomeRooms(BiomeData data)
+        {
+            // Generate 3-5 rooms per biome for variety
+            int roomCount = UnityEngine.Random.Range(3, 6);
+            var rooms = new RoomTemplate[roomCount];
+
+            for (int i = 0; i < roomCount; i++)
+            {
+                string roomId = $"{data.displayName.Replace(" ", "")}_Room{i + 1}";
+                rooms[i] = CreateRoom(roomId, 2, false, false, false);
+            }
+
+            return rooms;
+        }
+
+        /// <summary>
+        /// Loads all BiomeData assets from Assets/Scripts/Data/BiomeData/ and adds them to database.
+        /// </summary>
+        public void LoadBiomeDataAssets()
+        {
+            var biomeDataAssets = Resources.LoadAll<BiomeData>("BiomeData/");
+            if (biomeDataAssets == null || biomeDataAssets.Length == 0)
+            {
+                Debug.LogWarning("No BiomeData assets found in Resources/BiomeData/");
+                return;
+            }
+
+            foreach (var data in biomeDataAssets)
+            {
+                AddNewBiome(data);
+            }
+
+            Debug.Log($"Loaded {biomeDataAssets.Length} BiomeData assets");
         }
         
         /// <summary>
