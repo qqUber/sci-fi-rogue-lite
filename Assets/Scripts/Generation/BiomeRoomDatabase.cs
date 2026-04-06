@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using SciFiRogueLite.Core;
 
 namespace SciFiRogueLite.Generation
 {
@@ -131,7 +132,7 @@ namespace SciFiRogueLite.Generation
             // Space Station biome - clean, metallic, blue/white accents
             biomes[0] = new Biome
             {
-                name = "SpaceStation",
+                biomeType = BiomeType.SpaceStation,
                 rooms = GenerateSpaceStationRooms(),
                 ambientColor = new Color(0.2f, 0.3f, 0.5f),
                 accentColor = new Color(0.4f, 0.8f, 1f),
@@ -141,7 +142,7 @@ namespace SciFiRogueLite.Generation
             // Colony biome - industrial, orange/rust accents
             biomes[1] = new Biome
             {
-                name = "Colony",
+                biomeType = BiomeType.Colony,
                 rooms = GenerateColonyRooms(),
                 ambientColor = new Color(0.3f, 0.2f, 0.1f),
                 accentColor = new Color(1f, 0.5f, 0.2f),
@@ -151,7 +152,7 @@ namespace SciFiRogueLite.Generation
             // Abandoned Ship biome - dark, green/purple accents
             biomes[2] = new Biome
             {
-                name = "AbandonedShip",
+                biomeType = BiomeType.AbandonedShip,
                 rooms = GenerateAbandonedShipRooms(),
                 ambientColor = new Color(0.1f, 0.15f, 0.1f),
                 accentColor = new Color(0.3f, 0.8f, 0.4f),
@@ -223,7 +224,7 @@ namespace SciFiRogueLite.Generation
                 roomId = id,
                 prefab = null,
                 doors = doors,
-                validNextBiomes = new int[] { 0, 1, 2 },
+                validNextBiomes = new BiomeType[] { BiomeType.SpaceStation, BiomeType.Colony, BiomeType.AbandonedShip },
                 minEnemies = 1,
                 maxEnemies = 3,
                 hasChests = hasChests,
@@ -240,7 +241,7 @@ namespace SciFiRogueLite.Generation
         public class Biome
         {
             [SerializeField]
-            private string name; // "SpaceStation", "Colony", "AbandonedShip"
+            private BiomeType biomeType;
             
             [SerializeField]
             private RoomTemplate[] rooms;
@@ -260,7 +261,8 @@ namespace SciFiRogueLite.Generation
             [SerializeField]
             private int difficultyWeight = 1;
             
-            public string Name => name;
+            public BiomeType BiomeType => biomeType;
+            public string Name => biomeType.GetDisplayName();
             public RoomTemplate[] Rooms => rooms;
             public Material FloorMaterial => floorMaterial;
             public Material WallMaterial => wallMaterial;
@@ -300,7 +302,7 @@ namespace SciFiRogueLite.Generation
             private DoorConnection[] doors; // N, S, E, W
             
             [SerializeField]
-            private int[] validNextBiomes; // Biome indices that can follow this room
+            private BiomeType[] validNextBiomes; // Biome types that can follow this room
             
             [SerializeField]
             private int minEnemies = 0;
@@ -323,7 +325,7 @@ namespace SciFiRogueLite.Generation
             public string RoomId => roomId;
             public GameObject Prefab => prefab;
             public DoorConnection[] Doors => doors;
-            public int[] ValidNextBiomes => validNextBiomes;
+            public BiomeType[] ValidNextBiomes => validNextBiomes;
             public int MinEnemies => minEnemies;
             public int MaxEnemies => maxEnemies;
             public bool HasChests => hasChests;

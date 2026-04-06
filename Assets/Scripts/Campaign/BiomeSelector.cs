@@ -1,4 +1,5 @@
 using UnityEngine;
+using SciFiRogueLite.Core;
 
 namespace SciFiRogueLite.Campaign
 {
@@ -49,7 +50,7 @@ namespace SciFiRogueLite.Campaign
                 return runBiomeOrder[levelNumber - 1];
             }
 
-            return BiomeType.SpaceStation;
+            return BiomeType.SpaceStation; // Default biome
         }
     }
 }

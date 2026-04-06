@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
+using SciFiRogueLite.Core;
 
 namespace SciFiRogueLite.Campaign
 {
@@ -211,17 +212,4 @@ namespace SciFiRogueLite.Campaign
         public bool bossLevel;
     }
 
-    public enum BiomeType
-    {
-        IndustrialDeck = 0,
-        Hydroponics = 1,
-        ReactorCore = 2,
-        CrewQuarters = 3,
-        ResearchLab = 4,
-        StorageBay = 5,
-        CommandBridge = 6,
-        AlienNest = 7,
-        EngineRoom = 8,
-        FinalCore = 9
-    }
 }
