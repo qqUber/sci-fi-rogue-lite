@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: placeholder, type: 3}
+  m_Name: SlowStrongMiniBoss
+  m_EditorClassIdentifier: 
+  baseArchetype: 1
+  variant: 4
+  enemyName: The Juggernaut
+  description: Named mini-boss. Heavy armor, ground slam AoE, charging attacks.
+  healthMultiplier: 3.5
+  damageMultiplier: 2
+  speedMultiplier: 1
+  knockbackResistance: 0.9
+  abilities:
+  - abilityName: Ground Slam
+    cooldown: 6
+    range: 4
+    effectPrefab: {fileID: 0}
+  - abilityName: Charge
+    cooldown: 8
+    range: 10
+    effectPrefab: {fileID: 0}
+  abilityNames:
+  - Ground Slam
+  - Charge
+  tint: {r: 0.8, g: 0.1, b: 0.1, a: 1}
+  trailEffect: {fileID: 0}
+  telegraphPrefab: {fileID: 0}
+  deathEffect: {fileID: 0}
+  telegraphDuration: 1
+  telegraphColor: {r: 1, g: 0, b: 0, a: 1}
+  showTargetingLine: 1
+  weaknesses:
+  - name: Electric
+  - name: Void
+  weaknessMultiplier: 1.5
+  restrictedToBiomes: []
