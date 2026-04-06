@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
+using SciFiRogueLite.Progression;
+using SciFiRogueLite.Data;
 
 namespace SciFiRogueLite.Inventory
 {
@@ -69,12 +71,15 @@ namespace SciFiRogueLite.Inventory
 
         public List<InventorySlot> GetInventory() => new List<InventorySlot>(inventory);
 
-        public bool AddItem(InventoryItem item, int quantity = 1)
-        {
-            if (item == null) return false;
+    public bool AddItem(InventoryItem item, int quantity = 1)
+    {
+        if (item == null) return false;
 
-            // Try to stack with existing
-            if (item.maxStack > 1)
+        // Per T-02-07: Unlock item on first pickup
+        CheckAndUnlockItem(item);
+
+        // Try to stack with existing
+        if (item.maxStack > 1)
             {
                 foreach (var slot in inventory)
                 {
@@ -243,11 +248,88 @@ namespace SciFiRogueLite.Inventory
             {
                 if (item != null) bonus += item.moveSpeedBonus;
             }
-            return bonus;
+        return bonus;
+    }
+
+    #endregion
+
+    #region Unlock Integration (T-02-07)
+
+    /// <summary>
+    /// Check and unlock item if this is first pickup.
+    /// Per T-02-07: Discovery-based unlocks.
+    /// </summary>
+    private void CheckAndUnlockItem(InventoryItem item)
+    {
+        if (item == null) return;
+
+        // Determine item type and ID
+        ItemType itemType = DetermineItemType(item);
+        string itemID = GetItemID(item);
+
+        if (string.IsNullOrEmpty(itemID))
+        {
+            Debug.LogWarning($"[InventoryManager] Item has no ID: {item.name}");
+            return;
         }
 
-        #endregion
+        // Check if already unlocked
+        if (UnlockManager.Instance != null)
+        {
+            bool wasUnlocked = UnlockManager.Instance.IsItemUnlocked(itemID, itemType);
+
+            // Unlock the item
+            UnlockManager.Instance.UnlockItem(itemID, itemType);
+
+            // Show notification if this is a new unlock
+            if (!wasUnlocked)
+            {
+                ShowUnlockNotification(item);
+            }
+        }
     }
+
+    /// <summary>
+    /// Determine the item type for unlock tracking.
+    /// </summary>
+    private ItemType DetermineItemType(InventoryItem item)
+    {
+        // Check if it's a weapon (equippable with weapon slot)
+        if (item.isEquippable && item.equipmentSlot == EquipmentSlot.Weapon)
+        {
+            return ItemType.Weapon;
+        }
+
+        // Default to Item (consumables, mods, etc.)
+        return ItemType.Item;
+    }
+
+    /// <summary>
+    /// Get item ID for unlock tracking.
+    /// Uses item name as ID (per plan: weaponName or name).
+    /// </summary>
+    private string GetItemID(InventoryItem item)
+    {
+        // Use itemName if available, else use ScriptableObject name
+        return !string.IsNullOrEmpty(item.itemName) ? item.itemName : item.name;
+    }
+
+    /// <summary>
+    /// Show unlock notification UI.
+    /// Per T-02-07: Show "New Weapon Unlocked!" notification on first pickup.
+    /// </summary>
+    private void ShowUnlockNotification(InventoryItem item)
+    {
+        // Future: Integration with UnlockNotification UI component
+        // For now, log the unlock
+        Debug.Log($"[InventoryManager] New unlock discovered: {item.itemName}");
+
+        // TODO: Call UnlockNotification.ShowNotification(item.itemName, item.icon)
+        // This will be wired in Task 7
+    }
+
+    #endregion
+}
 
     [System.Serializable]
     public class InventorySlot
