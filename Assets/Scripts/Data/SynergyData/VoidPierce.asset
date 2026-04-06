@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorClassIdentifier: 
+  synergyName: Void Pierce
+  description: 'Railgun shots gain life steal, healing 10% of damage dealt.
+
+
+    Combines Void and Electric weapons for sustain on hit.'
+  weapon1Element: 5
+  weapon2Element: 3
+  damageMultiplier: 1.8
+  addedEffect: 4
+  effectDuration: 0
+  effectValue: 0.1
+  synergyColor: {r: 0.7, g: 0.2, b: 0.9, a: 1}
+  comboVFX: {fileID: 0}
+  comboSound: {fileID: 0}
+  requireBothEquipped: 1
+  minWeaponLevel: 1
