@@ -25,8 +25,13 @@ namespace SciFiRogueLite.Core
         EngineRoom = 11,
         FinalCore = 12,
 
+        // Phase 1 new biomes (v3.0) - Per D-01
+        FrozenStation = 13,
+        ToxicWastes = 14,
+        VoidRift = 15,
+
         // Placeholder for future expansion
-        Count = 13
+        Count = 16
     }
 
     /// <summary>
@@ -51,10 +56,13 @@ namespace SciFiRogueLite.Core
                 BiomeType.ResearchLab => "Research Lab",
                 BiomeType.StorageBay => "Storage Bay",
                 BiomeType.CommandBridge => "Command Bridge",
-                BiomeType.AlienNest => "Alien Nest",
-                BiomeType.EngineRoom => "Engine Room",
-                BiomeType.FinalCore => "Final Core",
-                _ => biomeType.ToString()
+            BiomeType.AlienNest => "Alien Nest",
+            BiomeType.EngineRoom => "Engine Room",
+            BiomeType.FinalCore => "Final Core",
+            BiomeType.FrozenStation => "Frozen Station",
+            BiomeType.ToxicWastes => "Toxic Wastes",
+            BiomeType.VoidRift => "Void Rift",
+            _ => biomeType.ToString()
             };
         }
 
@@ -75,10 +83,13 @@ namespace SciFiRogueLite.Core
                 BiomeType.ResearchLab => 3,
                 BiomeType.StorageBay => 2,
                 BiomeType.CommandBridge => 4,
-                BiomeType.AlienNest => 4,
-                BiomeType.EngineRoom => 5,
-                BiomeType.FinalCore => 5,
-                _ => 1
+            BiomeType.AlienNest => 4,
+            BiomeType.EngineRoom => 5,
+            BiomeType.FinalCore => 5,
+            BiomeType.FrozenStation => 2,  // Early-mid difficulty
+            BiomeType.ToxicWastes => 3,    // Mid difficulty
+            BiomeType.VoidRift => 4,       // Mid-late difficulty
+            _ => 1
             };
         }
 
@@ -99,10 +110,13 @@ namespace SciFiRogueLite.Core
                 BiomeType.ResearchLab => new Color(0.15f, 0.25f, 0.35f),
                 BiomeType.StorageBay => new Color(0.2f, 0.18f, 0.12f),
                 BiomeType.CommandBridge => new Color(0.1f, 0.15f, 0.3f),
-                BiomeType.AlienNest => new Color(0.15f, 0.05f, 0.1f),
-                BiomeType.EngineRoom => new Color(0.3f, 0.2f, 0.1f),
-                BiomeType.FinalCore => new Color(0.05f, 0.05f, 0.15f),
-                _ => Color.gray
+            BiomeType.AlienNest => new Color(0.15f, 0.05f, 0.1f),
+            BiomeType.EngineRoom => new Color(0.3f, 0.2f, 0.1f),
+            BiomeType.FinalCore => new Color(0.05f, 0.05f, 0.15f),
+            BiomeType.FrozenStation => new Color(0.6f, 0.8f, 0.95f),  // Blue-white ice
+            BiomeType.ToxicWastes => new Color(0.2f, 0.4f, 0.15f),    // Green poison
+            BiomeType.VoidRift => new Color(0.15f, 0.05f, 0.25f),     // Purple void
+            _ => Color.gray
             };
         }
 
@@ -123,10 +137,13 @@ namespace SciFiRogueLite.Core
                 BiomeType.ResearchLab => new Color(0.3f, 0.9f, 1f),
                 BiomeType.StorageBay => new Color(0.8f, 0.7f, 0.3f),
                 BiomeType.CommandBridge => new Color(0.2f, 0.4f, 1f),
-                BiomeType.AlienNest => new Color(0.8f, 0.1f, 0.6f),
-                BiomeType.EngineRoom => new Color(1f, 0.4f, 0.1f),
-                BiomeType.FinalCore => new Color(0.5f, 0.1f, 1f),
-                _ => Color.white
+            BiomeType.AlienNest => new Color(0.8f, 0.1f, 0.6f),
+            BiomeType.EngineRoom => new Color(1f, 0.4f, 0.1f),
+            BiomeType.FinalCore => new Color(0.5f, 0.1f, 1f),
+            BiomeType.FrozenStation => new Color(0.8f, 0.95f, 1f),   // Ice white
+            BiomeType.ToxicWastes => new Color(0.6f, 1f, 0.2f),     // Toxic green
+            BiomeType.VoidRift => new Color(0.6f, 0.1f, 0.8f),      // Void purple
+            _ => Color.white
             };
         }
 
