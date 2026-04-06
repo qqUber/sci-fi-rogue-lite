@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: placeholder, type: 3}
+  m_Name: SlowStrongElite
+  m_EditorClassIdentifier: 
+  baseArchetype: 1
+  variant: 1
+  enemyName: Armored Brute
+  description: Elite variant of SlowStrong. 1.5x stats, heavy armor, glowing red trail.
+  healthMultiplier: 1.5
+  damageMultiplier: 1.5
+  speedMultiplier: 1
+  knockbackResistance: 0.5
+  abilities: []
+  abilityNames: []
+  tint: {r: 0.8, g: 0.2, b: 0.2, a: 1}
+  trailEffect: {fileID: 0}
+  telegraphPrefab: {fileID: 0}
+  deathEffect: {fileID: 0}
+  telegraphDuration: 0.75
+  telegraphColor: {r: 1, g: 0, b: 0, a: 1}
+  showTargetingLine: 1
+  weaknesses:
+  - name: Electric
+  - name: Toxic
+  weaknessMultiplier: 1.5
+  restrictedToBiomes: []
