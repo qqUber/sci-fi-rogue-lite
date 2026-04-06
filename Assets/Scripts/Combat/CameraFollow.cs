@@ -10,6 +10,11 @@ namespace SciFiRogueLite.Combat
     /// </summary>
     public class CameraFollow : MonoBehaviour
     {
+        /// <summary>
+        /// Singleton instance for HitFeedback integration.
+        /// </summary>
+        public static CameraFollow Instance { get; private set; }
+
         [Header("Target")]
         [Tooltip("Player transform to follow")]
         public Transform target;
@@ -48,6 +53,14 @@ namespace SciFiRogueLite.Combat
 
         private void Awake()
         {
+            // Singleton setup
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+
             cam = GetComponent<Camera>();
             if (cam == null)
             {
@@ -74,6 +87,14 @@ namespace SciFiRogueLite.Combat
                 Vector3 targetPos = target.position;
                 targetPos.z = transform.position.z;
                 transform.position = targetPos;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
             }
         }
 
