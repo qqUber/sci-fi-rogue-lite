@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorClassIdentifier: 
+  weaponName: Shield Generator
+  element: 0
+  description: 'Deployable shield blocks enemy projectiles. Alt-fire reflects projectiles back.'
+  icon: {fileID: 0}
+  cooldown: 0.5
+  damage: 15
+  maxAmmo: 50
+  projectileSpeed: 0
+  projectileCount: 1
+  spreadAngle: 0
+  range: 5
+  modSlots:
+  - mod: {fileID: 0}
+    allowedType: 2
+  maxModSlots: 1
+  synergyPartner: 6
+  synergyName: Explosive Reflector
+  synergyDamageMultiplier: 2
+  synergyEffect: 6
+  projectilePrefab: {fileID: 0}
+  muzzleFlash: {fileID: 0}
+  fireSound: {fileID: 0}
+  projectileColor: {r: 0.5, g: 0.7, b: 1, a: 1}
+  isConsumable: 0
+  consumableEffect: 0
+  consumableCharges: 3
