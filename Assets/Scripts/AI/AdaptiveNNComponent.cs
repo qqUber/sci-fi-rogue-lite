@@ -1,130 +1,204 @@
 using UnityEngine;
-using System;
 
 namespace SciFiRogueLite.AI
 {
     /// <summary>
-    /// Neural network component for behavior adaptation.
-    /// Uses Unity Barracuda for inference.
+    /// Rule-based behavior adaptation system.
+    /// Analyzes combat patterns and adjusts NPC behavior signals.
+    /// Replaces mock neural network with deterministic rules.
     /// </summary>
-    public class AdaptiveNNComponent : MonoBehaviour, IDisposable
+    public class AdaptiveNNComponent : MonoBehaviour
     {
-        // Observation parameters
         private const int ACTION_HISTORY_LENGTH = 10;
-        private const int OBSERVATION_SIZE = ACTION_HISTORY_LENGTH + 4; // actions + health + weapon + distance + time
-        
-        // Output signals
+        private const int OBSERVATION_SIZE = ACTION_HISTORY_LENGTH + 4;
+
         public float AggressionSignal { get; private set; } = 0.5f;
         public float DefensivenessSignal { get; private set; } = 0.5f;
         public float ExplorationSignal { get; private set; } = 0.5f;
-        
-        // For demonstration purposes - in a real implementation, this would use a trained model
-        private bool modelLoaded = false;
-        private float[] mockWeights = new float[OBSERVATION_SIZE * 3]; // 3 output signals
-        
+
+        private float[] observation = new float[OBSERVATION_SIZE];
+        private int observationIndex = 0;
+
+        private AdaptiveConfig config;
+        private IHealthProvider health;
+        private Transform player;
+
         private void Awake()
         {
-            InitializeMockModel();
+            config = ScriptableObject.CreateInstance<AdaptiveConfig>();
+            health = GetComponent<IHealthProvider>();
+            InitializeObservation();
         }
-        
-        private void InitializeMockModel()
+
+        private void Start()
         {
-            // Initialize with some random weights for demonstration
-            System.Random rand = new System.Random();
-            for (int i = 0; i < mockWeights.Length; i++)
+            player = GameObject.FindGameObjectWithTag("Player")?.transform;
+        }
+
+        private void InitializeObservation()
+        {
+            for (int i = 0; i < observation.Length; i++)
             {
-                mockWeights[i] = (float)(rand.NextDouble() * 2 - 1); // -1 to 1 range
+                observation[i] = 0.5f;
             }
-            modelLoaded = true;
         }
-        
-        /// <summary>
-        /// Update behavior based on current observation.
-        /// </summary>
-        public void UpdateBehavior(float[] observation)
+
+        private void Update()
         {
-            if (!modelLoaded || observation == null || observation.Length != OBSERVATION_SIZE)
+            if (player != null && health != null)
             {
-                // Fallback to default behavior
+                float distanceToPlayer = Vector3.Distance(transform.position, player.position);
+                float healthPercent = health.HealthPercent;
+                UpdateObservation(healthPercent, distanceToPlayer);
+            }
+            else if (player != null)
+            {
+                float distanceToPlayer = Vector3.Distance(transform.position, player.position);
+                UpdateObservation(0.5f, distanceToPlayer);
+            }
+        }
+
+        /// <summary>
+        /// Update behavior signals based on combat observation.
+        /// </summary>
+        public void UpdateBehavior(float[] newObservation)
+        {
+            if (newObservation == null || newObservation.Length != OBSERVATION_SIZE)
+            {
                 AggressionSignal = 0.5f;
                 DefensivenessSignal = 0.5f;
                 ExplorationSignal = 0.5f;
                 return;
             }
+
+            observation = newObservation;
+            ComputeSignals();
+        }
+
+        private void UpdateObservation(float healthPercent, float distanceToPlayer)
+        {
+            float normalizedDistance = Mathf.Clamp01(distanceToPlayer / 50f);
             
-            // Simple mock neural network computation
-            // In reality, this would be: output = activation(weights * input + bias)
-            float aggressionSum = 0f;
-            float defensivenessSum = 0f;
-            float explorationSum = 0f;
+            observation[observationIndex % ACTION_HISTORY_LENGTH] = normalizedDistance;
+            observation[ACTION_HISTORY_LENGTH] = healthPercent;
+            observation[ACTION_HISTORY_LENGTH + 1] = 0.5f;
+            observation[ACTION_HISTORY_LENGTH + 2] = normalizedDistance;
+            observation[ACTION_HISTORY_LENGTH + 3] = Time.time % 60f / 60f;
             
-            for (int i = 0; i < observation.Length; i++)
+            observationIndex++;
+            
+            ComputeSignals();
+        }
+
+        private void ComputeSignals()
+        {
+            float healthPercent = observation[ACTION_HISTORY_LENGTH];
+            float distanceNorm = observation[ACTION_HISTORY_LENGTH + 2];
+            
+            AggressionSignal = ComputeAggression(healthPercent, distanceNorm);
+            DefensivenessSignal = ComputeDefensiveness(healthPercent, distanceNorm);
+            ExplorationSignal = ComputeExploration(healthPercent, distanceNorm);
+        }
+
+        private float ComputeAggression(float healthPercent, float distanceNorm)
+        {
+            float healthFactor = Mathf.Lerp(0.3f, 1.0f, healthPercent);
+            float distanceFactor = Mathf.Lerp(1.0f, 0.3f, distanceNorm);
+            float aggression = (healthFactor + distanceFactor) * 0.5f;
+            
+            if (healthPercent > 0.7f && distanceNorm < 0.3f)
             {
-                aggressionSum += observation[i] * mockWeights[i];
-                defensivenessSum += observation[i] * mockWeights[i + OBSERVATION_SIZE];
-                explorationSum += observation[i] * mockWeights[i + 2 * OBSERVATION_SIZE];
+                aggression = Mathf.Min(1.0f, aggression + 0.2f);
             }
             
-            // Apply sigmoid activation to get 0-1 range
-            AggressionSignal = Sigmoid(aggressionSum);
-            DefensivenessSignal = Sigmoid(defensivenessSum);
-            ExplorationSignal = Sigmoid(explorationSum);
+            return Mathf.Clamp01(aggression);
         }
-        
-        private float Sigmoid(float x)
+
+        private float ComputeDefensiveness(float healthPercent, float distanceNorm)
         {
-            return 1f / (1f + Mathf.Exp(-x));
+            float healthFactor = Mathf.Lerp(1.0f, 0.2f, healthPercent);
+            float distanceFactor = Mathf.Lerp(0.5f, 1.0f, distanceNorm);
+            float defensiveness = healthFactor * 0.7f + distanceFactor * 0.3f;
+            
+            if (healthPercent < 0.3f)
+            {
+                defensiveness = Mathf.Min(1.0f, defensiveness + 0.3f);
+            }
+            
+            return Mathf.Clamp01(defensiveness);
         }
-        
-        /// <summary>
-        /// Get the primary adaptation signal (for behavior tree decorator).
-        /// </summary>
+
+        private float ComputeExploration(float healthPercent, float distanceNorm)
+        {
+            float healthFactor = 1.0f - Mathf.Abs(healthPercent - 0.5f) * 2f;
+            float distanceFactor = distanceNorm;
+            float exploration = healthFactor * 0.6f + distanceFactor * 0.4f;
+            
+            if (healthPercent > 0.4f && healthPercent < 0.6f && distanceNorm > 0.5f)
+            {
+                exploration = Mathf.Min(1.0f, exploration + 0.2f);
+            }
+            
+            return Mathf.Clamp01(exploration);
+        }
+
         public float GetAdaptationSignal()
         {
-            // Return aggression signal as primary adaptation signal
             return AggressionSignal;
         }
-        
-        /// <summary>
-        /// Train the model with new data (not implemented in this mock).
-        /// </summary>
-        public void TrainModel(byte[] trainingData)
+
+        public float[] GetObservation()
         {
-            // In a real implementation, this would update the neural network weights
-            // For now, we'll just modify the mock weights slightly
-            if (trainingData != null && trainingData.Length > 0)
+            return observation;
+        }
+
+        public void RecordCombatEvent(CombatEventType eventType, float impact = 1.0f)
+        {
+            int eventIndex = (int)eventType;
+            if (eventIndex >= 0 && eventIndex < ACTION_HISTORY_LENGTH)
             {
-                System.Random rand = new System.Random(trainingData[0]);
-                for (int i = 0; i < mockWeights.Length; i++)
-                {
-                    mockWeights[i] += (float)(rand.NextDouble() * 0.1 - 0.05); // Small adjustment
-                }
+                observation[eventIndex] = Mathf.Clamp01(observation[eventIndex] + impact * 0.1f);
             }
+            
+            ComputeSignals();
         }
-        
-        /// <summary>
-        /// Save the model to a file (not implemented in this mock).
-        /// </summary>
-        public void SaveModel(string path)
+
+        public enum CombatEventType
         {
-            // In a real implementation, this would serialize the neural network
-            Debug.Log($"Saving model to {path} (not implemented in mock)");
+            TookDamage,
+            DealtDamage,
+            PlayerDodge,
+            PlayerAttack,
+            LowHealth,
+            HighHealth,
+            CloseRange,
+            FarRange
         }
+    }
+
+    [CreateAssetMenu(fileName = "AdaptiveConfig", menuName = "Roguelite/Adaptive Config")]
+    public class AdaptiveConfig : ScriptableObject
+    {
+        [Header("Aggression Thresholds")]
+        [Range(0f, 1f)] public float highHealthThreshold = 0.7f;
+        [Range(0f, 1f)] public float closeDistanceThreshold = 0.3f;
         
-        /// <summary>
-        /// Load the model from a file (not implemented in this mock).
-        /// </summary>
-        public void LoadModel(string path)
-        {
-            // In a real implementation, this would deserialize the neural network
-            Debug.Log($"Loading model from {path} (not implemented in mock)");
-            InitializeMockModel(); // Re-initialize for demo
-        }
+        [Header("Defensiveness Thresholds")]
+        [Range(0f, 1f)] public float lowHealthThreshold = 0.3f;
         
-        public void Dispose()
-        {
-            // Clean up any resources
-            modelLoaded = false;
-        }
+        [Header("Exploration Thresholds")]
+        [Range(0f, 1f)] public float mediumHealthMin = 0.4f;
+        [Range(0f, 1f)] public float mediumHealthMax = 0.6f;
+        [Range(0f, 1f)] public float farDistanceThreshold = 0.5f;
+    }
+
+    /// <summary>
+    /// Interface for health providers. Implement on enemy scripts.
+    /// </summary>
+    public interface IHealthProvider
+    {
+        float HealthPercent { get; }
+        int CurrentHealth { get; }
+        int MaxHealth { get; }
     }
 }
