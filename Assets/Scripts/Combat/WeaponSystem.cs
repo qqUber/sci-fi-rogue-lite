@@ -465,33 +465,70 @@ namespace SciFiRogueLite.Combat
             transform.Translate(direction * speed * Time.deltaTime, Space.World);
         }
 
-        private void OnTriggerEnter2D(Collider2D other)
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (((1 << other.gameObject.layer) & LayerMask.GetMask("Enemy")) != 0)
         {
-            if (((1 << other.gameObject.layer) & LayerMask.GetMask("Enemy")) != 0)
+            HitDetection enemy = other.GetComponent<HitDetection>();
+            if (enemy != null && !hitEnemies.Contains(other.gameObject))
             {
-                HitDetection enemy = other.GetComponent<HitDetection>();
-                if (enemy != null && !hitEnemies.Contains(other.gameObject))
-                {
-                    // Calculate final damage with synergy and weakness multipliers
-                    float finalDamage = CalculateDamage(damage, other);
-                    
-                    enemy.TakeDamage(finalDamage, transform.position, direction * 5f);
+                // Calculate final damage with synergy and weakness multipliers
+                float finalDamage = CalculateDamage(damage, other);
 
-                    if (!piercing)
+                // Check for critical hit (5% base chance)
+                bool isCritical = Random.value < 0.05f;
+                if (isCritical)
+                {
+                    finalDamage *= 1.5f; // Critical damage multiplier
+                }
+
+                // Check for weakness hit (from WeaknessSystem)
+                bool isWeakness = false;
+                if (weaknessSystem != null)
+                {
+                    EnemyAI enemyAI = other.GetComponent<EnemyAI>();
+                    if (enemyAI != null && enemyAI.enemyData != null)
                     {
-                        Destroy(gameObject);
-                    }
-                    else
-                    {
-                        hitEnemies.Add(other.gameObject);
+                        isWeakness = weaknessSystem.IsWeakAgainst(weaponElement, enemyAI.enemyData);
                     }
                 }
-            }
-            else if (other.gameObject.CompareTag("Wall"))
-            {
-                Destroy(gameObject);
+
+                // Check for boss kill
+                bool isBossKill = false;
+                EnemyAI enemyComponent = other.GetComponent<EnemyAI>();
+                if (enemyComponent != null && enemyComponent.enemyData != null)
+                {
+                    isBossKill = enemyComponent.enemyData.isBoss;
+                }
+
+                enemy.TakeDamage(finalDamage, transform.position, direction * 5f);
+
+                // Trigger unified hit feedback (GFX-001, GFX-002, GFX-004)
+                int damageInt = Mathf.RoundToInt(finalDamage);
+                HitFeedback.TriggerHitFeedback(
+                    transform.position,
+                    damageInt,
+                    weaponData,
+                    isCritical,
+                    isWeakness,
+                    isBossKill
+                );
+
+                if (!piercing)
+                {
+                    Destroy(gameObject);
+                }
+                else
+                {
+                    hitEnemies.Add(other.gameObject);
+                }
             }
         }
+        else if (other.gameObject.CompareTag("Wall"))
+        {
+            Destroy(gameObject);
+        }
+    }
         
         /// <summary>
         /// Calculate damage with weakness and synergy multipliers.
