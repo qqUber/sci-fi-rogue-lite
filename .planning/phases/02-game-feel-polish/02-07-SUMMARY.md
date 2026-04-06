@@ -216,3 +216,28 @@ grep -n "ShowNotification" Assets/Scripts/UI/UnlockNotification.cs
 ---
 
 *Completed: 2026-04-07T00:15:00Z*
+
+## Self-Check: PASSED ✅
+
+**Files Created:** 4/4 found
+- ✅ Assets/Scripts/Progression/UnlockData.cs
+- ✅ Assets/Scripts/Progression/UnlockManager.cs
+- ✅ Assets/Scripts/UI/UnlockNotification.cs
+- ✅ Assets/Scripts/UI/WeaponSelectionUI.cs
+
+**Commits:** 8/8 found
+- ✅ 31d9702 - UnlockData save format
+- ✅ e300c71 - SaveManager persistence methods
+- ✅ 7c89fbe - UnlockManager unlock tracking
+- ✅ eaffd29 - InventoryManager unlock wiring
+- ✅ 418f7de - WeaponSelectionUI unlock checks
+- ✅ 481cfec - UnlockNotification UI component
+- ✅ 871fe61 - Notification wiring to pickup
+- ✅ df46b89 - Metadata commit (SUMMARY.md)
+
+**Verification:**
+- All task files created and committed
+- All verification checks passed
+- No deviations from plan
+- Ready for integration testing
+
