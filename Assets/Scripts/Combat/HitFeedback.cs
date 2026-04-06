@@ -1,6 +1,7 @@
 using UnityEngine;
 using SciFiRogueLite.Data;
 using SciFiRogueLite.VFX;
+using SciFiRogueLite.Platform;
 
 namespace SciFiRogueLite.Combat
 {
@@ -102,9 +103,12 @@ namespace SciFiRogueLite.Combat
             // 3. Spawn damage number (D-08, D-09, D-10, D-11)
             SpawnDamageNumber(damage, position, isCritical, isWeakness);
 
-            // 4. Spawn VFX (D-12, D-13, D-15)
-            SpawnVFX(position, isCritical, isBossKill);
-        }
+        // 4. Spawn VFX (D-12, D-13, D-15)
+        SpawnVFX(position, isCritical, isBossKill);
+
+        // 5. Trigger haptic feedback (D-22, UI-003)
+        TriggerHaptics(isCritical, isBossKill);
+    }
 
         /// <summary>
         /// Overload for struct-based feedback.
@@ -214,14 +218,43 @@ namespace SciFiRogueLite.Combat
                     effect.transform.localScale = Vector3.one;
                 }
             }
-            // Graceful degradation: if pool exhausted, skip VFX silently (D-15)
+        // Graceful degradation: if pool exhausted, skip VFX silently (D-15)
+    }
+
+    /// <summary>
+    /// Trigger haptic feedback via SteamDeckHaptics.
+    /// Per D-22: Light for hits, Medium for criticals, Heavy for boss kills.
+    /// Per UI-003: Steam Deck rumble support.
+    /// </summary>
+    private static void TriggerHaptics(bool isCritical, bool isBossKill)
+    {
+        if (SteamDeckHaptics.Instance == null)
+        {
+            // Graceful degradation: skip haptics if not available
+            return;
         }
 
-        /// <summary>
-        /// Validate position is finite (not NaN/Infinity).
-        /// Threat mitigation T-02-04-03.
-        /// </summary>
-        private static bool IsValidPosition(Vector3 position)
+        // Determine haptic intensity
+        HapticIntensity intensity = HapticIntensity.Light; // Regular hits
+
+        if (isBossKill)
+        {
+            intensity = HapticIntensity.Heavy;
+        }
+        else if (isCritical)
+        {
+            intensity = HapticIntensity.Medium;
+        }
+
+        // Trigger haptic (combat-only, per D-22)
+        SteamDeckHaptics.Instance.TriggerHaptic(intensity);
+    }
+
+    /// <summary>
+    /// Validate position is finite (not NaN/Infinity).
+    /// Threat mitigation T-02-04-03.
+    /// </summary>
+    private static bool IsValidPosition(Vector3 position)
         {
             return !float.IsNaN(position.x) && !float.IsNaN(position.y) && !float.IsNaN(position.z) &&
                    !float.IsInfinity(position.x) && !float.IsInfinity(position.y) && !float.IsInfinity(position.z);
