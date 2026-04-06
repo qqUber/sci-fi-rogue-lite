@@ -1,0 +1,164 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00000000000000000000000000000000, type: 3}
+  m_Name: VoidKing
+  m_EditorClassAssembly:
+  bossName: Void King
+  tier: 3
+  description: Entity from beyond the void. Tears reality, teleports, and spawns
+    void entities.
+  associatedBiome: 12
+  maxHealth: 1000
+  baseDamage: 25
+  moveSpeed: 3
+  phases:
+  - healthThreshold: 1
+    patterns:
+    - patternName: Void Rift
+      type: 2
+      cooldown: 6
+      range: 12
+      damage: 30
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 4
+      areaRadius: 5
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 2
+    - patternName: Teleport Attack
+      type: 5
+      cooldown: 8
+      range: 8
+      damage: 25
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 0
+      areaRadius: 0
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 0.5
+    attackInterval: 2.5
+    phaseTransitionEffect: {fileID: 0}
+    phaseTransitionSound: {fileID: 0}
+    phaseTintColor: {r: 0.6, g: 0.2, b: 1, a: 1}
+    speedMultiplier: 1
+    damageMultiplier: 1
+    enableNewMechanics: 0
+  - healthThreshold: 0.66
+    patterns:
+    - patternName: Void Rift
+      type: 2
+      cooldown: 6
+      range: 12
+      damage: 30
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 4
+      areaRadius: 5
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 2
+    - patternName: Teleport Attack
+      type: 5
+      cooldown: 8
+      range: 8
+      damage: 25
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 0
+      areaRadius: 0
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 0.5
+    - patternName: Void Beam
+      type: 3
+      cooldown: 10
+      range: 15
+      damage: 15
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 0
+      areaRadius: 0
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 1.5
+    attackInterval: 2
+    phaseTransitionEffect: {fileID: 0}
+    phaseTransitionSound: {fileID: 0}
+    phaseTintColor: {r: 0.4, g: 0.1, b: 0.9, a: 1}
+    speedMultiplier: 1.15
+    damageMultiplier: 1.3
+    enableNewMechanics: 0
+  - healthThreshold: 0.33
+    patterns:
+    - patternName: Void Rift
+      type: 2
+      cooldown: 6
+      range: 12
+      damage: 30
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 4
+      areaRadius: 5
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 2
+    - patternName: Teleport Attack
+      type: 5
+      cooldown: 8
+      range: 8
+      damage: 25
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 0
+      areaRadius: 0
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 0.5
+    - patternName: Void Beam
+      type: 3
+      cooldown: 10
+      range: 15
+      damage: 15
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 0
+      areaRadius: 0
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 1.5
+    - patternName: Reality Tear
+      type: 4
+      cooldown: 12
+      range: 0
+      damage: 0
+      projectilePrefab: {fileID: 0}
+      areaEffectPrefab: {fileID: 0}
+      summonPrefab: {fileID: 0}
+      summonCount: 4
+      areaRadius: 6
+      telegraphPrefab: {fileID: 0}
+      telegraphDuration: 2.5
+    attackInterval: 1.5
+    phaseTransitionEffect: {fileID: 0}
+    phaseTransitionSound: {fileID: 0}
+    phaseTintColor: {r: 0.2, g: 0, b: 0.8, a: 1}
+    speedMultiplier: 1.3
+    damageMultiplier: 1.7
+    enableNewMechanics: 1
+  phaseTransitionDuration: 2
+  lootPrefab: {fileID: 0}
+  scrapReward: 350
+  bossPrefab: {fileID: 0}
+  phaseTransitionSounds: []
+  defeatSound: {fileID: 0}
