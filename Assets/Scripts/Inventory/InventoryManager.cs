@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using SciFiRogueLite.Progression;
 using SciFiRogueLite.Data;
+using SciFiRogueLite.UI;
 
 namespace SciFiRogueLite.Inventory
 {
@@ -12,10 +13,17 @@ namespace SciFiRogueLite.Inventory
     {
         public static InventoryManager Instance { get; private set; }
 
-        [Header("Inventory Settings")]
-        public int maxInventorySlots = 20;
+    [Header("Inventory Settings")]
+    public int maxInventorySlots = 20;
 
-        private List<InventorySlot> inventory = new List<InventorySlot>();
+    [Header("Unlock Notification (T-02-07)")]
+    [Tooltip("Unlock notification UI prefab")]
+    public GameObject unlockNotificationPrefab;
+
+    [Tooltip("Canvas to spawn notifications in")]
+    public Canvas notificationCanvas;
+
+    private List<InventorySlot> inventory = new List<InventorySlot>();
         private Dictionary<EquipmentSlot, InventoryItem> equippedItems = new Dictionary<EquipmentSlot, InventoryItem>();
         
         private int currency = 0;
@@ -320,12 +328,37 @@ namespace SciFiRogueLite.Inventory
     /// </summary>
     private void ShowUnlockNotification(InventoryItem item)
     {
-        // Future: Integration with UnlockNotification UI component
-        // For now, log the unlock
+        if (item == null) return;
+
         Debug.Log($"[InventoryManager] New unlock discovered: {item.itemName}");
 
-        // TODO: Call UnlockNotification.ShowNotification(item.itemName, item.icon)
-        // This will be wired in Task 7
+        // Spawn notification UI
+        if (unlockNotificationPrefab != null)
+        {
+            Canvas targetCanvas = notificationCanvas != null ? notificationCanvas : FindObjectOfType<Canvas>();
+            if (targetCanvas == null)
+            {
+                Debug.LogWarning("[InventoryManager] No canvas found for notification");
+                return;
+            }
+
+            // Spawn notification in canvas
+            GameObject notificationObj = Instantiate(unlockNotificationPrefab, targetCanvas.transform);
+
+            // Get or add UnlockNotification component
+            UnlockNotification notification = notificationObj.GetComponent<UnlockNotification>();
+            if (notification == null)
+            {
+                notification = notificationObj.AddComponent<UnlockNotification>();
+            }
+
+            // Show notification
+            notification.ShowNotification(item.itemName, item.icon);
+        }
+        else
+        {
+            Debug.LogWarning("[InventoryManager] No unlock notification prefab assigned");
+        }
     }
 
     #endregion
