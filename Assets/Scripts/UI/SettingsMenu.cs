@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using SciFiRogueLite.Player;
+using SciFiRogueLite.Tutorial;
 
 namespace SciFiRogueLite.UI
 {
@@ -14,6 +15,10 @@ namespace SciFiRogueLite.UI
         [Header("Aim Assist Settings")]
         [Tooltip("Toggle for aim assist")]
         [SerializeField] private Toggle aimAssistToggle;
+
+        [Header("Tutorial Settings")]
+        [Tooltip("Button to reset all tutorials")]
+        [SerializeField] private Button resetTutorialsButton;
 
         [Header("Other Settings")]
         [SerializeField] private Slider volumeSlider;
@@ -29,13 +34,19 @@ namespace SciFiRogueLite.UI
             // Load saved settings
             LoadSettings();
 
-            // Setup listeners
-            if (aimAssistToggle != null)
-            {
-                aimAssistToggle.onValueChanged.AddListener(OnAimAssistToggleChanged);
-            }
+        // Setup listeners
+        if (aimAssistToggle != null)
+        {
+            aimAssistToggle.onValueChanged.AddListener(OnAimAssistToggleChanged);
+        }
 
-            if (volumeSlider != null)
+        // Setup tutorial reset button (UI-004)
+        if (resetTutorialsButton != null)
+        {
+            resetTutorialsButton.onClick.AddListener(OnResetTutorialsClicked);
+        }
+
+        if (volumeSlider != null)
             {
                 volumeSlider.onValueChanged.AddListener(OnVolumeChanged);
             }
@@ -162,12 +173,29 @@ namespace SciFiRogueLite.UI
             PlayerPrefs.Save();
         }
 
-        /// <summary>
-        /// Get current aim assist enabled state.
-        /// </summary>
-        public bool IsAimAssistEnabled()
+    /// <summary>
+    /// Get current aim assist enabled state.
+    /// </summary>
+    public bool IsAimAssistEnabled()
+    {
+        return aimAssistToggle != null && aimAssistToggle.isOn;
+    }
+
+    /// <summary>
+    /// Handle reset tutorials button click (UI-004).
+    /// Clears all PlayerPrefs tutorial keys via TutorialSystem.
+    /// </summary>
+    private void OnResetTutorialsClicked()
+    {
+        if (TutorialSystem.Instance != null)
         {
-            return aimAssistToggle != null && aimAssistToggle.isOn;
+            TutorialSystem.Instance.ResetAllTutorials();
+            Debug.Log("[SettingsMenu] All tutorials have been reset.");
+        }
+        else
+        {
+            Debug.LogWarning("[SettingsMenu] TutorialSystem instance not found!");
         }
     }
+}
 }
