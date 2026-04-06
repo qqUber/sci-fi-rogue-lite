@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorClassIdentifier: 
+  modName: Rapid Fire
+  modType: 1
+  rarity: 1
+  description: 'Increases fire rate by 15%.'
+  icon: {fileID: 0}
+  damageMultiplier: 1
+  cooldownMultiplier: 0.85
+  rangeMultiplier: 1
+  ammoMultiplier: 1
+  critChance: 0
+  addedElement: 0
+  elementDamagePercent: 0.2
+  modColor: {r: 0, g: 1, b: 0.5, a: 1}
+  dropChance: 0.15
