@@ -1,10 +1,12 @@
 using UnityEngine;
+using System.Collections;
 
 namespace SciFiRogueLite.Combat
 {
     /// <summary>
     /// Orthographic camera follow with dead zone (D-04).
     /// Keeps player in view while allowing some movement before camera catches up.
+    /// Per D-04: CameraFollow extension for shake support.
     /// </summary>
     public class CameraFollow : MonoBehaviour
     {
@@ -40,8 +42,9 @@ namespace SciFiRogueLite.Combat
         [Header("Debug")]
         public bool showDebugGizmos;
 
-        private Vector3 currentVelocity;
+    private Vector3 currentVelocity;
         private Camera cam;
+        private CameraShake cameraShake;
 
         private void Awake()
         {
@@ -51,9 +54,16 @@ namespace SciFiRogueLite.Combat
                 Debug.LogError("CameraFollow requires a Camera component!");
                 return;
             }
-            
+
             cam.orthographic = true;
             cam.orthographicSize = orthographicSize;
+
+            // Per D-04: Auto-add CameraShake if missing
+            cameraShake = GetComponent<CameraShake>();
+            if (cameraShake == null)
+            {
+                cameraShake = gameObject.AddComponent<CameraShake>();
+            }
         }
 
         private void Start()
@@ -99,14 +109,24 @@ namespace SciFiRogueLite.Combat
                         maxBounds.y - orthographicSize);
                 }
 
-                transform.position = newPos;
-            }
-
-            if (showDebugGizmos)
-            {
-                DrawDebugGizmos();
-            }
+        transform.position = newPos;
         }
+
+        // Apply camera shake offset after follow positioning
+        if (cameraShake != null && cameraShake.IsShaking)
+        {
+            Vector2 shakeOffset = cameraShake.GetShakeOffset();
+            Vector3 shakePos = transform.position;
+            shakePos.x += shakeOffset.x;
+            shakePos.y += shakeOffset.y;
+            transform.position = shakePos;
+        }
+
+        if (showDebugGizmos)
+        {
+            DrawDebugGizmos();
+        }
+    }
 
         /// <summary>
         /// Set new target at runtime.
@@ -135,13 +155,26 @@ namespace SciFiRogueLite.Combat
             cam.orthographicSize = orthographicSize;
         }
 
-        /// <summary>
-        /// Smooth zoom change.
-        /// </summary>
-        public void ZoomTo(float targetSize, float duration)
+    /// <summary>
+    /// Smooth zoom change.
+    /// </summary>
+    public void ZoomTo(float targetSize, float duration)
+    {
+        StartCoroutine(ZoomCoroutine(targetSize, duration));
+    }
+
+    /// <summary>
+    /// Trigger camera shake with specified intensity and duration.
+    /// Per D-01: Regular hits use 0.1-0.2 intensity, boss attacks use 0.3-0.5.
+    /// Per D-02: Regular duration 0.1-0.2s, boss duration 0.3-0.5s.
+    /// </summary>
+    public void TriggerShake(float intensity, float duration)
+    {
+        if (cameraShake != null)
         {
-            StartCoroutine(ZoomCoroutine(targetSize, duration));
+            cameraShake.Shake(intensity, duration);
         }
+    }
 
         private IEnumerator ZoomCoroutine(float targetSize, float duration)
         {
