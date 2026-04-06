@@ -29,12 +29,6 @@ namespace SciFiRogueLite.Campaign
 
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            
-            // Override RunScaler multipliers
-            if (RunScaler.Instance != null)
-            {
-                RunScaler.Instance.OverrideMultiplierProvider(GetDifficultyForLevel);
-            }
         }
 
         /// <summary>
@@ -56,39 +50,36 @@ namespace SciFiRogueLite.Campaign
             return Mathf.Round(multiplier * 100f) / 100f;
         }
 
-        /// <summary>
-        /// Apply difficulty scaling to enemy stats.
-        /// Applies to health, damage, and movement speed.
-        /// </summary>
-        public void ApplyDifficultyToEnemy(GameObject enemy, int levelNumber)
+    /// <summary>
+    /// Apply difficulty scaling to enemy stats.
+    /// Applies to health, damage, and movement speed.
+    /// </summary>
+    public void ApplyDifficultyToEnemy(GameObject enemy, int levelNumber)
+    {
+        float multiplier = GetDifficultyForLevel(levelNumber);
+
+        var hitDetection = enemy.GetComponent<HitDetection>();
+        if (hitDetection != null)
         {
-            float multiplier = GetDifficultyForLevel(levelNumber);
-
-            var combatEntity = enemy.GetComponent<SciFiRogueLite.Combat.ICombatEntity>();
-            if (combatEntity != null)
-            {
-                var hitDetection = enemy.GetComponent<SciFiRogueLite.Combat.HitDetection>();
-                if (hitDetection != null)
-                {
-                    hitDetection.maxHealth = Mathf.Round(hitDetection.maxHealth * multiplier);
-                    hitDetection.currentHealth = hitDetection.maxHealth;
-                }
-
-                var attacker = enemy.GetComponent<SciFiRogueLite.Combat.Attacker>();
-                if (attacker != null)
-                {
-                    attacker.damage = Mathf.Round(attacker.damage * multiplier);
-                }
-
-                var movement = enemy.GetComponent<SciFiRogueLite.AI.NPCMovement>();
-                if (movement != null)
-                {
-                    movement.moveSpeed *= Mathf.Lerp(1f, multiplier, 0.3f);
-                }
-            }
-
-            OnDifficultyChanged?.Invoke(multiplier);
+            hitDetection.maxHealth = Mathf.Round(hitDetection.maxHealth * multiplier);
+            hitDetection.currentHealth = hitDetection.maxHealth;
         }
+
+        var enemyManager = enemy.GetComponent<EnemyManager>();
+        if (enemyManager != null)
+        {
+            enemyManager.damage = Mathf.Round(enemyManager.damage * multiplier);
+            enemyManager.moveSpeed *= Mathf.Lerp(1f, multiplier, 0.3f);
+        }
+
+        var movement = enemy.GetComponent<UnityEngine.AI.NavMeshAgent>();
+        if (movement != null)
+        {
+            movement.speed *= Mathf.Lerp(1f, multiplier, 0.3f);
+        }
+
+        OnDifficultyChanged?.Invoke(multiplier);
+    }
 
         /// <summary>
         /// Get boss difficulty multiplier (additional scaling on top of level difficulty).
