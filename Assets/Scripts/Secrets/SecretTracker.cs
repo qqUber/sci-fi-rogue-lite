@@ -13,11 +13,16 @@ namespace SciFiRogueLite.Secrets
         [Header("Settings")]
         public int totalSecrets = 5;
 
-        private HashSet<string> discoveredSecrets = new HashSet<string>();
-        private Dictionary<string, SecretData> secretMap;
+    private HashSet<string> discoveredSecrets = new HashSet<string>();
+    private Dictionary<string, SecretData> secretMap;
 
-        public event System.Action<string> OnSecretDiscovered;
-        public event System.Action<int, int> OnSecretProgressChanged;
+    // Hidden room tracking (SECR-01)
+    private Dictionary<string, Vector3> hiddenRoomPositions = new Dictionary<string, Vector3>();
+    private List<string> hiddenRoomIds = new List<string>();
+
+    public event System.Action<string> OnSecretDiscovered;
+    public event System.Action<int, int> OnSecretProgressChanged;
+    public event System.Action<string> OnHiddenRoomDiscovered;
 
         #region Initialization
 
@@ -215,9 +220,110 @@ namespace SciFiRogueLite.Secrets
             }
         }
 
-        #endregion
+    #endregion
 
-        #region Persistence
+    #region Hidden Room Tracking (SECR-01)
+
+    /// <summary>
+    /// Register a hidden room location. Called by SecretRoomPlacer during level generation.
+    /// Per T-06-05-02: Validate hidden room positions are within level bounds.
+    /// </summary>
+    public void RegisterHiddenRoom(string secretId, Vector3 position)
+    {
+        // T-06-05-02 mitigation: Validate position is within reasonable bounds
+        float levelRadius = 100f;
+        if (position.magnitude > levelRadius)
+        {
+            Debug.LogWarning($"[SecretTracker] Hidden room {secretId} at {position} exceeds level bounds - skipping registration");
+            return;
+        }
+
+        if (hiddenRoomPositions.ContainsKey(secretId))
+        {
+            Debug.LogWarning($"[SecretTracker] Hidden room {secretId} already registered");
+            return;
+        }
+
+        hiddenRoomPositions[secretId] = position;
+        hiddenRoomIds.Add(secretId);
+
+        // Add to secret map as dynamic secret
+        var hiddenRoomSecret = new SecretData
+        {
+            id = secretId,
+            name = $"Hidden Room #{hiddenRoomIds.Count}",
+            description = "A secret chamber with valuable treasures.",
+            hint = "Look for suspicious walls or barriers",
+            discoveryTrigger = "ENTER_HIDDEN_ROOM",
+            iconName = "hidden_room"
+        };
+
+        secretMap[secretId] = hiddenRoomSecret;
+        totalSecrets = secretMap.Count;
+
+        Debug.Log($"[SecretTracker] Registered hidden room: {secretId} at {position}");
+    }
+
+    /// <summary>
+    /// Check if player is near any hidden rooms. Called by PlayerController during movement.
+    /// </summary>
+    public void CheckPlayerProximityToHiddenRooms(Vector3 playerPos)
+    {
+        float discoveryRadius = 3f; // Proximity detection range
+
+        foreach (var kvp in hiddenRoomPositions)
+        {
+            if (discoveredSecrets.Contains(kvp.Key))
+            {
+                continue; // Already discovered
+            }
+
+            float distance = Vector3.Distance(playerPos, kvp.Value);
+            if (distance <= discoveryRadius)
+            {
+                // Player has entered hidden room trigger zone
+                DiscoverSecret(kvp.Key);
+                OnHiddenRoomDiscovered?.Invoke(kvp.Key);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Get all hidden room positions for minimap display.
+    /// </summary>
+    public Dictionary<string, Vector3> GetHiddenRoomPositions()
+    {
+        return new Dictionary<string, Vector3>(hiddenRoomPositions);
+    }
+
+    /// <summary>
+    /// Get hidden room IDs for current level.
+    /// </summary>
+    public List<string> GetHiddenRoomIds()
+    {
+        return new List<string>(hiddenRoomIds);
+    }
+
+    /// <summary>
+    /// Check if a secret ID corresponds to a hidden room.
+    /// </summary>
+    public bool IsHiddenRoom(string secretId)
+    {
+        return hiddenRoomPositions.ContainsKey(secretId);
+    }
+
+    /// <summary>
+    /// Clear hidden room data (called on level reset).
+    /// </summary>
+    public void ClearHiddenRooms()
+    {
+        hiddenRoomPositions.Clear();
+        hiddenRoomIds.Clear();
+    }
+
+    #endregion
+
+    #region Persistence
 
         private void LoadSecretState()
         {
