@@ -6,6 +6,7 @@ namespace SciFiRogueLite.Story
     /// <summary>
     /// Central story event management system.
     /// Handles story events, quest tracking, and objective progress.
+    /// Integrates with NarrativeGraph for cross-level story progression.
     /// </summary>
     public class EventManager : MonoBehaviour
     {
@@ -21,6 +22,9 @@ namespace SciFiRogueLite.Story
 
         // Quest tracking for current run
         private List<Quest> activeQuests = new List<Quest>();
+
+        // Story event registry for narrative triggers
+        private Dictionary<string, StoryEvent> _eventRegistry = new Dictionary<string, StoryEvent>();
 
         /// <summary>
         /// Fired when an enemy is killed. Used for kill quest objectives.
@@ -46,6 +50,11 @@ namespace SciFiRogueLite.Story
         /// Fired when a quest is completed.
         /// </summary>
         public event System.Action<Quest> OnQuestCompleted;
+
+        /// <summary>
+        /// Fired when a story event is triggered by name.
+        /// </summary>
+        public event System.Action<string> OnStoryEventTriggered;
 
         private void Awake()
         {
@@ -178,6 +187,61 @@ namespace SciFiRogueLite.Story
                     }
                 }
             }
+        }
+
+        #endregion
+
+        #region Story Event Triggers
+
+        /// <summary>
+        /// Register a story event by ID for lookup.
+        /// </summary>
+        public void RegisterStoryEvent(string eventId, StoryEvent storyEvent)
+        {
+            if (string.IsNullOrEmpty(eventId) || storyEvent == null) return;
+            _eventRegistry[eventId] = storyEvent;
+        }
+
+        /// <summary>
+        /// Unregister a story event.
+        /// </summary>
+        public void UnregisterStoryEvent(string eventId)
+        {
+            if (string.IsNullOrEmpty(eventId)) return;
+            _eventRegistry.Remove(eventId);
+        }
+
+        /// <summary>
+        /// Trigger a story event by ID.
+        /// Used by NarrativeGraph to fire events from narrative nodes.
+        /// </summary>
+        public void TriggerEvent(string eventId)
+        {
+            if (string.IsNullOrEmpty(eventId))
+            {
+                Debug.LogWarning("[EventManager] Cannot trigger null/empty event ID");
+                return;
+            }
+
+            OnStoryEventTriggered?.Invoke(eventId);
+
+            if (_eventRegistry.TryGetValue(eventId, out StoryEvent storyEvent))
+            {
+                storyEvent.TriggerEvent();
+                Debug.Log($"[EventManager] Triggered story event: {eventId}");
+            }
+            else
+            {
+                Debug.LogWarning($"[EventManager] No registered event found for ID: {eventId}");
+            }
+        }
+
+        /// <summary>
+        /// Check if an event ID is registered.
+        /// </summary>
+        public bool IsEventRegistered(string eventId)
+        {
+            return !string.IsNullOrEmpty(eventId) && _eventRegistry.ContainsKey(eventId);
         }
 
         #endregion

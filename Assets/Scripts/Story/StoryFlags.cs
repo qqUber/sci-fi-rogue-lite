@@ -154,5 +154,51 @@ namespace SciFiRogueLite.Story
             }
             return count;
         }
+
+        /// <summary>
+        /// Calculate karma score based on accumulated story flags.
+        /// Used by EndingManager to determine ending eligibility.
+        /// Positive karma = heroic choices, negative = ruthless choices.
+        /// </summary>
+        public int CalculateKarma()
+        {
+            int karma = 0;
+
+            // Heroic flags add positive karma
+            string[] heroicFlags = { "saved_crew", "spared_enemy", "shared_resources", "helped_stranger", "protected_civilian" };
+            foreach (var flag in heroicFlags)
+            {
+                if (HasFlag(flag)) karma += 10;
+            }
+
+            // Ruthless flags subtract karma
+            string[] ruthlessFlags = { "killed_surrendered", "abandoned_crew", "stole_supplies", "betrayed_ally", "destroyed_evidence" };
+            foreach (var flag in ruthlessFlags)
+            {
+                if (HasFlag(flag)) karma -= 10;
+            }
+
+            // Neutral/survival flags (minor impact)
+            string[] survivalFlags = { "escaped_danger", "found_shelter", "salvaged_resources" };
+            foreach (var flag in survivalFlags)
+            {
+                if (HasFlag(flag)) karma += 2;
+            }
+
+            return karma;
+        }
+
+        /// <summary>
+        /// Get karma category name for display.
+        /// </summary>
+        public string GetKarmaCategory()
+        {
+            int karma = CalculateKarma();
+            if (karma >= 30) return "Heroic";
+            if (karma >= 10) return "Honorable";
+            if (karma >= -10) return "Neutral";
+            if (karma >= -30) return "Ruthless";
+            return "Corrupted";
+        }
     }
 }
