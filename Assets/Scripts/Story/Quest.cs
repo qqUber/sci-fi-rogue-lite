@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
+using SciFiRogueLite.Story.NPC;
+using SciFiRogueLite.Campaign;
 
 namespace SciFiRogueLite.Story
 {
@@ -120,10 +122,85 @@ namespace SciFiRogueLite.Story
     {
         public Inventory.InventoryItem Item;
         public int Quantity = 1;
-        
+
         public override void GrantReward()
         {
             Inventory.InventoryManager.Instance.AddItem(Item, Quantity);
+        }
+    }
+
+    /// <summary>
+    /// Quest reward that spawns an allied NPC to assist in combat.
+    /// Implements NPC-04: Temporary combat allies as quest rewards.
+    /// </summary>
+    [System.Serializable]
+    public class AllySpawnReward : QuestReward
+    {
+        [Tooltip("Type of ally to spawn")]
+        public AllyArchetype AllyType;
+
+        [Tooltip("Duration in seconds the ally will assist (0 = no limit)")]
+        public float DurationSeconds = 60f;
+
+        [Tooltip("Prefab for the ally NPC (must have AllyNPC component)")]
+        public GameObject AllyPrefab;
+
+        [Tooltip("Offset from player position to spawn")]
+        public Vector3 SpawnOffset = new Vector3(2f, 0f, 0f);
+
+        public override void GrantReward()
+        {
+            // Validate prefab
+            if (AllyPrefab == null)
+            {
+                Debug.LogError("[AllySpawnReward] AllyPrefab is not assigned!");
+                return;
+            }
+
+            // Get player reference
+            var player = Player.PlayerCharacter.Instance;
+            if (player == null)
+            {
+                Debug.LogWarning("[AllySpawnReward] No player found, cannot spawn ally");
+                return;
+            }
+
+            // Spawn ally at player position with offset
+            Vector3 spawnPosition = player.Position + SpawnOffset;
+            GameObject allyInstance = Object.Instantiate(AllyPrefab, spawnPosition, Quaternion.identity);
+
+            // Initialize ally NPC
+            var allyNPC = allyInstance.GetComponent<AllyNPC>();
+            if (allyNPC == null)
+            {
+                Debug.LogError($"[AllySpawnReward] AllyPrefab does not have AllyNPC component!");
+                Object.Destroy(allyInstance);
+                return;
+            }
+
+            // Get current level from LevelManager
+            int currentLevel = 0;
+            if (LevelManager.Instance != null)
+            {
+                currentLevel = LevelManager.Instance.CurrentLevel;
+            }
+
+            // Initialize with archetype and duration
+            allyNPC.Initialize(AllyType, DurationSeconds, currentLevel);
+
+            // Set ally name for debugging
+            allyInstance.name = $"Ally_{AllyType}_{System.DateTime.Now.Ticks}";
+
+            Debug.Log($"[AllySpawnReward] Spawned {AllyType} ally for {DurationSeconds}s at level {currentLevel}");
+        }
+
+        /// <summary>
+        /// Get description of this reward for dialogue display.
+        /// </summary>
+        public string GetRewardDescription()
+        {
+            string durationText = DurationSeconds > 0 ? $"{DurationSeconds}s" : "unlimited";
+            return $"{AllyType} ally ({durationText})";
         }
     }
 }
