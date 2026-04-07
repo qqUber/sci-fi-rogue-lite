@@ -9,11 +9,12 @@ using SciFiRogueLite.Combat;
 
 namespace SciFiRogueLite.Campaign
 {
-/// <summary>
-/// Manages 10-level campaign progression and level loading.
-/// Per D-05: Boss levels at 3, 6, 9, 10.
-/// Per D-18: Triggers biome ambience on level start.
-/// </summary>
+	/// <summary>
+	/// Manages 10-level campaign progression and level loading.
+	/// Per D-05 (REVISED): Boss at each level end (levels 0-9) to satisfy LVL-04.
+	/// Milestone bosses at levels 3, 6, 9 receive additional spotlight.
+	/// Per D-18: Triggers biome ambience on level start.
+	/// </summary>
 public class LevelManager : MonoBehaviour
     {
         public static LevelManager Instance { get; private set; }
@@ -61,23 +62,24 @@ public class LevelManager : MonoBehaviour
             BossEncounter.OnBossDefeated -= OnBossDefeated;
         }
 
-private void InitializeLevels()
-{
-levels.Clear();
+	private void InitializeLevels()
+	{
+		levels.Clear();
 
-// 10 defined biomes per CONTEXT.md D-19
-// Boss levels per D-05: 3, 6, 9, 10
-levels.Add(new LevelData { levelNumber = 0, name = "Industrial Deck", biome = BiomeType.IndustrialDeck, difficulty = 1.0f, enemiesPerRoom = 2, bossLevel = false });
-levels.Add(new LevelData { levelNumber = 1, name = "Hydroponics", biome = BiomeType.Hydroponics, difficulty = 1.15f, enemiesPerRoom = 3, bossLevel = false });
-levels.Add(new LevelData { levelNumber = 2, name = "Reactor Core", biome = BiomeType.ReactorCore, difficulty = 1.3f, enemiesPerRoom = 3, bossLevel = false });
-levels.Add(new LevelData { levelNumber = 3, name = "Crew Quarters", biome = BiomeType.CrewQuarters, difficulty = 1.5f, enemiesPerRoom = 4, bossLevel = true }); // Tier 1 boss
-levels.Add(new LevelData { levelNumber = 4, name = "Research Lab", biome = BiomeType.ResearchLab, difficulty = 1.75f, enemiesPerRoom = 4, bossLevel = false });
-levels.Add(new LevelData { levelNumber = 5, name = "Storage Bay", biome = BiomeType.StorageBay, difficulty = 2.0f, enemiesPerRoom = 4, bossLevel = false });
-levels.Add(new LevelData { levelNumber = 6, name = "Command Bridge", biome = BiomeType.CommandBridge, difficulty = 2.3f, enemiesPerRoom = 5, bossLevel = true }); // Tier 2 boss
-levels.Add(new LevelData { levelNumber = 7, name = "Alien Nest", biome = BiomeType.AlienNest, difficulty = 2.6f, enemiesPerRoom = 5, bossLevel = false });
-levels.Add(new LevelData { levelNumber = 8, name = "Engine Room", biome = BiomeType.EngineRoom, difficulty = 2.9f, enemiesPerRoom = 5, bossLevel = false });
-levels.Add(new LevelData { levelNumber = 9, name = "Final Core", biome = BiomeType.FinalCore, difficulty = 3.2f, enemiesPerRoom = 6, bossLevel = true }); // Tier 3 boss (final)
-}
+		// 10 defined biomes per CONTEXT.md D-19
+		// Per D-05 REVISED: All levels have boss encounters (per LVL-04)
+		// Milestone levels (3, 6, 9) receive additional spotlight
+		levels.Add(new LevelData { levelNumber = 0, name = "Industrial Deck", biome = BiomeType.IndustrialDeck, difficulty = 1.0f, enemiesPerRoom = 2, bossLevel = true });
+		levels.Add(new LevelData { levelNumber = 1, name = "Hydroponics", biome = BiomeType.Hydroponics, difficulty = 1.15f, enemiesPerRoom = 3, bossLevel = true });
+		levels.Add(new LevelData { levelNumber = 2, name = "Reactor Core", biome = BiomeType.ReactorCore, difficulty = 1.3f, enemiesPerRoom = 3, bossLevel = true });
+		levels.Add(new LevelData { levelNumber = 3, name = "Crew Quarters", biome = BiomeType.CrewQuarters, difficulty = 1.5f, enemiesPerRoom = 4, bossLevel = true }); // Tier 1 boss (milestone)
+		levels.Add(new LevelData { levelNumber = 4, name = "Research Lab", biome = BiomeType.ResearchLab, difficulty = 1.75f, enemiesPerRoom = 4, bossLevel = true });
+		levels.Add(new LevelData { levelNumber = 5, name = "Storage Bay", biome = BiomeType.StorageBay, difficulty = 2.0f, enemiesPerRoom = 4, bossLevel = true });
+		levels.Add(new LevelData { levelNumber = 6, name = "Command Bridge", biome = BiomeType.CommandBridge, difficulty = 2.3f, enemiesPerRoom = 5, bossLevel = true }); // Tier 2 boss (milestone)
+		levels.Add(new LevelData { levelNumber = 7, name = "Alien Nest", biome = BiomeType.AlienNest, difficulty = 2.6f, enemiesPerRoom = 5, bossLevel = true });
+		levels.Add(new LevelData { levelNumber = 8, name = "Engine Room", biome = BiomeType.EngineRoom, difficulty = 2.9f, enemiesPerRoom = 5, bossLevel = true });
+		levels.Add(new LevelData { levelNumber = 9, name = "Final Core", biome = BiomeType.FinalCore, difficulty = 3.2f, enemiesPerRoom = 6, bossLevel = true }); // Tier 3 boss (final, milestone)
+	}
 
         private void OnBossDefeated(int defeatedLevel)
         {
@@ -97,23 +99,32 @@ public bool IsLevelUnlocked(int levelNumber)
 return levelNumber >= 0 && levelNumber <= _maxUnlockedLevel;
 }
 
-/// <summary>
-/// Check if a level has a boss encounter.
-/// Per D-05: Boss levels at 3, 6, 9, 10.
-/// </summary>
-public bool IsBossLevel(int levelNumber)
-{
-return levelNumber == 3 || levelNumber == 6 || levelNumber == 9 || levelNumber == 10;
-}
+	/// <summary>
+	/// Check if a level has a boss encounter.
+	/// Per D-05 (REVISED): All levels have bosses (levels 0-9).
+	/// </summary>
+	public bool IsBossLevel(int levelNumber)
+	{
+		return levelNumber >= 0 && levelNumber <= 9;
+	}
 
-/// <summary>
-/// Check if this is the final boss level.
-/// Per D-06: Final boss at level 10.
-/// </summary>
-public bool IsFinalBossLevel(int levelNumber)
-{
-return levelNumber == 10;
-}
+	/// <summary>
+	/// Check if a level is a milestone boss level (receives special spotlight).
+	/// Milestone levels: 3, 6, 9 (per D-05 REVISED).
+	/// </summary>
+	public bool IsMilestoneBossLevel(int levelNumber)
+	{
+		return levelNumber == 3 || levelNumber == 6 || levelNumber == 9;
+	}
+
+	/// <summary>
+	/// Check if this is the final boss level.
+	/// Per D-06: Final boss at level 9.
+	/// </summary>
+	public bool IsFinalBossLevel(int levelNumber)
+	{
+		return levelNumber == 9;
+	}
 
         /// <summary>
         /// Get current maximum unlocked level.
