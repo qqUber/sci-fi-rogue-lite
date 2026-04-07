@@ -4,12 +4,13 @@ using SciFiRogueLite.Data;
 
 namespace SciFiRogueLite.Combat
 {
-    /// <summary>
-    /// Handles boss spawning at level milestones.
-    /// Per D-05: Boss levels at every 3rd level (levels 3, 6, 9, 10).
-    /// Per D-06: Final boss at level 10.
-    /// Per D-07: Tier-appropriate bosses (Early/Mid/Late game).
-    /// </summary>
+/// <summary>
+/// Handles boss spawning at level milestones.
+/// Per D-05 (REVISED): Boss at each level end (levels 0-9) to satisfy LVL-04.
+/// Milestone bosses at levels 3, 6, 9 receive additional spotlight (unique visuals, higher difficulty tiers).
+/// Per D-06: Final boss at level 9.
+/// Per D-07: Tier-appropriate bosses (Early/Mid/Late game).
+/// </summary>
     public class BossSpawner : MonoBehaviour
     {
         public static BossSpawner Instance { get; private set; }
@@ -34,9 +35,13 @@ namespace SciFiRogueLite.Combat
         [Tooltip("Visual effect played on spawn")]
         public GameObject spawnEffect;
 
-        [Header("Level Configuration")]
-        [Tooltip("Level numbers where bosses spawn (per D-05)")]
-        public int[] bossLevels = { 3, 6, 9, 10 };
+	[Header("Level Configuration")]
+	[Tooltip("Level numbers where bosses spawn (per D-05 REVISED: all levels 0-9)")]
+	public int[] bossLevels = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+
+	[Header("Milestone Bosses")]
+	[Tooltip("Milestone levels (3, 6, 9) receive special boss variants and additional spotlight")]
+	public int[] milestoneLevels = { 3, 6, 9 };
 
         private BossEncounter _activeBoss;
         private bool _bossSpawnedForCurrentLevel = false;
@@ -214,35 +219,50 @@ namespace SciFiRogueLite.Combat
                 }
             }
 
-            _activeBoss = encounter;
-            OnBossSpawned?.Invoke(encounter);
+		_activeBoss = encounter;
+		OnBossSpawned?.Invoke(encounter);
 
-            bool isFinalBoss = (levelNumber == 10);
-            Debug.Log($"Spawned boss: {data.bossName} (Tier {data.tier}, Level {levelNumber}){(isFinalBoss ? " [FINAL BOSS]" : "")}");
+		bool isFinalBoss = IsFinalBossLevel(levelNumber);
+		bool isMilestone = IsMilestoneLevel(levelNumber);
+		Debug.Log($"Spawned boss: {data.bossName} (Tier {data.tier}, Level {levelNumber}){(isMilestone ? " [MILESTONE]" : "")}{(isFinalBoss ? " [FINAL BOSS]" : "")}");
 
-            return encounter;
+		return encounter;
         }
 
-        /// <summary>
-        /// Get the tier of boss that would spawn on the given level.
-        /// Per D-05: Levels 3, 6, 9, 10 have bosses.
-        /// </summary>
-        public int GetBossTierForLevel(int levelNumber)
-        {
-            if (levelNumber >= 9) return 3; // Late game (includes final boss at 10)
-            if (levelNumber >= 6) return 2; // Mid game
-            if (levelNumber >= 3) return 1; // Early game
-            return 0; // No boss
-        }
+	/// <summary>
+	/// Get the tier of boss that would spawn on the given level.
+	/// Per D-05 REVISED: All levels 0-9 have bosses.
+	/// Milestone levels (3, 6, 9) use tier-locked special variants.
+	/// </summary>
+	public int GetBossTierForLevel(int levelNumber)
+	{
+		if (levelNumber >= 9) return 3; // Late game (includes final boss)
+		if (levelNumber >= 6) return 2; // Mid game
+		if (levelNumber >= 3) return 1; // Early game
+		return 1; // Default tier 1 for levels 0-2
+	}
 
-        /// <summary>
-        /// Check if this is the final boss level.
-        /// Per D-06: Final boss at level 10.
-        /// </summary>
-        public bool IsFinalBossLevel(int levelNumber)
-        {
-            return levelNumber == 10;
-        }
+	/// <summary>
+	/// Check if a level is a milestone boss level (receives special spotlight).
+	/// Milestone levels: 3, 6, 9 (per D-05 REVISED).
+	/// </summary>
+	public bool IsMilestoneLevel(int levelNumber)
+	{
+		foreach (int milestoneLevel in milestoneLevels)
+		{
+			if (levelNumber == milestoneLevel) return true;
+		}
+		return false;
+	}
+
+	/// <summary>
+	/// Check if this is the final boss level.
+	/// Per D-06: Final boss at level 9.
+	/// </summary>
+	public bool IsFinalBossLevel(int levelNumber)
+	{
+		return levelNumber == 9;
+	}
 
         /// <summary>
         /// Get the currently active boss (if any).
