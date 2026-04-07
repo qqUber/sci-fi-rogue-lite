@@ -1,0 +1,22 @@
+{
+    "name": "PerformanceTests",
+    "rootNamespace": "SciFiRogueLite.Performance.Tests",
+    "references": [
+        "GUID:d8b6c0e6bd5c94734b79a5d5c3e2c5f8"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
