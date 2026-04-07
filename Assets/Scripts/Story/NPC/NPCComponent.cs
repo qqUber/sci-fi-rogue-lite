@@ -62,17 +62,17 @@ namespace SciFiRogueLite.Story.NPC
         /// </summary>
         public int Reputation => baseReputation;
 
-        private void Awake()
+        protected virtual void Awake()
         {
             // Get or add required components
             _animator = GetComponent<Animator>();
             _interactionCollider = GetComponent<SphereCollider>();
-            
+
             if (_interactionCollider == null)
             {
                 _interactionCollider = gameObject.AddComponent<SphereCollider>();
             }
-            
+
             _interactionCollider.isTrigger = true;
             _interactionCollider.radius = InteractionDistance;
 

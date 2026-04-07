@@ -439,7 +439,111 @@ namespace SciFiRogueLite.Progression
 
     #endregion
 
-        #region System
+    #region Legend Character Save (Phase 5)
+
+    private Dictionary<string, LegendSaveData> legendStates = new Dictionary<string, LegendSaveData>();
+    private string legendSaveFile = "save_legends.json";
+
+    /// <summary>
+    /// Save a legend character's state to persistent storage.
+    /// </summary>
+    public void SaveLegendState(string legendId, LegendSaveData state)
+    {
+        if (string.IsNullOrEmpty(legendId) || state == null) return;
+
+        legendStates[legendId] = state;
+        SaveAllLegendStates();
+    }
+
+    /// <summary>
+    /// Load a legend character's state from persistent storage.
+    /// Returns null if no saved state exists.
+    /// </summary>
+    public LegendSaveData LoadLegendState(string legendId)
+    {
+        // Load from disk if not cached
+        if (legendStates.Count == 0)
+        {
+            LoadAllLegendStates();
+        }
+
+        if (legendStates.TryGetValue(legendId, out LegendSaveData state))
+        {
+            return state;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Save all legend states to disk.
+    /// </summary>
+    private void SaveAllLegendStates()
+    {
+        var container = new LegendSaveContainer { Legends = new List<LegendSaveData>(legendStates.Values) };
+        string json = JsonUtility.ToJson(container, true);
+        string path = Path.Combine(SavePath, legendSaveFile);
+
+        try
+        {
+            File.WriteAllText(path, json);
+            Debug.Log($"[SaveManager] Saved {legendStates.Count} legend states");
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[SaveManager] Failed to save legend states: {e.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Load all legend states from disk.
+    /// </summary>
+    private void LoadAllLegendStates()
+    {
+        string path = Path.Combine(SavePath, legendSaveFile);
+
+        if (!File.Exists(path))
+        {
+            Debug.Log("[SaveManager] No legend save found");
+            return;
+        }
+
+        try
+        {
+            string json = File.ReadAllText(path);
+            var container = JsonUtility.FromJson<LegendSaveContainer>(json);
+
+            legendStates.Clear();
+            if (container?.Legends != null)
+            {
+                foreach (var legend in container.Legends)
+                {
+                    legendStates[legend.LegendId] = legend;
+                }
+            }
+
+            Debug.Log($"[SaveManager] Loaded {legendStates.Count} legend states");
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[SaveManager] Failed to load legend states: {e.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Clear a specific legend's state.
+    /// </summary>
+    public void ClearLegendState(string legendId)
+    {
+        if (legendStates.Remove(legendId))
+        {
+            SaveAllLegendStates();
+        }
+    }
+
+    #endregion
+
+    #region System
 
         /// <summary>
         /// Delete all saves (new game).
@@ -459,15 +563,50 @@ namespace SciFiRogueLite.Progression
         #endregion
     }
 
-    /// <summary>
-    /// Serializable meta save data.
-    /// </summary>
-    [System.Serializable]
-    public class MetaSaveData
-    {
-        public int totalRuns;
-        public int totalScrap;
-        public System.DateTime lastPlayed;
-        public SkillTreeData skillTree;
-    }
+/// <summary>
+/// Serializable meta save data.
+/// </summary>
+[System.Serializable]
+public class MetaSaveData
+{
+    public int totalRuns;
+    public int totalScrap;
+    public System.DateTime lastPlayed;
+    public SkillTreeData skillTree;
+}
+
+/// <summary>
+/// Container for legend character save data.
+/// </summary>
+[System.Serializable]
+public class LegendSaveContainer
+{
+    public List<LegendSaveData> Legends = new List<LegendSaveData>();
+}
+
+/// <summary>
+/// Serializable legend character state.
+/// Cross-run persistence for NPC memory and attitude.
+/// </summary>
+[System.Serializable]
+public class LegendSaveData
+{
+    public string LegendId;
+    public int CurrentAttitude;
+    public List<LegendMemoryEntry> Memories = new List<LegendMemoryEntry>();
+    public List<string> KnownFactsList = new List<string>();
+    public int EncounterCount;
+}
+
+/// <summary>
+/// Single memory entry for a legend character.
+/// </summary>
+[System.Serializable]
+public class LegendMemoryEntry
+{
+    public string EventId;
+    public long Timestamp;
+    public int AttitudeChange;
+    public string Description;
+}
 }
