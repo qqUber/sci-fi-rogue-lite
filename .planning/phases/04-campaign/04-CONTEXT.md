@@ -19,8 +19,8 @@ Full 10-level campaign implementation with boss encounters, biome progression, a
 - **D-04:** Average level duration remains 10-20 minutes per level
 
 ### Boss Encounters
-- **D-05:** Boss levels at every 3rd level (levels 3, 6, 9, 10)
-- **D-06:** Final boss at level 10
+- **D-05 (REVISED):** Boss at each level end (levels 0-9) to satisfy LVL-04. Milestone bosses at levels 3, 6, 9, 10 receive additional spotlight (unique visuals, higher difficulty tiers). Additionally, adaptive mini-boss encounters may spawn between levels based on player performance.
+- **D-06:** Final boss at level 10 (now level 9 in 0-indexed system)
 - **D-07:** Boss difficulty scales with level progression
 
 ---
