@@ -5,37 +5,104 @@ namespace SciFiRogueLite.Story
 {
     /// <summary>
     /// Persistent flags tracking which story content has been unlocked.
+    /// Singleton instance for global access throughout the game.
+    /// Integrates with dialogue system for branching consequences.
     /// </summary>
     public class StoryFlags : MonoBehaviour
     {
+        private static StoryFlags _instance;
+        
+        /// <summary>
+        /// Singleton instance for global access.
+        /// </summary>
+        public static StoryFlags Instance
+        {
+            get
+            {
+                if (_instance == null)
+                {
+                    _instance = FindObjectOfType<StoryFlags>();
+                    if (_instance == null)
+                    {
+                        var go = new GameObject("StoryFlags");
+                        _instance = go.AddComponent<StoryFlags>();
+                        DontDestroyOnLoad(go);
+                    }
+                }
+                return _instance;
+            }
+        }
+
         private Dictionary<string, bool> flags = new Dictionary<string, bool>();
 
+        private void Awake()
+        {
+            if (_instance != null && _instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            _instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+
         /// <summary>
-        /// Check if a story flag is unlocked.
+        /// Check if a story flag is set/unlocked.
+        /// Primary method used by dialogue system.
         /// </summary>
-        public bool IsUnlocked(string flagName)
+        /// <param name="flagName">The flag to check</param>
+        /// <returns>True if the flag is set, false otherwise</returns>
+        public bool HasFlag(string flagName)
         {
             return flags.TryGetValue(flagName, out bool value) && value;
         }
 
         /// <summary>
-        /// Unlock a story flag.
+        /// Set a story flag to true.
+        /// Primary method used by dialogue system.
         /// </summary>
-        public void UnlockFlag(string flagName)
+        /// <param name="flagName">The flag to set</param>
+        /// <param name="value">The value to set (default true)</param>
+        public void SetFlag(string flagName, bool value = true)
         {
-            flags[flagName] = true;
+            flags[flagName] = value;
         }
 
         /// <summary>
-        /// Lock a story flag.
+        /// Alias for HasFlag - checks if a story flag is unlocked.
+        /// </summary>
+        public bool IsUnlocked(string flagName)
+        {
+            return HasFlag(flagName);
+        }
+
+        /// <summary>
+        /// Alias for SetFlag(true) - unlock a story flag.
+        /// </summary>
+        public void UnlockFlag(string flagName)
+        {
+            SetFlag(flagName, true);
+        }
+
+        /// <summary>
+        /// Lock a story flag (set to false).
         /// </summary>
         public void LockFlag(string flagName)
         {
-            flags[flagName] = false;
+            SetFlag(flagName, false);
+        }
+
+        /// <summary>
+        /// Clear a specific flag from the dictionary.
+        /// </summary>
+        public void ClearFlag(string flagName)
+        {
+            flags.Remove(flagName);
         }
 
         /// <summary>
         /// Reset all story flags to locked state.
+        /// Used for new game or testing.
         /// </summary>
         public void ResetFlags()
         {
@@ -44,6 +111,7 @@ namespace SciFiRogueLite.Story
 
         /// <summary>
         /// Get all unlocked flags.
+        /// Used for save system and debugging.
         /// </summary>
         public IEnumerable<string> GetUnlockedFlags()
         {
@@ -54,6 +122,37 @@ namespace SciFiRogueLite.Story
                     yield return flag.Key;
                 }
             }
+        }
+
+        /// <summary>
+        /// Get all flags (both locked and unlocked) for save serialization.
+        /// </summary>
+        public Dictionary<string, bool> GetAllFlags()
+        {
+            return new Dictionary<string, bool>(flags);
+        }
+
+        /// <summary>
+        /// Load flags from save data.
+        /// </summary>
+        public void LoadFlags(Dictionary<string, bool> savedFlags)
+        {
+            if (savedFlags == null) return;
+            flags = new Dictionary<string, bool>(savedFlags);
+        }
+
+        /// <summary>
+        /// Get count of all set flags.
+        /// Used for progress tracking.
+        /// </summary>
+        public int GetSetFlagCount()
+        {
+            int count = 0;
+            foreach (var flag in flags)
+            {
+                if (flag.Value) count++;
+            }
+            return count;
         }
     }
 }
