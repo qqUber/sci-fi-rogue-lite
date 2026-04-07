@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v3.0
 milestone_name: milestone
-status: In Progress
-last_updated: "2026-04-06T22:34:34.409Z"
+status: Ready to plan
+last_updated: "2026-04-07T10:24:54.438Z"
 progress:
   total_phases: 8
-  completed_phases: 5
-  total_plans: 38
-  completed_plans: 35
-  percent: 92
+  completed_phases: 6
+  total_plans: 43
+  completed_plans: 41
+  percent: 95
 ---
 
 # State: Sci-Fi Rogue Lite
@@ -37,19 +37,19 @@ All 8 plans executed successfully:
 - 01-06: Synergy system (SynergyData, WeaknessSystem)
 - 01-06a: Synergy UI (SynergyIndicator, damage integration)
 
-**Phase 2: Game Feel Polish — IN PROGRESS 🚧**
+**Phase 2: Game Feel Polish — COMPLETE ✅**
 
-Plans executed:
+All 7 plans executed successfully:
 
-- ✅ 02-01: Combat feedback foundation (CameraShake, HitStop, VFXPool)
-- 🔄 02-02: Damage numbers system
-- 🔄 02-03: Audio variance system
-- 🔄 02-04: Controller navigation
-- 🔄 02-05: Aim assist system
-- 🔄 02-06: Haptic feedback
-- 🔄 02-07: Tutorial system
+- 02-01: Combat feedback foundation (CameraShake, HitStop, VFXPool)
+- 02-02: Floating damage numbers (color-coded: white/yellow/red)
+- 02-03: Audio polish (variance, ambience, UI sounds)
+- 02-04: Combat feedback integration (HitFeedback orchestrator)
+- 02-05: Controller + haptic support (AimAssist, SteamDeckHaptics)
+- 02-06: Contextual tutorial system (first-time-only hints)
+- 02-07: Meta-progression (discovery-based unlocks)
 
-**Next:** Continue Phase 2 plans
+**Next:** Phase 3: Steam Deck Verification
 
 ## Critical Bugs From Codebase Analysis
 
@@ -89,6 +89,7 @@ Plans executed:
 | Phase 02 P03 | 45min | 5 tasks | 4 files |
 | Phase 02 P04 | 655 | 5 tasks | 4 files |
 | Phase 02 P07 | 32 | 7 tasks | 6 files |
+| Phase 02 P06 | 25 | 7 tasks | 11 files |
 
 ## Decisions
 
@@ -106,17 +107,23 @@ Plans executed:
 - [Phase 02]: TDD workflow for aim assist (tests first)
 - [Phase 02]: Discovery-based unlocks: No grind/currency, pure discovery progression (D-27/D-28/D-29)
 - [Phase 02]: JSON save format: Application.persistentDataPath/unlocks.json for cross-session persistence
+- [Phase 02-06]: PlayerPrefs key format: tutorial_{tutorialID} for persistence
+- [Phase 02-06]: Single-fire triggers via hasTriggeredX flags in each system
 
 ## Next Steps
 
 **Phase 1 COMPLETE** — All content expansion systems implemented.
 
-**Phase 2 IN PROGRESS** — Combat feedback foundation complete (02-01).
+**Phase 2 COMPLETE** — All game feel polish systems implemented.
 
-**Ready for:** 02-02 Damage Numbers system
+**Ready for Phase 3: Steam Deck Verification**
 
-**Recent completion:** 02-01 Combat Feedback Foundation (6/6 tasks complete)
+- Dynamic resolution scaling
+- Performance profiling on real hardware
+- Battery life optimization
+
+**Recent completion:** Phase 2 Game Feel Polish (7/7 plans complete)
 
 ---
 
-*State updated: 2026-04-06T21:30:00Z — Phase 2 Plan 01 complete*
+*State updated: 2026-04-06 — Phase 2 complete, ready for Phase 3*

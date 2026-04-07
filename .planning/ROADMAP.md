@@ -23,7 +23,7 @@
 |-------|-------|----------|--------|
 | 1 | Content Expansion | 4 months | Planned |
 | 2 | Game Feel Polish | 3 months | Planned |
-| 3 | Steam Deck Verification | 2 months | Planned |
+| 3 | 7/7 | Complete    | 2026-04-07 |
 | 4 | EA Launch Prep | 3 months | Planned |
 
 ### Critical Bugs (Pre-Phase 1)
