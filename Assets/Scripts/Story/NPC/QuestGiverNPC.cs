@@ -255,6 +255,58 @@ namespace SciFiRogueLite.Story.NPC
             return $"{_activeQuest.Title}: {completed}/{_activeQuest.Objectives.Count} objectives";
         }
 
+        /// <summary>
+        /// Get human-readable description of quest rewards.
+        /// Used for dialogue integration to display what player will receive.
+        /// </summary>
+        public string GetRewardDescription(Quest quest)
+        {
+            if (quest == null || quest.Rewards == null || quest.Rewards.Count == 0)
+            {
+                return "No rewards";
+            }
+
+            var descriptions = new List<string>();
+
+            foreach (var reward in quest.Rewards)
+            {
+                if (reward is AllySpawnReward allyReward)
+                {
+                    // Ally reward - use built-in description method
+                    descriptions.Add(allyReward.GetRewardDescription());
+                }
+                else if (reward is CurrencyReward currency)
+                {
+                    descriptions.Add($"{currency.Amount} credits");
+                }
+                else if (reward is ItemReward item)
+                {
+                    string quantity = item.Quantity > 1 ? $" x{item.Quantity}" : "";
+                    descriptions.Add($"{item.Item?.ItemName ?? "Item"}{quantity}");
+                }
+                else
+                {
+                    // Generic reward type
+                    descriptions.Add(reward.GetType().Name.Replace("Reward", ""));
+                }
+            }
+
+            return string.Join(", ", descriptions);
+        }
+
+        /// <summary>
+        /// Get full quest info including rewards for dialogue display.
+        /// </summary>
+        public string GetQuestInfoString(Quest quest)
+        {
+            if (quest == null) return "No quest selected";
+
+            string rewardText = GetRewardDescription(quest);
+            string objectiveText = GetQuestProgressString();
+
+            return $"{quest.Title}\n{quest.Description}\n\nRewards: {rewardText}\n\n{objectiveText}";
+        }
+
         #endregion
 
         #region Cleanup
