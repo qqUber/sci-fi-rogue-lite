@@ -8,6 +8,7 @@ namespace SciFiRogueLite.Gameplay
     /// <summary>
     /// Challenge mode system that applies modifier stacks to runs.
     /// Manages active challenges and calculates combined multipliers.
+    /// CHAL-02: Extended with level-specific objective tracking.
     /// </summary>
     public class ChallengeMode : MonoBehaviour
     {
@@ -20,6 +21,10 @@ namespace SciFiRogueLite.Gameplay
         [Header("State")]
         [SerializeField] private bool isChallengeModeActive = false;
 
+        // Level-specific objective tracking (CHAL-02)
+        [SerializeField] private int currentLevelIndex = -1;
+        [SerializeField] private List<LevelObjective> currentLevelObjectives = new List<LevelObjective>();
+
         // Combined multipliers
         public float TotalDifficultyMultiplier { get; private set; } = 1f;
         public float TotalEnemyHealthMultiplier { get; private set; } = 1f;
@@ -31,11 +36,16 @@ namespace SciFiRogueLite.Gameplay
         public List<ChallengeConfig> ActiveChallenges => activeChallenges.ToList();
         public bool IsChallengeModeActive => isChallengeModeActive;
         public bool HasActiveChallenges => activeChallenges.Count > 0;
+        public List<LevelObjective> CurrentLevelObjectives => new List<LevelObjective>(currentLevelObjectives);
 
         // Events
         public System.Action OnChallengesChanged;
         public System.Action<ChallengeConfig> OnChallengeAdded;
         public System.Action<ChallengeConfig> OnChallengeRemoved;
+
+        // CHAL-02: Level objective events
+        public System.Action<LevelObjective> OnLevelObjectiveCompleted;
+        public System.Action<int> OnLevelObjectivesLoaded; // int = levelIndex
 
         private void Awake()
         {
@@ -321,5 +331,177 @@ namespace SciFiRogueLite.Gameplay
 
             return string.Join(", ", activeChallenges.Select(c => c.displayName));
         }
+
+        #region Level-Specific Objectives (CHAL-02)
+
+        /// <summary>
+        /// Set the current level and load objectives for it.
+        /// Called by LevelManager when transitioning to a new level.
+        /// </summary>
+        public void SetCurrentLevel(int levelIndex)
+        {
+            currentLevelIndex = levelIndex;
+            LoadLevelObjectives(levelIndex);
+        }
+
+        /// <summary>
+        /// Load objectives for a specific level from all active challenges.
+        /// </summary>
+        private void LoadLevelObjectives(int levelIndex)
+        {
+            currentLevelObjectives.Clear();
+
+            foreach (var challenge in activeChallenges)
+            {
+                var objectives = challenge.GetObjectivesForLevel(levelIndex);
+                currentLevelObjectives.AddRange(objectives);
+            }
+
+            if (currentLevelObjectives.Count > 0)
+            {
+                Debug.Log($"[ChallengeMode] Loaded {currentLevelObjectives.Count} objectives for level {levelIndex}");
+                foreach (var obj in currentLevelObjectives)
+                {
+                    Debug.Log($"  - {obj.description}");
+                }
+            }
+
+            OnLevelObjectivesLoaded?.Invoke(levelIndex);
+        }
+
+        /// <summary>
+        /// Update objective progress for a specific type.
+        /// Called by gameplay systems (enemy kills, time tracking, etc.)
+        /// </summary>
+        public void UpdateObjectiveProgress(ChallengeObjectiveType objectiveType, float progress)
+        {
+            foreach (var obj in currentLevelObjectives)
+            {
+                if (obj.objectiveType == objectiveType && !obj.isCompleted)
+                {
+                    obj.currentProgress = progress;
+
+                    // Check if objective is met
+                    if (CheckObjectiveCompletion(obj))
+                    {
+                        obj.isCompleted = true;
+                        Debug.Log($"[ChallengeMode] Objective completed: {obj.description}");
+                        OnLevelObjectiveCompleted?.Invoke(obj);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Add progress to an objective (for cumulative objectives like enemy kills).
+        /// </summary>
+        public void AddObjectiveProgress(ChallengeObjectiveType objectiveType, float amount)
+        {
+            foreach (var obj in currentLevelObjectives)
+            {
+                if (obj.objectiveType == objectiveType && !obj.isCompleted)
+                {
+                    obj.currentProgress += amount;
+
+                    // Check if objective is met
+                    if (CheckObjectiveCompletion(obj))
+                    {
+                        obj.isCompleted = true;
+                        Debug.Log($"[ChallengeMode] Objective completed: {obj.description}");
+                        OnLevelObjectiveCompleted?.Invoke(obj);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Check if an objective has been met.
+        /// </summary>
+        public bool CheckObjectiveCompletion(LevelObjective objective)
+        {
+            if (objective.isCompleted)
+            {
+                return true;
+            }
+
+            switch (objective.objectiveType)
+            {
+                case ChallengeObjectiveType.Time:
+                    // Time objective: complete level within time limit (lower is better)
+                    return objective.currentProgress > 0 && objective.currentProgress <= objective.objectiveTarget;
+
+                case ChallengeObjectiveType.Enemies:
+                case ChallengeObjectiveType.Items:
+                    // Cumulative objectives: meet or exceed target
+                    return objective.currentProgress >= objective.objectiveTarget;
+
+                case ChallengeObjectiveType.Health:
+                    // Health objective: take less than X damage (current health must be high enough)
+                    return objective.currentProgress >= objective.objectiveTarget;
+
+                case ChallengeObjectiveType.NoDamage:
+                    // No damage: current progress must be 1 (true)
+                    return objective.currentProgress >= 1f;
+
+                case ChallengeObjectiveType.SpeedKill:
+                    // Speed kill: kill X enemies within time window
+                    return objective.currentProgress >= objective.objectiveTarget;
+
+                case ChallengeObjectiveType.PerfectClear:
+                    // Perfect clear: all conditions met (progress is 1.0 when complete)
+                    return objective.currentProgress >= 1f;
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Check if all current level objectives are completed.
+        /// </summary>
+        public bool AreAllLevelObjectivesCompleted()
+        {
+            if (currentLevelObjectives.Count == 0)
+            {
+                return true; // No objectives = automatically complete
+            }
+
+            return currentLevelObjectives.All(obj => obj.isCompleted);
+        }
+
+        /// <summary>
+        /// Get total bonus multiplier for completed objectives.
+        /// </summary>
+        public float GetTotalObjectiveBonusMultiplier()
+        {
+            float totalBonus = 1f;
+            foreach (var obj in currentLevelObjectives)
+            {
+                if (obj.isCompleted)
+                {
+                    totalBonus *= obj.bonusMultiplier;
+                }
+            }
+            return totalBonus;
+        }
+
+        /// <summary>
+        /// Get objectives for display in UI.
+        /// </summary>
+        public List<LevelObjective> GetCurrentLevelObjectives()
+        {
+            return new List<LevelObjective>(currentLevelObjectives);
+        }
+
+        /// <summary>
+        /// Reset objectives when clearing challenges.
+        /// </summary>
+        public void ClearLevelObjectives()
+        {
+            currentLevelIndex = -1;
+            currentLevelObjectives.Clear();
+        }
+
+        #endregion
     }
 }
