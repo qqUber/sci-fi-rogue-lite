@@ -1,0 +1,18 @@
+{
+    "name": "VFXTests",
+    "rootNamespace": "SciFiRogueLite.VFX.Tests",
+    "references": [
+        "GUID:24a97910bb334364ea096247762c17aa",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
