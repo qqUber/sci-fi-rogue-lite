@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using SciFiRogueLite.Performance;
 
 namespace SciFiRogueLite.Performance.Tests
 {

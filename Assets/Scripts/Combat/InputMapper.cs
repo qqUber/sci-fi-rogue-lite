@@ -62,6 +62,11 @@ namespace SciFiRogueLite.Combat
 
         public Vector2 GetAim()
         {
+            if (Camera.main == null)
+            {
+                return Vector2.right;
+            }
+
             // Convert mouse position to world coordinates
             Vector3 mousePos = Input.mousePosition;
             mousePos.z = -Camera.main.transform.position.z;
@@ -86,7 +91,25 @@ namespace SciFiRogueLite.Combat
 
         private Vector2 GetPlayerPosition()
         {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            GameObject player = null;
+            try
+            {
+                player = GameObject.FindGameObjectWithTag("Player");
+            }
+            catch (UnityException)
+            {
+                // Tag may not exist in placeholder bootstrap scenes.
+            }
+
+            if (player == null)
+            {
+                PlayerController controller = Object.FindObjectOfType<PlayerController>();
+                if (controller != null)
+                {
+                    player = controller.gameObject;
+                }
+            }
+
             if (player != null)
             {
                 return player.transform.position;

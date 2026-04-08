@@ -65,14 +65,4 @@ namespace SciFiRogueLite.VFX
             gameObject.SetActive(false);
         }
     }
-
-    /// <summary>
-    /// Effect type enum for pool categorization.
-    /// </summary>
-    public enum EffectType
-    {
-        Hit,
-        Explosion,
-        Status
-    }
 }

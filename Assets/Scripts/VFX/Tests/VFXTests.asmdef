@@ -2,7 +2,7 @@
     "name": "VFXTests",
     "rootNamespace": "SciFiRogueLite.VFX.Tests",
     "references": [
-        "GUID:24a97910bb334364ea096247762c17aa",
+        "SciFiRogueLite",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

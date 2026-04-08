@@ -64,7 +64,25 @@ namespace SciFiRogueLite.Combat
 
         private void Start()
         {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            GameObject player = null;
+            try
+            {
+                player = GameObject.FindGameObjectWithTag("Player");
+            }
+            catch (UnityException)
+            {
+                // Tag may not be defined in early bootstrap scenes.
+            }
+
+            if (player == null)
+            {
+                PlayerController controller = FindObjectOfType<PlayerController>();
+                if (controller != null)
+                {
+                    player = controller.gameObject;
+                }
+            }
+
             if (player != null)
             {
                 playerTransform = player.transform;
@@ -168,6 +186,10 @@ namespace SciFiRogueLite.Combat
         [Header("Archetype")]
         public EnemyArchetype archetype;
 
+        [Header("Data")]
+        [Tooltip("Optional EnemyData asset used by weakness/synergy systems")]
+        public EnemyData enemyData;
+
         [Header("Movement")]
         public float moveSpeed = 3f;
         public float chaseRange = 10f;
@@ -224,6 +246,7 @@ namespace SciFiRogueLite.Combat
     public void Initialize(EnemyArchetype arch, Transform player)
     {
         archetype = arch;
+        enemyData = null;
         target = player;
 
         // Configure based on archetype
@@ -259,6 +282,7 @@ namespace SciFiRogueLite.Combat
     /// </summary>
     public void Initialize(EnemyData data, Transform player)
     {
+        enemyData = data;
         archetype = data.baseArchetype;
         target = player;
 

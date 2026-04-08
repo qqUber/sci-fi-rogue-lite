@@ -467,9 +467,13 @@ namespace SciFiRogueLite.Combat
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (((1 << other.gameObject.layer) & LayerMask.GetMask("Enemy")) != 0)
+        bool hasEnemyLayer = ((1 << other.gameObject.layer) & LayerMask.GetMask("Enemy")) != 0;
+        HitDetection enemy = other.GetComponent<HitDetection>();
+        EnemyAI enemyComponent = other.GetComponent<EnemyAI>();
+        bool hasEnemyComponents = enemy != null && enemyComponent != null;
+
+        if (hasEnemyLayer || hasEnemyComponents)
         {
-            HitDetection enemy = other.GetComponent<HitDetection>();
             if (enemy != null && !hitEnemies.Contains(other.gameObject))
             {
                 // Calculate final damage with synergy and weakness multipliers
@@ -495,7 +499,6 @@ namespace SciFiRogueLite.Combat
 
                 // Check for boss kill
                 bool isBossKill = false;
-                EnemyAI enemyComponent = other.GetComponent<EnemyAI>();
                 if (enemyComponent != null && enemyComponent.enemyData != null)
                 {
                     isBossKill = enemyComponent.enemyData.isBoss;
@@ -524,11 +527,23 @@ namespace SciFiRogueLite.Combat
                 }
             }
         }
-        else if (other.gameObject.CompareTag("Wall"))
+        else if (IsWallObject(other.gameObject))
         {
             Destroy(gameObject);
         }
     }
+
+        private bool IsWallObject(GameObject otherObject)
+        {
+            try
+            {
+                return otherObject.CompareTag("Wall");
+            }
+            catch (UnityException)
+            {
+                return false;
+            }
+        }
         
         /// <summary>
         /// Calculate damage with weakness and synergy multipliers.

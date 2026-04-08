@@ -45,7 +45,6 @@ namespace SciFiRogueLite.Story
             [Tooltip("Flags that block this ending")]
             public List<string> BlockingFlags = new List<string>();
 
-            [Header("State")]
             public bool IsLocked = true;
             public int UnlockCount = 0;
             public System.DateTime FirstUnlockDate;

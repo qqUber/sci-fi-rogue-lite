@@ -40,13 +40,13 @@ namespace SciFiRogueLite.LOD.Tests
             // Assert
             Assert.AreEqual(2, lods.Length, "Should have 2 LOD levels");
             
-            // LOD0 should be at screenRelativeHeight for 10m distance
-            // LOD1 should be at screenRelativeHeight for 30m distance
+            // LOD0 should be at screenRelativeTransitionHeight for 10m distance
+            // LOD1 should be at screenRelativeTransitionHeight for 30m distance
             float expectedHeight0 = LODController.CalculateScreenRelativeHeight(10f);
             float expectedHeight1 = LODController.CalculateScreenRelativeHeight(30f);
             
-            Assert.AreEqual(expectedHeight0, lods[0].screenRelativeHeight, 0.01f, "LOD0 transition height");
-            Assert.AreEqual(expectedHeight1, lods[1].screenRelativeHeight, 0.01f, "LOD1 transition height");
+            Assert.AreEqual(expectedHeight0, lods[0].screenRelativeTransitionHeight, 0.01f, "LOD0 transition height");
+            Assert.AreEqual(expectedHeight1, lods[1].screenRelativeTransitionHeight, 0.01f, "LOD1 transition height");
         }
 
         [Test]
@@ -69,12 +69,12 @@ namespace SciFiRogueLite.LOD.Tests
             var deckLODs = deckGroup.GetLODs();
             
             // Assert - Steam Deck distances should be 25% closer (0.75x)
-            // Screen relative height will be higher because objects appear larger at closer distances
-            float desktopHeight0 = desktopLODs[0].screenRelativeHeight;
-            float deckHeight0 = deckLODs[0].screenRelativeHeight;
+            // Screen relative transition height will be higher because objects appear larger at closer distances
+            float desktopHeight0 = desktopLODs[0].screenRelativeTransitionHeight;
+            float deckHeight0 = deckLODs[0].screenRelativeTransitionHeight;
             
             // On Steam Deck, 10m appears as 7.5m, so the object is closer and appears larger
-            // Therefore, the screenRelativeHeight should be higher
+            // Therefore, the screenRelativeTransitionHeight should be higher
             Assert.Greater(deckHeight0, desktopHeight0, 
                 "Steam Deck LOD height should be greater (closer distance = larger on screen)");
             

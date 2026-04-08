@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using TMPro;
 
 namespace SciFiRogueLite.UI
 {
@@ -34,7 +35,7 @@ namespace SciFiRogueLite.UI
 
         [Header("UI References")]
         [SerializeField] private GameObject interactionPromptPanel;
-        [SerializeField] private TMPro.TextMeshProUGUI interactionPromptText;
+        [SerializeField] private TextMeshProUGUI interactionPromptText;
 
         /// <summary>
         /// Event fired when interaction prompt visibility changes.

@@ -2,8 +2,10 @@
     "name": "SciFiRogueLite",
     "rootNamespace": "SciFiRogueLite",
     "references": [
-        "GUID:43b111c4a445f446abd2c02e77750ff5",
-        "GUID:68bd7fdb68ef2684e982e8a9825b18a5"
+        "Unity.InputSystem",
+        "Unity.Netcode.Runtime",
+        "Unity.TextMeshPro",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

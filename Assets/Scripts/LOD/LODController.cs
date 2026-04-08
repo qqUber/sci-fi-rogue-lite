@@ -96,7 +96,7 @@ namespace SciFiRogueLite.LOD
             
             // Enable cross-fade for smooth transitions (per PLAN)
             lodGroup.animateCrossFading = true;
-            lodGroup.crossFadeAnimationDuration = CROSS_FADE_DURATION;
+            LODGroup.crossFadeAnimationDuration = CROSS_FADE_DURATION;
             
             Debug.Log($"[LODController] Configured {lods.Length} LOD levels with {(steamDeckBiasEnabled ? "Steam Deck" : "desktop")} distances");
         }

@@ -9,12 +9,6 @@ namespace SciFiRogueLite.Progression
     /// </summary>
     public class HubUI : MonoBehaviour
     {
-    /// <summary>
-    /// Hub screen UI for skill tree, scrap display, and run start.
-    /// Visual style: High contrast, pixel-friendly, minimal chrome.
-    /// </summary>
-    public class HubUI : MonoBehaviour
-    {
         [Header("Panels")]
         public GameObject skillTreePanel;
         public GameObject mainMenuPanel;

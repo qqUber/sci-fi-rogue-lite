@@ -40,12 +40,12 @@ namespace SciFiRogueLite.VFX.Tests
         public void CanSpawn_RejectsAtBudgetLimit()
         {
             // Simulate hitting budget limit
-            budgetManager.ForceSetCount(45);
+            budgetManager.ForceSetCount(23); // lowPriorityBudget is 22
 
             // Low priority should be rejected at budget limit
             bool canSpawn = budgetManager.CanSpawn(VFXPriority.Low);
 
-            Assert.IsFalse(canSpawn, "Should reject spawn when at budget limit (45)");
+            Assert.IsFalse(canSpawn, "Should reject spawn when at budget limit (22)");
         }
 
         /// <summary>
@@ -70,19 +70,19 @@ namespace SciFiRogueLite.VFX.Tests
         [Test]
         public void PriorityReservation_HighEffectsAllowed()
         {
-            // Fill up to 35 (leaving 10 reserved for critical)
-            budgetManager.ForceSetCount(35);
+            // Fill up to 34 (highPriorityBudget is 35)
+            budgetManager.ForceSetCount(34);
 
-            // High priority should be allowed (uses reserved budget)
+            // High priority should be allowed
             bool canSpawnHigh = budgetManager.CanSpawn(VFXPriority.High);
-            Assert.IsTrue(canSpawnHigh, "High priority should be allowed with reserved budget");
+            Assert.IsTrue(canSpawnHigh, "High priority should be allowed below threshold (35)");
 
-            // Fill up to 42 (exceeding high priority budget)
-            budgetManager.ForceSetCount(42);
+            // Fill up to 36
+            budgetManager.ForceSetCount(36);
 
             // High priority should now be rejected
             bool canSpawnHighFull = budgetManager.CanSpawn(VFXPriority.High);
-            Assert.IsFalse(canSpawnHighFull, "High priority should be rejected when reserved budget exhausted");
+            Assert.IsFalse(canSpawnHighFull, "High priority should be rejected above threshold (35)");
         }
 
         /// <summary>

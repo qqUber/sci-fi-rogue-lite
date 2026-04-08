@@ -3,6 +3,13 @@ using UnityEngine;
 
 namespace SciFiRogueLite.VFX
 {
+    public enum EffectType
+    {
+        Hit,
+        Explosion,
+        Status
+    }
+
     /// <summary>
     /// VFX object pooling system with pre-warming.
     /// Per D-12: Fixed pool sizes of 20 hit effects, 10 explosions, 10 status effects.

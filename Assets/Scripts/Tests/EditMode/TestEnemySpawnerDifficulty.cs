@@ -32,7 +32,7 @@ namespace SciFiRogueLite.Tests
             // Create basic enemy prefab
             enemyPrefab = new GameObject("TestEnemy");
             enemyPrefab.AddComponent<HitDetection>();
-            enemyPrefab.AddComponent<EnemyManager>();
+            enemyPrefab.AddComponent<EnemyAI>();
         }
 
         [TearDown]

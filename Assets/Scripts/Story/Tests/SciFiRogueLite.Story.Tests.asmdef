@@ -2,6 +2,7 @@
     "name": "SciFiRogueLite.Story.Tests",
     "rootNamespace": "SciFiRogueLite.Story.Tests",
     "references": [
+        "SciFiRogueLite",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

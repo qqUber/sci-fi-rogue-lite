@@ -1,4 +1,5 @@
 using UnityEngine;
+using SciFiRogueLite.Combat;
 using SciFiRogueLite.Progression;
 
 namespace SciFiRogueLite.Campaign
@@ -65,17 +66,11 @@ namespace SciFiRogueLite.Campaign
             hitDetection.currentHealth = hitDetection.maxHealth;
         }
 
-        var enemyManager = enemy.GetComponent<EnemyManager>();
-        if (enemyManager != null)
+        var ai = enemy.GetComponent<EnemyAI>();
+        if (ai != null)
         {
-            enemyManager.damage = Mathf.Round(enemyManager.damage * multiplier);
-            enemyManager.moveSpeed *= Mathf.Lerp(1f, multiplier, 0.3f);
-        }
-
-        var movement = enemy.GetComponent<UnityEngine.AI.NavMeshAgent>();
-        if (movement != null)
-        {
-            movement.speed *= Mathf.Lerp(1f, multiplier, 0.3f);
+            ai.damage = Mathf.Round(ai.damage * multiplier);
+            ai.moveSpeed *= Mathf.Lerp(1f, multiplier, 0.3f);
         }
 
         OnDifficultyChanged?.Invoke(multiplier);

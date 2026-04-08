@@ -2,7 +2,9 @@
     "name": "Tests.Platform",
     "rootNamespace": "SciFiRogueLite.Tests.Platform",
     "references": [
-        "GUID:d8b6c0e6bd5c94734b79a5d5c3e2c5f8"
+        "SciFiRogueLite",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
     ],
     "includePlatforms": [
         "Editor"

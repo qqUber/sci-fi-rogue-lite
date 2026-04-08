@@ -76,33 +76,40 @@ namespace SciFiRogueLite.Waves
             // Cap enemies for performance
             int totalToSpawn = Mathf.Min(waveEntry.TotalEnemyCount, maxEnemiesPerWave);
             
-            // Queue of enemies to spawn
-            Queue<WaveSpawnData> spawnQueue = new Queue<WaveSpawnData>();
+            // List of enemies to spawn
+            List<WaveSpawnData> spawnList = new List<WaveSpawnData>();
             
             // Add base enemies
             for (int i = 0; i < waveEntry.fastWeakCount; i++)
-                spawnQueue.Enqueue(new WaveSpawnData(EnemyArchetype.FastWeak, false));
+                spawnList.Add(new WaveSpawnData(EnemyArchetype.FastWeak, false));
             for (int i = 0; i < waveEntry.slowStrongCount; i++)
-                spawnQueue.Enqueue(new WaveSpawnData(EnemyArchetype.SlowStrong, false));
+                spawnList.Add(new WaveSpawnData(EnemyArchetype.SlowStrong, false));
             for (int i = 0; i < waveEntry.rangedCount; i++)
-                spawnQueue.Enqueue(new WaveSpawnData(EnemyArchetype.Ranged, false));
+                spawnList.Add(new WaveSpawnData(EnemyArchetype.Ranged, false));
             
             // Add elite enemies
             for (int i = 0; i < waveEntry.eliteFastWeakCount; i++)
-                spawnQueue.Enqueue(new WaveSpawnData(EnemyArchetype.FastWeak, true));
+                spawnList.Add(new WaveSpawnData(EnemyArchetype.FastWeak, true));
             for (int i = 0; i < waveEntry.eliteSlowStrongCount; i++)
-                spawnQueue.Enqueue(new WaveSpawnData(EnemyArchetype.SlowStrong, true));
+                spawnList.Add(new WaveSpawnData(EnemyArchetype.SlowStrong, true));
             for (int i = 0; i < waveEntry.eliteRangedCount; i++)
-                spawnQueue.Enqueue(new WaveSpawnData(EnemyArchetype.Ranged, true));
+                spawnList.Add(new WaveSpawnData(EnemyArchetype.Ranged, true));
 
-            // Shuffle spawn queue for variety
-            ShuffleQueue(spawnQueue);
+            // Shuffle spawn list for variety
+            for (int i = 0; i < spawnList.Count; i++)
+            {
+                int rnd = Random.Range(i, spawnList.Count);
+                var temp = spawnList[i];
+                spawnList[i] = spawnList[rnd];
+                spawnList[rnd] = temp;
+            }
 
             // Spawn enemies with intervals
             int spawned = 0;
-            while (spawnQueue.Count > 0 && spawned < maxEnemiesPerWave)
+            foreach (var spawnData in spawnList)
             {
-                WaveSpawnData spawnData = spawnQueue.Dequeue();
+                if (spawned >= maxEnemiesPerWave) break;
+                
                 SpawnEnemy(spawnData, difficultyMultiplier);
                 spawned++;
 
@@ -157,22 +164,12 @@ namespace SciFiRogueLite.Waves
             float eliteMultiplier = 1.5f;
             float combinedMultiplier = difficultyMultiplier * eliteMultiplier;
 
-            var hitDetection = enemy.GetComponent<HitDetection>();
-            if (hitDetection != null)
-            {
-                hitDetection.maxHealth = Mathf.Round(hitDetection.maxHealth * eliteMultiplier);
-                hitDetection.currentHealth = hitDetection.maxHealth;
-            }
-
-            var attacker = enemy.GetComponent<Attacker>();
-            if (attacker != null)
-            {
-                attacker.damage = Mathf.Round(attacker.damage * eliteMultiplier);
-            }
-
+            // Apply elite multipliers
             var ai = enemy.GetComponent<EnemyAI>();
             if (ai != null)
             {
+                ai.damage = Mathf.Round(ai.damage * eliteMultiplier);
+                ai.maxHealth *= eliteMultiplier;
                 ai.moveSpeed *= 1.1f; // Slightly faster
             }
 
@@ -208,8 +205,7 @@ namespace SciFiRogueLite.Waves
         /// Handle enemy death - notify wave manager.
         /// </summary>
         private void OnEnemyDeath(GameObject enemy)
-        {
-            activeWaveEnemies.Remove(enemy);
+        {            activeWaveEnemies.Remove(enemy);
 
             if (WaveManager.Instance != null)
             {
@@ -218,60 +214,30 @@ namespace SciFiRogueLite.Waves
         }
 
         /// <summary>
-        /// Shuffle spawn queue for varied enemy placement.
-        /// </summary>
-        private void ShuffleQueue(Queue<WaveSpawnData> queue)
-        {
-            List<WaveSpawnData> list = new List<WaveSpawnData>();
-            while (queue.Count > 0)
-            {
-                list.Add(queue.Dequeue());
-            }
-
-            // Fisher-Yates shuffle
-            for (int i = list.Count - 1; i > 0; i--)
-            {
-                int j = Random.Range(0, i + 1);
-                WaveSpawnData temp = list[i];
-                list[i] = list[j];
-                list[j] = temp;
-            }
-
-            foreach (var item in list)
-            {
-                queue.Enqueue(item);
-            }
-        }
-
-        /// <summary>
         /// Get count of active enemies from current wave.
         /// </summary>
         public int GetActiveWaveEnemyCount()
-        {
-            return activeWaveEnemies.Count;
+        {            return activeWaveEnemies.Count;
         }
 
         /// <summary>
         /// Check if currently spawning.
         /// </summary>
         public bool IsSpawning()
-        {
-            return isSpawning;
+        {            return isSpawning;
         }
+    }
 
-        /// <summary>
-        /// Data structure for wave spawning.
-        /// </summary>
-        private struct WaveSpawnData
-        {
-            public EnemyArchetype archetype;
-            public bool isElite;
+    /// <summary>
+    /// Data for enemy spawning.
+    /// </summary>
+    public struct WaveSpawnData
+    {        public EnemyArchetype archetype;
+        public bool isElite;
 
-            public WaveSpawnData(EnemyArchetype arch, bool elite)
-            {
-                archetype = arch;
-                isElite = elite;
-            }
+        public WaveSpawnData(EnemyArchetype archetype, bool isElite)
+        {            this.archetype = archetype;
+            this.isElite = isElite;
         }
     }
 }

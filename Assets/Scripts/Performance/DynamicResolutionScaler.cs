@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace SciFiRogueLite.Performance.Tests
+namespace SciFiRogueLite.Performance
 {
     /// <summary>
     /// Dynamic resolution scaling system for Steam Deck optimization (PERF-001)
