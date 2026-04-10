@@ -1,0 +1,13 @@
+{
+  "project": "Sci-Fi Rogue Lite Prototype",
+  "version": "1.0.0",
+  "mode": "YOLO",
+  "granularity": "medium",
+  "parallelization": "independent",
+  "commitDocs": true,
+  "research": false,
+  "planCheck": true,
+  "verifier": true,
+  "focus": "prototype",
+  "created": "2026-04-09"
+}
