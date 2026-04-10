@@ -3,7 +3,7 @@
 
 ## System Overview
 
-Sci-Fi Rogue Lite is a 2.5D top-down roguelite game built in Unity 6.3 LTS with the Universal Render Pipeline (URP). The architecture follows a **Unity component-based** design where each system is encapsulated as `MonoBehaviour` scripts organized into domain-specific namespaces. Inter-system communication is handled through a **central event-driven pattern** (`EventManager` in `Assets/Scripts/Story/`) combined with **singleton managers** for global services (SaveManager, AudioManager, DialogueManager, WaveManager, etc.). The target platforms are Steam Deck and PC, with a core loop of 10–20 minute runs featuring procedural generation, twin-stick combat, and AI-adaptive enemies.
+Sci-Fi Rogue Lite is a 2.5D top-down roguelite game built in Unity 6.5 with the Universal Render Pipeline (URP). The architecture follows a **Unity component-based** design where each system is encapsulated as `MonoBehaviour` scripts organized into domain-specific namespaces. Inter-system communication is handled through a **central event-driven pattern** (`EventManager` in `Assets/Scripts/Story/`) combined with **singleton managers** for global services (SaveManager, AudioManager, DialogueManager, WaveManager, etc.). The target platforms are Steam Deck and PC, with a core loop of 10–20 minute runs featuring procedural generation, twin-stick combat, and AI-adaptive enemies.
 
 ## Component Diagram
 
@@ -277,7 +277,7 @@ private void Awake()
 }
 ```
 
-Singletons identified in the codebase: `SaveManager`, `DialogueManager`, `WaveManager`, `PerformanceMonitor`, `StoryFlags`, and `ProgressionManager` (referenced by `SaveManager`).
+Singletons identified in the codebase: `SaveManager`, `DialogueManager`, `WaveManager`, `PerformanceMonitor`, `AchievementSystem`, `StoryFlags`, and `ProgressionManager` (referenced by `SaveManager`).
 
 ### Event-Driven Communication
 Systems communicate through C# `Action`/`event` delegates rather than direct references. Key event patterns:
