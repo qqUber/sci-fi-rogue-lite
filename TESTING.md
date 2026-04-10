@@ -47,6 +47,25 @@ Install via **Window → Package Manager** if not already present.
 
 ---
 
+## Writing New Tests
+
+### Naming Convention
+Follow this exact pattern for all test names:
+```
+SystemName_BehaviorUnderTest_ExpectedResult
+```
+
+Good examples:
+- `AchievementSystem_TracksUnlockedAchievements`
+- `ConnectivityValidator_ReturnsTrue_ForConnectedGrids`
+- `WaveManager_TransitionsState_OnAllEnemiesDefeated`
+
+### Test Locations
+| Test Type | Location |
+|-----------|----------|
+| **Edit Mode Unit Tests** | `Tests/` root directory. No Unity scene context required. |
+| **Play Mode Tests** | `Assets/Scripts/Tests/` directory. Requires scene context. |
+
 ## How to Run Tests
 
 ### From Unity Editor
@@ -66,6 +85,9 @@ unity-editor -batchmode -runTests -testPlatform EditMode -projectPath . -logFile
 # Run PlayMode tests
 unity-editor -batchmode -runTests -testPlatform PlayMode -projectPath . -logFile unity_test.log
 
+# Run single specific test
+unity-editor -batchmode -runTests -testFilter "TestName" -projectPath .
+
 # With code coverage (requires Unity Coverage package)
 unity-editor -batchmode -runTests -testPlatform EditMode \
   -coverageOptions "generateAdditionalMetrics;generateHtmlReport;generateBadgeReport" \
@@ -77,6 +99,13 @@ unity-editor -batchmode -runTests -testPlatform EditMode \
 After a command-line run, results are written to:
 - `TestResults.xml` — NUnit XML report
 - `CoverageReport/` — HTML coverage report (if enabled)
+
+### Filtering Tests
+Use the `-testFilter` parameter to run individual tests or test classes:
+```bash
+# Run all tests for AchievementSystem
+unity-editor -batchmode -runTests -testFilter "AchievementSystemTests" -projectPath .
+```
 
 ---
 
@@ -326,7 +355,7 @@ See the [Manual Testing Checklist](#manual-testing-checklist) and [Steam Deck Ve
 | **Play Mode Tests** | 🔴 Not Started | `Assets/Scripts/Tests/` directory exists but empty |
 | **Performance Tests** | 🔴 Not Started | `Tests/Performance/` directory exists but empty |
 | **UI Tests** | 🔴 Not Started | `Tests/UI/` directory exists but empty |
-| **Code Coverage** | 🔴 Not Configured | No coverage tooling or thresholds set |
+| **Code Coverage** | 🟡 Partial | Unity Coverage package available, no thresholds set |
 | **Automated Verification** | 🟢 Passed | All 6 phases verified via automated code review |
 | **Manual UAT** | 🟡 Pending | Manual testing checklist defined but not yet executed |
 | **Steam Deck Testing** | 🔴 Not Started | No hardware verification completed |
@@ -350,4 +379,4 @@ Coverage estimate:    < 5%
 
 ---
 
-*Testing document generated: 2026-04-06*
+*Testing document generated: 2026-04-10*

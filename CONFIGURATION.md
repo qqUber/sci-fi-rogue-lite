@@ -1,3 +1,4 @@
+<!-- generated-by: gsd-doc-writer -->
 # Configuration Guide
 
 Project-wide configuration reference for Sci-Fi Rogue Lite. Covers ScriptableObject assets, save system, performance targets, Steam integration, and input mappings.
@@ -27,12 +28,12 @@ Project-wide configuration reference for Sci-Fi Rogue Lite. Covers ScriptableObj
 
 | Setting | Value | Notes |
 |---------|-------|-------|
-| **Engine** | Unity 2022.3+ LTS | Long-term support release |
+| **Engine** | Unity 6.5 | Official project version |
 | **Render Pipeline** | URP | Universal Render Pipeline for 2.5D |
 | **Language** | C# | .NET Standard 2.1 |
 | **Primary Namespace** | `SciFiRogueLite.*` | All scripts under this root |
 | **Target Platforms** | Windows (PC + Steam Deck) | No mobile support |
-| **Input System** | Legacy Input Manager | WASD/axes mapped via Input Manager |
+| **Input System** | Unity Input System 1.0+ | Abstraction layer with PC/Deck profiles |
 | **Physics** | Rigidbody2D | Top-down 2D physics, gravity disabled on player |
 
 ### Script Creation Menus
@@ -578,12 +579,31 @@ SteamDeckOptimizer.IsRunningOnSteamDeck()
 
 ---
 
+## Default Values
+
+All configuration defaults are defined in the respective ScriptableObject classes or constant values. Common default values:
+
+| Setting | Default Value | Source |
+|---------|---------------|--------|
+| Target Frame Rate | 60 FPS | `FrameRateLimiter.targetFPS` |
+| Minimum Frame Rate | 30 FPS | `FrameRateLimiter.minFPS` |
+| Input Dead Zone | 0.2 | `InputMapper.deadZone` |
+| Max Checkpoints | 3 | `SaveManager.maxCheckpoints` |
+| Base Difficulty Increase | 15% per wave | `WaveConfig.baseDifficultyIncrease` |
+| Emergency Event Chance | 10% | `WaveConfig.emergencyEventChance` |
+| Resolution Scale (Steam Deck) | 0.8 | `SteamDeckOptimizer.resolutionScale` |
+| UI Scale Factor (Steam Deck) | 1.2× | `DeckUIScaler.uiScaleFactor` |
+
+---
+
 ## Environment Variables
 
 This project does not use external environment variables. All configuration is handled through:
 
-1. **ScriptableObject assets** — game data (waves, biomes, skills, recipes)
-2. **Unity Player Settings** — build and platform configuration
-3. **In-code constants** — performance targets, input mappings, save paths
+| Configuration Type | Description |
+|--------------------|-------------|
+| **ScriptableObject assets** | Game data (waves, biomes, skills, recipes, achievements, challenges) |
+| **Unity Player Settings** | Build target, graphics pipeline, platform, and runtime settings |
+| **In-code constants** | Performance targets, input mappings, save paths, difficulty scaling factors |
 
-No `.env` files or runtime environment variables are required.
+No `.env` files or runtime environment variables are required. All values are compiled into the build or stored as Unity assets.

@@ -7,11 +7,11 @@ A fully complete sci-fi roguelite game for Steam Deck and PC with 10-20 minute s
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| **Unity Editor** | 2022.3 LTS or newer (6.3 LTS recommended) | Game engine and editor |
+| **Unity Editor** | 6.5 | Game engine and editor |
 | **IDE** | JetBrains Rider 2024+ or Visual Studio 2022+ | C# scripting |
-| **Git** | 2.30+ | Version control |
-| **Git LFS** | 3.0+ | Large asset file tracking |
-| **.NET SDK** | 8.0+ (optional, for standalone tooling) | External .NET tools |
+| **Git** | >= 2.30 | Version control |
+| **Git LFS** | >= 3.0 | Large asset file tracking |
+| **.NET SDK** | >= 8.0 (optional, for standalone tooling) | External .NET tools |
 
 ### Unity Packages Required
 
@@ -182,7 +182,7 @@ To find available scenes, check `Assets/Scenes/` in the Unity Project window or 
 
 **Problem:** "Project was last opened with a newer version of Unity" error on open.
 
-**Solution:** Install Unity 2022.3 LTS or newer via Unity Hub. The project targets 2022.3+ LTS (6.3 LTS recommended for latest Steam Deck optimizations).
+**Solution:** Install Unity 6.5 via Unity Hub. This is the exact version this project uses.
 
 ### Missing Unity Packages
 
@@ -229,9 +229,24 @@ Then reopen the project in Unity.
 2. Check that the Input System is enabled: **Edit → Project Settings → Player → Active Input Handling** → set to **Input System Package (New)** or **Both**
 3. Review `Assets/Scripts/Combat/InputMapper.cs` for input action mappings
 
+### Missing Scene References
+**Problem:** Scene not found errors when pressing Play.
+**Solution:**
+1. Open **File → Build Settings**
+2. Add all required scenes from `Assets/Scenes/` to the Scenes In Build list
+3. Ensure the startup scene is set as index 0
+
+### Package Resolution Errors
+**Problem:** Package manager resolution failures on first open.
+**Solution:**
+1. Close Unity
+2. Delete the `Library/` and `Temp/` directories from project root
+3. Reopen the project in Unity to force full package resolution and asset import
+
 ## Next Steps
 
-- Read `AGENTS.md` for project-specific workflow guidelines
-- Explore `.planning/ROADMAP.md` for the current development plan
-- Check `.planning/codebase/ARCHITECTURE.md` for system architecture details
-- Review `.planning/research/PITFALLS.md` for known implementation challenges
+- Read `DEVELOPMENT.md` for local development setup and workflow
+- Read `TESTING.md` for test running and writing guidelines
+- Read `ARCHITECTURE.md` for system architecture and component overview
+- Read `CONFIGURATION.md` for project configuration options
+- Read `AGENTS.md` for project-specific code standards and conventions

@@ -3,7 +3,7 @@
 
 > A 2.5D top-down roguelite built in Unity URP — tight 10–20 minute runs with AI-adaptive enemies, procedural worlds, and emergent story events. Targeting Steam Deck + PC.
 
-![Unity 2022.3+](https://img.shields.io/badge/Unity-2022.3%2B-57b9d3?logo=unity)
+![Unity 6.5](https://img.shields.io/badge/Unity-6.5-57b9d3?logo=unity)
 ![C#](https://img.shields.io/badge/C%23-239120?logo=csharp&logoColor=white)
 ![Steam Deck](https://img.shields.io/badge/Steam%20Deck-Verified-1a9fff)
 ![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-lightgrey)
@@ -73,9 +73,9 @@
 
 ## Quick Start
 
-1. **Open in Unity** — Launch Unity Hub → Add → select the project root folder (requires Unity 2022.3+ LTS)
-2. **Press Play** — Open the main scene and hit ▶ in the Unity Editor toolbar
-3. **Play the game** — Move with WASD, aim with mouse, attack with left-click. On Steam Deck: left stick move, right stick aim, A button attack.
+1.  **Open in Unity** — Launch Unity Hub → Add → select the project root folder (requires Unity 6.5)
+2.  **Press Play** — Open the main scene and hit ▶ in the Unity Editor toolbar
+3.  **Play the game** — Move with WASD, aim with mouse, attack with left-click. On Steam Deck: left stick move, right stick aim, A button attack.
 
 See [GETTING-STARTED.md](GETTING-STARTED.md) for full setup instructions, prerequisites, and Steam Deck deployment.
 
@@ -83,7 +83,7 @@ See [GETTING-STARTED.md](GETTING-STARTED.md) for full setup instructions, prereq
 
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
-| **Engine** | Unity 2022.3+ LTS | Game engine and editor |
+| **Engine** | Unity 6.5 | Game engine and editor |
 | **Render Pipeline** | URP | 2.5D rendering |
 | **Language** | C# (.NET Standard 2.1) | Game scripting |
 | **Input** | Unity Input Manager | Cross-platform input (PC + Deck) |
