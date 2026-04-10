@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5e64448c8ab0914da1aea835e28f07f, type: 3}
+  m_Name: WaveConfig_Prototype
+  m_EditorClassIdentifier: 
+  waves:
+  - waveNumber: 1
+    fastWeakCount: 2
+    slowStrongCount: 0
+    rangedCount: 0
+    eliteFastWeakCount: 0
+    eliteSlowStrongCount: 0
+    eliteRangedCount: 0
+    difficultyBonus: 0
+    gracePeriod: 3
+  - waveNumber: 2
+    fastWeakCount: 2
+    slowStrongCount: 1
+    rangedCount: 0
+    eliteFastWeakCount: 0
+    eliteSlowStrongCount: 0
+    eliteRangedCount: 0
+    difficultyBonus: 0.15
+    gracePeriod: 3
+  - waveNumber: 3
+    fastWeakCount: 2
+    slowStrongCount: 2
+    rangedCount: 1
+    eliteFastWeakCount: 0
+    eliteSlowStrongCount: 0
+    eliteRangedCount: 0
+    difficultyBonus: 0.3
+    gracePeriod: 3
+  - waveNumber: 4
+    fastWeakCount: 3
+    slowStrongCount: 2
+    rangedCount: 2
+    eliteFastWeakCount: 0
+    eliteSlowStrongCount: 0
+    eliteRangedCount: 0
+    difficultyBonus: 0.45
+    gracePeriod: 3
+  - waveNumber: 5
+    fastWeakCount: 2
+    slowStrongCount: 2
+    rangedCount: 2
+    eliteFastWeakCount: 1
+    eliteSlowStrongCount: 0
+    eliteRangedCount: 0
+    difficultyBonus: 0.6
+    gracePeriod: 3
+  baseDifficultyIncrease: 0.15
+  emergencyEventChance: 0.1
+  emergencyEnemyMultiplier: 2
+  emergencyRewardMultiplier: 2
