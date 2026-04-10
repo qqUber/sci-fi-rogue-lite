@@ -1,4 +1,5 @@
 using UnityEngine;
+using SciFiRogueLite.Combat;
 
 namespace SciFiRogueLite.Player
 {
@@ -8,33 +9,46 @@ namespace SciFiRogueLite.Player
     /// </summary>
     public class PlayerCharacter : MonoBehaviour
     {
+        public static PlayerCharacter Instance { get; private set; }
+
         [Header("Player Identity")]
         [SerializeField] private string playerName = "Player";
-        
-        /// <summary>
-        /// Player's display name.
-        /// </summary>
+
         public string PlayerName => playerName;
-        
-        /// <summary>
-        /// Reference to the player controller component.
-        /// </summary>
+
         public Combat.PlayerController Controller { get; private set; }
-        
-        /// <summary>
-        /// Reference to the player stats component.
-        /// </summary>
+
         public Combat.PlayerStats Stats { get; private set; }
 
         private void Awake()
         {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+            
             Controller = GetComponent<Combat.PlayerController>();
             Stats = GetComponent<Combat.PlayerStats>();
         }
 
-        /// <summary>
-        /// Get the player's current position.
-        /// </summary>
         public Vector3 Position => transform.position;
+
+        private HitDetection _hitDetection;
+
+        private void Start()
+        {
+            _hitDetection = GetComponent<HitDetection>();
+        }
+
+        public float HealthPercentage
+        {
+            get
+            {
+                if (_hitDetection == null) return 1f;
+                return _hitDetection.currentHealth / _hitDetection.maxHealth;
+            }
+        }
     }
 }

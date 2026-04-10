@@ -38,11 +38,10 @@ namespace SciFiRogueLite.Tests
         [TearDown]
         public void Teardown()
         {
-            if (spawnerObject != null) Object.DestroyImmediate(spawnerObject);
-            if (managerObject != null) Object.DestroyImmediate(managerObject);
-            if (enemyPrefab != null) Object.DestroyImmediate(enemyPrefab);
-            DifficultyManager.Instance = null;
-            EnemySpawner.Instance = null;
+if (spawnerObject != null) Object.DestroyImmediate(spawnerObject);
+        if (managerObject != null) Object.DestroyImmediate(managerObject);
+        if (enemyPrefab != null) Object.DestroyImmediate(enemyPrefab);
+        // Note: Cannot reset Instance as they have private setters
         }
 
         [Test]
@@ -121,7 +120,7 @@ namespace SciFiRogueLite.Tests
     public class TestBossSpawnerDifficulty
     {
         private GameObject spawnerObject;
-        private BossSpawner spawner;
+        private SciFiRogueLite.Campaign.BossSpawner spawner;
         private GameObject managerObject;
         private DifficultyManager difficultyManager;
 
@@ -136,10 +135,9 @@ namespace SciFiRogueLite.Tests
         [TearDown]
         public void Teardown()
         {
-            if (spawnerObject != null) Object.DestroyImmediate(spawnerObject);
-            if (managerObject != null) Object.DestroyImmediate(managerObject);
-            DifficultyManager.Instance = null;
-            BossSpawner.Instance = null;
+if (spawnerObject != null) Object.DestroyImmediate(spawnerObject);
+        if (managerObject != null) Object.DestroyImmediate(managerObject);
+        // Note: Cannot reset Instance as they have private setters
         }
 
         [Test]

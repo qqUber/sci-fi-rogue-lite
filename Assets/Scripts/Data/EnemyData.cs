@@ -131,6 +131,10 @@ namespace SciFiRogueLite.Data
         [Range(1f, 3f)]
         public float weaknessMultiplier = 1.5f;
 
+        [Header("Boss Settings")]
+        [Tooltip("Whether this enemy is a boss")]
+        public bool isBoss = false;
+
         [Header("Biome Locking (D-03)")]
         [Tooltip("Biomes this enemy can spawn in (null = all biomes)")]
         public BiomeType[] restrictedToBiomes;

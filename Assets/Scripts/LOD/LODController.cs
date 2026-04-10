@@ -1,13 +1,14 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 using SciFiRogueLite.Platform;
 
-namespace SciFiRogueLite.LOD
+namespace SciFiRogueLite.LODController
 {
     /// <summary>
     /// LOD (Level of Detail) system controller for Steam Deck optimization.
     /// Per RESEARCH.md: Set LOD distances 20-30% closer for Steam Deck's smaller screen.
     /// Per PLAN: Apply 25% bias (mid-range), enable cross-fade for smooth transitions.
-    /// 
+    ///
     /// Default distance thresholds (desktop):
     /// - Enemies: Full detail 0-10m, medium 10-30m, low 30m+
     /// - Props: Full detail 0-5m, medium 5-20m, low 20m+
@@ -108,7 +109,7 @@ namespace SciFiRogueLite.LOD
         /// <param name="distances">Distance thresholds</param>
         /// <param name="renderersPerLevel">Renderers for each LOD level</param>
         /// <returns>Array of LOD structs</returns>
-        public static LOD[] CreateLODArray(float[] distances, Renderer[][] renderersPerLevel)
+        public static UnityEngine.LOD[] CreateLODArray(float[] distances, Renderer[][] renderersPerLevel)
         {
             if (distances == null || renderersPerLevel == null)
             {

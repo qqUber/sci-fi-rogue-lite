@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
+using SciFiRogueLite.AI;
+using SciFiRogueLite.Crafting;
 
 namespace SciFiRogueLite.Story
 {

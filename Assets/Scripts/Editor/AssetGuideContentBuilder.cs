@@ -195,7 +195,7 @@ namespace SciFiRogueLite.EditorTools
 
             Rigidbody2D body = root.AddComponent<Rigidbody2D>();
             body.gravityScale = 0f;
-            body.isKinematic = true;
+            body.bodyType = RigidbodyType2D.Kinematic;
 
             PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);

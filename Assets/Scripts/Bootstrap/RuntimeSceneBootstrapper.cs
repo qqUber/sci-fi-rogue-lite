@@ -44,7 +44,7 @@ namespace SciFiRogueLite.Bootstrap
 
         private void EnsurePlayableScene()
         {
-            PlayerController playerController = FindObjectOfType<PlayerController>();
+            PlayerController playerController = Object.FindAnyObjectByType<PlayerController>();
             GameObject playerObject = playerController != null ? playerController.gameObject : CreatePlayerFallback();
 
             List<GameObject> enemyTemplates = EnsureEnemyTemplates();
@@ -98,7 +98,7 @@ namespace SciFiRogueLite.Bootstrap
 
         private List<GameObject> EnsureEnemyTemplates()
         {
-            EnemyManager manager = FindObjectOfType<EnemyManager>();
+            EnemyManager manager = Object.FindAnyObjectByType<EnemyManager>();
             var templates = new List<GameObject>();
 
             if (manager != null)
@@ -282,7 +282,7 @@ namespace SciFiRogueLite.Bootstrap
 
         private void EnsureEnemySpawner(List<GameObject> enemyTemplates)
         {
-            EnemySpawner spawner = FindObjectOfType<EnemySpawner>();
+            EnemySpawner spawner = Object.FindAnyObjectByType<EnemySpawner>();
             if (spawner == null)
             {
                 GameObject spawnerObject = new GameObject("EnemySpawner");
@@ -327,7 +327,7 @@ namespace SciFiRogueLite.Bootstrap
 
         private void AutoStartWaves()
         {
-            WaveManager waveManager = FindObjectOfType<WaveManager>();
+            WaveManager waveManager = Object.FindAnyObjectByType<WaveManager>();
             if (waveManager == null)
             {
                 return;
@@ -361,7 +361,7 @@ namespace SciFiRogueLite.Bootstrap
 
             Rigidbody2D body = projectile.AddComponent<Rigidbody2D>();
             body.gravityScale = 0f;
-            body.isKinematic = true;
+            body.bodyType = RigidbodyType2D.Kinematic;
 
             return projectile;
         }

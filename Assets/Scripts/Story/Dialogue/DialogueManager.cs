@@ -21,7 +21,7 @@ namespace SciFiRogueLite.Story.Dialogue
             {
                 if (_instance == null)
                 {
-                    _instance = FindObjectOfType<DialogueManager>();
+                    _instance = Object.FindAnyObjectByType<DialogueManager>();
                     if (_instance == null)
                     {
                         var go = new GameObject("DialogueManager");

@@ -25,7 +25,7 @@ namespace SciFiRogueLite.Performance.Tests
             scaler = testObject.AddComponent<DynamicResolutionScaler>();
             
             // Reset render scale to default
-            QualitySettings.renderScale = 1.0f;
+            ScalableBufferManager.ResizeBuffers(1.0f, 1.0f);
             
             // Enable simulated time mode for testing
             scaler.EnableSimulatedTime();
@@ -42,7 +42,7 @@ namespace SciFiRogueLite.Performance.Tests
                 Object.DestroyImmediate(testObject);
             }
             // Reset render scale to default
-            QualitySettings.renderScale = 1.0f;
+            ScalableBufferManager.ResizeBuffers(1.0f, 1.0f);
         }
 
         /// <summary>
@@ -196,7 +196,7 @@ namespace SciFiRogueLite.Performance.Tests
             if (scaleField != null)
             {
                 scaleField.SetValue(scaler, scale);
-                QualitySettings.renderScale = scale;
+                ScalableBufferManager.ResizeBuffers(scale, scale);
             }
         }
         

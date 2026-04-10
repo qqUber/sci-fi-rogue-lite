@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace SciFiRogueLite.Performance
 {
@@ -257,11 +258,13 @@ namespace SciFiRogueLite.Performance
         private void ApplyScale(float scale)
         {
             // D-01: Clamp to valid range [0.5, 1.0]
-            scale = Mathf.Clamp(scale, minScale, maxScale);
-            
-            // D-04: Full-screen scaling via QualitySettings.renderScale (NOT Screen.SetResolution)
-            QualitySettings.renderScale = scale;
-        }
+        scale = Mathf.Clamp(scale, minScale, maxScale);
+
+        // D-04: Dynamic resolution via UnityEngine.Rendering
+        // Note: QualitySettings.renderScale is deprecated in Unity 6
+        // Use ScalableBufferManager or camera targetTexture scaling instead
+        ScalableBufferManager.ResizeBuffers((int)(scale * 100), (int)(scale * 100));
+    }
         
         /// <summary>
         /// Logs scale change with FPS and timestamp (T-03-06-02)

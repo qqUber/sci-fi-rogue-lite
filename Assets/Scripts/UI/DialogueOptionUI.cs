@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using SciFiRogueLite.Story.Dialogue;
+using SciFiRogueLite.Story;
 using System;
 
 namespace SciFiRogueLite.UI
@@ -116,11 +117,19 @@ namespace SciFiRogueLite.UI
 
         private void HandleClick()
         {
-            if (_isAvailable)
-            {
-                OnOptionSelected?.Invoke(_optionIndex);
-            }
+        if (_isAvailable)
+        {
+            OnOptionSelected?.Invoke(_optionIndex);
         }
+    }
+
+    public void SelectOption()
+    {
+        if (_isAvailable)
+        {
+            OnOptionSelected?.Invoke(_optionIndex);
+        }
+    }
 
         private void UpdateVisualState()
         {

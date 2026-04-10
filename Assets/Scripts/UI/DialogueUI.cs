@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using SciFiRogueLite.Story.Dialogue;
+using SciFiRogueLite.Story;
 using System.Collections.Generic;
 
 namespace SciFiRogueLite.UI
@@ -90,51 +91,51 @@ namespace SciFiRogueLite.UI
 
         #region Input Handling
 
-        private void HandleControllerInput()
+    private void HandleControllerInput()
+    {
+        float vertical = UnityEngine.Input.GetAxis("Vertical");
+
+        if (vertical < -0.5f)
         {
-            float vertical = Input.GetAxis("Vertical");
-            
-            if (vertical < -0.5f)
-            {
-                SelectNextOption();
-                _lastInputTime = Time.time;
-            }
-            else if (vertical > 0.5f)
-            {
-                SelectPreviousOption();
-                _lastInputTime = Time.time;
-            }
-
-            // Confirm with gamepad A/Submit button
-            if (Input.GetButtonDown("Submit") || Input.GetButtonDown("Jump"))
-            {
-                ConfirmSelectedOption();
-                _lastInputTime = Time.time;
-            }
-
-            // Cancel with gamepad B/Cancel button
-            if (Input.GetButtonDown("Cancel"))
-            {
-                // Could implement "go back" functionality here
-            }
+            SelectNextOption();
+            _lastInputTime = Time.time;
+        }
+        else if (vertical > 0.5f)
+        {
+            SelectPreviousOption();
+            _lastInputTime = Time.time;
         }
 
-        private void HandleKeyboardInput()
+        // Confirm with gamepad A/Submit button
+        if (UnityEngine.Input.GetButtonDown("Submit") || UnityEngine.Input.GetButtonDown("Jump"))
         {
-            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S))
-            {
-                SelectNextOption();
-            }
-            else if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W))
-            {
-                SelectPreviousOption();
-            }
-
-            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space))
-            {
-                ConfirmSelectedOption();
-            }
+            ConfirmSelectedOption();
+            _lastInputTime = Time.time;
         }
+
+        // Cancel with gamepad B/Cancel button
+        if (UnityEngine.Input.GetButtonDown("Cancel"))
+        {
+            // Could implement "go back" functionality here
+        }
+    }
+
+    private void HandleKeyboardInput()
+    {
+        if (UnityEngine.Input.GetKeyDown(KeyCode.DownArrow) || UnityEngine.Input.GetKeyDown(KeyCode.S))
+        {
+            SelectNextOption();
+        }
+        else if (UnityEngine.Input.GetKeyDown(KeyCode.UpArrow) || UnityEngine.Input.GetKeyDown(KeyCode.W))
+        {
+            SelectPreviousOption();
+        }
+
+        if (UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.Space))
+        {
+            ConfirmSelectedOption();
+        }
+    }
 
         #endregion
 
@@ -279,16 +280,16 @@ namespace SciFiRogueLite.UI
             }
         }
 
-        private System.Collections.IEnumerator ConfirmAfterDelay(float delay)
+    private System.Collections.IEnumerator ConfirmAfterDelay(float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+
+        if (_selectedOptionIndex >= 0 && _selectedOptionIndex < _activeOptions.Count)
         {
-            yield return new WaitForSecondsRealtime(delay);
-            
-            if (_selectedOptionIndex >= 0 && _selectedOptionIndex < _activeOptions.Count)
-            {
-                _activeOptions[_selectedOptionIndex].OnOptionSelected?.Invoke(
-                    GetOriginalOptionIndex(_selectedOptionIndex));
-            }
+            var option = _activeOptions[_selectedOptionIndex];
+            option.SelectOption();
         }
+    }
 
         private int GetOriginalOptionIndex(int displayIndex)
         {

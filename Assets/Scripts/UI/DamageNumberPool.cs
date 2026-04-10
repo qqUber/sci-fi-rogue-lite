@@ -7,9 +7,10 @@ using System.Collections.Generic;
 /// </summary>
 public enum DamageType
 {
-    Normal,     // White - standard damage
-    Critical,   // Yellow - critical hits
-    Weakness    // Red - weakness/exploited hits
+    Normal, // White - standard damage
+    Critical, // Yellow - critical hits
+    Weakness, // Red - weakness/exploited hits
+    Heal // Green - healing
 }
 
 /// <summary>
@@ -209,7 +210,7 @@ public class DamageNumberPool : MonoBehaviour
     /// <returns>Main UI canvas, or null if not found</returns>
     private Canvas FindMainUICanvas()
     {
-        Canvas[] allCanvases = FindObjectsOfType<Canvas>();
+        Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include);
         
         // Priority 1: Find canvas with "UI" in name
         foreach (Canvas canvas in allCanvases)

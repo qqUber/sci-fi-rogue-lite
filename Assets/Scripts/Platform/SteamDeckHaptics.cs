@@ -71,13 +71,11 @@ namespace SciFiRogueLite.Platform
         private void DetectSteamDeck()
         {
             // Use UIDescaler for Steam Deck detection
-            if (UIDescaler.Instance != null)
+            isRunningOnSteamDeck = SciFiRogueLite.UI.UIDescaler.IsRunningOnSteamDeck;
+            
+            // Fallback detection if UIDescaler hasn't set it
+            if (!isRunningOnSteamDeck)
             {
-                isRunningOnSteamDeck = UIDescaler.Instance.IsRunningOnSteamDeck;
-            }
-            else
-            {
-                // Fallback detection
                 isRunningOnSteamDeck = Screen.width == 1280 && Screen.height == 800;
             }
         }

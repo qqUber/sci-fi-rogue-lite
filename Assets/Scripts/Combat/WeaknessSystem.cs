@@ -37,12 +37,20 @@ namespace SciFiRogueLite.Combat
                 }
             }
 
-            return 1f;
-        }
+        return 1f;
+    }
 
-        /// <summary>
-        /// Map WeaponElement to WeaponType for weakness matching.
-        /// </summary>
+    /// <summary>
+    /// Check if weapon element is a weakness for enemy.
+    /// </summary>
+    public bool IsWeakAgainst(WeaponElement weaponElement, EnemyData enemyData)
+    {
+        return GetWeaknessMultiplier(weaponElement, enemyData) > 1f;
+    }
+
+    /// <summary>
+    /// Map WeaponElement to WeaponType for weakness matching.
+    /// </summary>
         private bool IsWeaknessMatch(WeaponElement element, WeaponType type)
         {
             return element switch

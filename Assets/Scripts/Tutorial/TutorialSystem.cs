@@ -270,7 +270,7 @@ namespace SciFiRogueLite.Tutorial
             Transform parent = hintParent;
             if (parent == null)
             {
-                Canvas canvas = FindObjectOfType<Canvas>();
+                Canvas canvas = Object.FindAnyObjectByType<Canvas>();
                 if (canvas != null)
                 {
                     parent = canvas.transform;

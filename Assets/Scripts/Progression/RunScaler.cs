@@ -20,9 +20,11 @@ namespace SciFiRogueLite.Progression
         public float breakpointMultiplier = 0.2f;   // 20% at zones 3, 6, 9
         public int[] breakpointZones = { 3, 6, 9 };
 
-        [Header("Reward Scaling")]
-        public float baseScrapMultiplier = 1f;
-        public float scrapGrowthRate = 0.15f;       // 15% more scrap per run
+    [Header("Reward Scaling")]
+    public float baseScrapMultiplier = 1f;
+    public float scrapGrowthRate = 0.15f; // 15% more scrap per run
+
+    public event System.Action<float> OnDifficultyChanged;
 
         private void Awake()
         {

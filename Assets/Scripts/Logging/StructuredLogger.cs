@@ -26,14 +26,14 @@ namespace SciFiRogueLite.Logging
                 logMessage += $" | Context: {JsonUtility.ToJson(context)}";
             }
 
-            switch (level)
-            {
-                case LogLevel.Debug: Debug.Log(logMessage); break;
-                case LogLevel.Info: Debug.Log(logMessage); break;
-                case LogLevel.Warning: Debug.LogWarning(logMessage); break;
-                case LogLevel.Error: Debug.LogError(logMessage); break;
-                case LogLevel.Critical: Debug.LogError(logMessage); break;
-            }
+        switch (level)
+        {
+            case LogLevel.Debug: UnityEngine.Debug.Log(logMessage); break;
+            case LogLevel.Info: UnityEngine.Debug.Log(logMessage); break;
+            case LogLevel.Warning: UnityEngine.Debug.LogWarning(logMessage); break;
+            case LogLevel.Error: UnityEngine.Debug.LogError(logMessage); break;
+            case LogLevel.Critical: UnityEngine.Debug.LogError(logMessage); break;
+        }
         }
 
         public static void Debug(string message, object context = null) => Log(LogLevel.Debug, message, context);

@@ -87,7 +87,7 @@ namespace SciFiRogueLite.Secrets
             SaveSecretState();
 
             // Trigger achievement check
-            var achievementSystem = FindObjectOfType<Achievements.AchievementSystem>();
+            var achievementSystem = Object.FindAnyObjectByType<Achievements.AchievementSystem>();
             if (achievementSystem != null)
             {
                 // Achievement system will check if all secrets discovered
@@ -327,7 +327,7 @@ namespace SciFiRogueLite.Secrets
 
         private void LoadSecretState()
         {
-            var saveManager = FindObjectOfType<Progression.SaveManager>();
+            var saveManager = Object.FindAnyObjectByType<Progression.SaveManager>();
             if (saveManager == null)
             {
                 return;
@@ -343,7 +343,7 @@ namespace SciFiRogueLite.Secrets
 
         private void SaveSecretState()
         {
-            var saveManager = FindObjectOfType<Progression.SaveManager>();
+            var saveManager = Object.FindAnyObjectByType<Progression.SaveManager>();
             if (saveManager == null)
             {
                 return;

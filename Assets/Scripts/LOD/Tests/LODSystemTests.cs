@@ -1,8 +1,8 @@
 using NUnit.Framework;
 using UnityEngine;
-using SciFiRogueLite.LOD;
+using SciFiRogueLite.LODController;
 
-namespace SciFiRogueLite.LOD.Tests
+namespace SciFiRogueLite.LODController.Tests
 {
     [TestFixture]
     public class LODSystemTests
@@ -94,10 +94,10 @@ namespace SciFiRogueLite.LOD.Tests
             // Act
             LODController.ConfigureLODGroup(lodGroup, distances);
             
-            // Assert
-            Assert.IsTrue(lodGroup.animateCrossFading, "Cross-fade animation should be enabled");
-            Assert.AreEqual(0.3f, lodGroup.crossFadeAnimationDuration, 0.01f, 
-                "Cross-fade duration should be 0.3s for smooth transitions");
+        // Assert
+        Assert.IsTrue(lodGroup.animateCrossFading, "Cross-fade animation should be enabled");
+        Assert.AreEqual(0.3f, LODGroup.crossFadeAnimationDuration, 0.01f,
+            "Cross-fade duration should be 0.3s for smooth transitions");
         }
 
         [Test]

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections.Generic;
 
 public class FontScaler : MonoBehaviour
 {
@@ -118,10 +119,10 @@ public class FontScaler : MonoBehaviour
     public void ApplyMinimumFontSize(TMP_Text text)
     {
         if (text == null) return;
-        
-        int scaledSize = ScaleFontSize(text.fontSize);
+
+        int scaledSize = ScaleFontSize((int)text.fontSize);
         text.fontSize = scaledSize;
-        
+
         if (!_scaledTmpTexts.Contains(text))
         {
             _scaledTmpTexts.Add(text);
@@ -134,14 +135,14 @@ public class FontScaler : MonoBehaviour
     public void ScaleAllFonts()
     {
         // Scale regular UI Text components
-        var textComponents = FindObjectsOfType<Text>(true);
+        var textComponents = FindObjectsByType<Text>(FindObjectsInactive.Include);
         foreach (var text in textComponents)
         {
             ApplyMinimumFontSize(text);
         }
         
         // Scale TextMeshPro components
-        var tmpTextComponents = FindObjectsOfType<TMP_Text>(true);
+        var tmpTextComponents = Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include);
         foreach (var text in tmpTextComponents)
         {
             ApplyMinimumFontSize(text);

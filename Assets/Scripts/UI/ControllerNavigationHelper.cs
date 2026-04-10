@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -75,7 +76,7 @@ public class ControllerNavigationHelper : MonoBehaviour
     {
         _navigationCache.Clear();
         
-        var selectables = FindObjectsOfType<Selectable>(true);
+        var selectables = FindObjectsByType<Selectable>(FindObjectsInactive.Include);
         foreach (var selectable in selectables)
         {
             if (selectable.IsActive() && selectable.IsInteractable())
@@ -99,7 +100,7 @@ public class ControllerNavigationHelper : MonoBehaviour
         if (_currentSelected == null)
         {
             // Find first available selectable
-            var selectables = FindObjectsOfType<Selectable>(true);
+var selectables = FindObjectsByType<Selectable>(FindObjectsInactive.Include);
             _currentSelected = selectables.FirstOrDefault(s => s.IsActive() && s.IsInteractable());
             if (_currentSelected == null) return null;
             
@@ -263,10 +264,10 @@ public class ControllerNavigationHelper : MonoBehaviour
                 data = CalculateAutomaticNavigation(selectable);
                 break;
             case Navigation.Mode.Explicit:
-                data.Left = GetSelectableIfValid(navigation.selectOnLeft);
-                data.Right = GetSelectableIfValid(navigation.selectOnRight);
-                data.Up = GetSelectableIfValid(navigation.selectOnUp);
-                data.Down = GetSelectableIfValid(navigation.selectOnDown);
+                if (navigation.selectOnLeft != null) data.Left.Add(navigation.selectOnLeft);
+                if (navigation.selectOnRight != null) data.Right.Add(navigation.selectOnRight);
+                if (navigation.selectOnUp != null) data.Up.Add(navigation.selectOnUp);
+                if (navigation.selectOnDown != null) data.Down.Add(navigation.selectOnDown);
                 break;
         }
         
@@ -276,8 +277,8 @@ public class ControllerNavigationHelper : MonoBehaviour
     private NavigationData CalculateAutomaticNavigation(Selectable selectable)
     {
         var data = new NavigationData();
-        var selectables = FindObjectsOfType<Selectable>(true);
-        var currentPos = selectable.transform.position;
+var selectables = FindObjectsByType<Selectable>(FindObjectsInactive.Include);
+			var currentPos = selectable.transform.position;
         
         foreach (var other in selectables)
         {

@@ -53,7 +53,7 @@ namespace SciFiRogueLite.Story
         [Header("Endings Configuration")]
         public List<EndingDefinition> Endings = new List<EndingDefinition>();
 
-        [Header("Events")]
+        // Events
         /// <summary>
         /// Fired when an ending is unlocked for the first time.
         /// </summary>

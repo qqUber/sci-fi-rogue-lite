@@ -231,20 +231,20 @@ namespace SciFiRogueLite.Generation
         /// </summary>
         public class Room
         {
-            private Transform transform;
+            private Transform _transform;
             private Vector2Int size;
             private int seed;
             private int biomeIndex;
             
             public Room(Transform t, Vector2Int roomSize, int roomSeed, int biome)
             {
-                transform = t;
+                _transform = t;
                 size = roomSize;
                 seed = roomSeed;
                 biomeIndex = biome;
             }
             
-            public Transform transform => transform;
+            public Transform transform => _transform;
             
             public Vector2Int GetSize() => size;
             

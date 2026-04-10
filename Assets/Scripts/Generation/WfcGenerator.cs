@@ -196,20 +196,20 @@ namespace SciFiRogueLite.Generation
         {
             HashSet<int> validTiles = new HashSet<int>();
             
-            if (biomeDatabase != null && biomeDatabase.biomes != null)
+        if (biomeDatabase != null && biomeDatabase.Biomes != null)
+        {
+            int tileId = 0;
+            foreach (var biome in biomeDatabase.Biomes)
             {
-                int tileId = 0;
-                foreach (var biome in biomeDatabase.biomes)
+                if (biome.rooms != null)
                 {
-                    if (biome.rooms != null)
+                    foreach (var room in biome.rooms)
                     {
-                        foreach (var room in biome.rooms)
-                        {
-                            validTiles.Add(tileId++);
-                        }
+                        validTiles.Add(tileId++);
                     }
                 }
             }
+        }
             else
             {
                 // Default tiles if no database

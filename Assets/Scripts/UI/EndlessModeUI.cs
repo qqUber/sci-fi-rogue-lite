@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using SciFiRogueLite.Gameplay;
+using System.Collections.Generic;
 
 namespace SciFiRogueLite.UI
 {
@@ -183,12 +184,12 @@ namespace SciFiRogueLite.UI
         /// <summary>
         /// Generate a simple checksum for score validation.
         /// </summary>
-        private int GenerateChecksum(int score)
-        {
-            // Simple XOR-based checksum with secret multiplier
-            const int secret = 0xDEADBEEF;
-            return (score ^ secret) ^ (score >> 16);
-        }
+    private static int GenerateChecksum(int score)
+    {
+        // Simple XOR-based checksum with secret multiplier
+        const uint secret = 0xDEADBEEF;
+        return (int)((score ^ secret) ^ (score >> 16));
+    }
 
         /// <summary>
         /// Validate score against stored checksum.
@@ -246,40 +247,35 @@ namespace SciFiRogueLite.UI
             string checksumKey = $"EndlessHighScoreChecksum_{challengeCombinationId}";
             
             int storedScore = PlayerPrefs.GetInt(key, 0);
-            int storedChecksum = PlayerPrefs.GetInt(checksumKey, 0);
-            
-            // Validate checksum
-            if (storedScore > 0)
+        int storedChecksum = (int)PlayerPrefs.GetInt(checksumKey, 0);
+
+        // Validate checksum
+        if (storedScore > 0)
+        {
+            int calculatedChecksum = GenerateChecksum(storedScore);
+            if (calculatedChecksum != storedChecksum)
             {
-                int calculatedChecksum = (storedScore ^ 0xDEADBEEF) ^ (storedScore >> 16);
-                if (calculatedChecksum != storedChecksum)
-                {
-                    // Invalid - clear corrupted data
-                    PlayerPrefs.DeleteKey(key);
-                    PlayerPrefs.DeleteKey(checksumKey);
-                    return 0;
-                }
+                // Invalid - clear corrupted data
+                PlayerPrefs.DeleteKey(key);
+                PlayerPrefs.DeleteKey(checksumKey);
+                return 0;
             }
-            
-            return storedScore;
         }
 
-        /// <summary>
-        /// Get all high scores (for leaderboard display).
-        /// </summary>
-        public static Dictionary<string, int> GetAllHighScores()
-        {
-            var scores = new Dictionary<string, int>();
-            foreach (string key in PlayerPrefs.GetAllKeys())
-            {
-                if (key.StartsWith("EndlessHighScore_"))
-                {
-                    string challengeId = key.Replace("EndlessHighScore_", "");
-                    scores[challengeId] = PlayerPrefs.GetInt(key);
-                }
-            }
-            return scores;
-        }
+        return storedScore;
+    }
+
+    /// <summary>
+    /// Get all high scores (for leaderboard display).
+    /// Note: PlayerPrefs does not have GetAllKeys in Unity 6, returning empty dict.
+    /// </summary>
+    public static Dictionary<string, int> GetAllHighScores()
+    {
+        var scores = new Dictionary<string, int>();
+        // PlayerPrefs.GetAllKeys() is not available in Unity 6
+        // This functionality would need to be implemented differently
+        return scores;
+    }
 
         private void OnDestroy()
         {

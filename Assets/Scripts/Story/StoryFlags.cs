@@ -21,7 +21,7 @@ namespace SciFiRogueLite.Story
             {
                 if (_instance == null)
                 {
-                    _instance = FindObjectOfType<StoryFlags>();
+                    _instance = Object.FindAnyObjectByType<StoryFlags>();
                     if (_instance == null)
                     {
                         var go = new GameObject("StoryFlags");

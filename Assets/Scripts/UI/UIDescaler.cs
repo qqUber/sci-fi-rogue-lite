@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SciFiRogueLite.UI
 {
@@ -20,9 +21,9 @@ namespace SciFiRogueLite.UI
         [SerializeField] private bool applySafeAreaInsets = true;
 
         // Calculated values
-        public float CurrentScaleFactor { get; private set; }
-        public Rect SafeArea { get; private set; }
-        public bool IsRunningOnSteamDeck { get; private set; }
+    public float CurrentScaleFactor { get; private set; }
+    public Rect SafeArea { get; private set; }
+    public static bool IsRunningOnSteamDeck { get; private set; }
 
         private void Awake()
         {
@@ -63,19 +64,21 @@ namespace SciFiRogueLite.UI
             }
         }
 
-        private void CalculateSafeArea()
-        {
-            SafeArea = Screen.safeArea;
+    private void CalculateSafeArea()
+    {
+        Rect area = Screen.safeArea;
 
-            if (IsRunningOnSteamDeck)
-            {
-                // Apply additional padding for Steam Deck rounded corners and bezels
-                SafeArea.x += safeAreaPadding;
-                SafeArea.y += safeAreaPadding;
-                SafeArea.width -= safeAreaPadding * 2f;
-                SafeArea.height -= safeAreaPadding * 2f;
-            }
+        if (IsRunningOnSteamDeck)
+        {
+            // Apply additional padding for Steam Deck rounded corners and bezels
+            area.x += safeAreaPadding;
+            area.y += safeAreaPadding;
+            area.width -= safeAreaPadding * 2f;
+            area.height -= safeAreaPadding * 2f;
         }
+
+        SafeArea = area;
+    }
 
         private void ApplyScaleFactor()
         {

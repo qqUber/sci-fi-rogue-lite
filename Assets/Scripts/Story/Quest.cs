@@ -1,7 +1,8 @@
 using UnityEngine;
 using System.Collections.Generic;
-using SciFiRogueLite.Story.NPC;
+using SciFiRogueLite.Player;
 using SciFiRogueLite.Campaign;
+using SciFiRogueLite.Story.NPC;
 
 namespace SciFiRogueLite.Story
 {
@@ -178,12 +179,12 @@ namespace SciFiRogueLite.Story
                 return;
             }
 
-            // Get current level from LevelManager
-            int currentLevel = 0;
-            if (LevelManager.Instance != null)
-            {
-                currentLevel = LevelManager.Instance.CurrentLevel;
-            }
+        // Get current level from LevelManager
+        int currentLevel = 0;
+        if (LevelManager.Instance != null)
+        {
+            currentLevel = LevelManager.Instance.currentLevel;
+        }
 
             // Initialize with archetype and duration
             allyNPC.Initialize(AllyType, DurationSeconds, currentLevel);

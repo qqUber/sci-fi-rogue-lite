@@ -38,10 +38,10 @@ namespace SciFiRogueLite.Generation
         {
             if (biomes == null) return null;
 
-            foreach (var biome in biomes)
-            {
-                if (biome.name == name) return biome;
-            }
+        foreach (var biome in biomes)
+        {
+            if (biome.Name == name) return biome;
+        }
             return null;
         }
 
@@ -53,10 +53,10 @@ namespace SciFiRogueLite.Generation
             int count = 0;
             if (biomes != null)
             {
-                foreach (var biome in biomes)
-                {
-                    count += biome.rooms?.Length ?? 0;
-                }
+        foreach (var biome in biomes)
+        {
+            count += biome.Rooms?.Length ?? 0;
+        }
             }
             return count;
         }
@@ -69,17 +69,17 @@ namespace SciFiRogueLite.Generation
             if (biomes == null) return null;
 
             int currentId = 0;
-            foreach (var biome in biomes)
+        foreach (var biome in biomes)
+        {
+            if (biome.Rooms != null)
             {
-                if (biome.rooms != null)
+                foreach (var room in biome.Rooms)
                 {
-                    foreach (var room in biome.rooms)
-                    {
-                        if (currentId == globalId) return room;
-                        currentId++;
-                    }
+                    if (currentId == globalId) return room;
+                    currentId++;
                 }
             }
+        }
             return null;
         }
 
@@ -307,29 +307,16 @@ namespace SciFiRogueLite.Generation
         /// <summary>
         /// Defines a biome with distinct visual and connection properties.
         /// </summary>
-        [System.Serializable]
-        public class Biome
-        {
-            [SerializeField]
-            private BiomeType biomeType;
-            
-            [SerializeField]
-            private RoomTemplate[] rooms;
-            
-            [SerializeField]
-            private Material floorMaterial;
-            
-            [SerializeField]
-            private Material wallMaterial;
-            
-            [SerializeField]
-            private Color ambientColor = Color.gray;
-            
-            [SerializeField]
-            private Color accentColor = Color.white;
-            
-            [SerializeField]
-            private int difficultyWeight = 1;
+    [System.Serializable]
+    public class Biome
+    {
+        public BiomeType biomeType;
+        public RoomTemplate[] rooms;
+        public Material floorMaterial;
+        public Material wallMaterial;
+        public Color ambientColor = Color.gray;
+        public Color accentColor = Color.white;
+        public int difficultyWeight = 1;
             
             public BiomeType BiomeType => biomeType;
             public string Name => biomeType.GetDisplayName();
@@ -359,38 +346,19 @@ namespace SciFiRogueLite.Generation
         /// <summary>
         /// Defines a room template with connection points.
         /// </summary>
-        [System.Serializable]
-        public class RoomTemplate
-        {
-            [SerializeField]
-            private string roomId;
-            
-            [SerializeField]
-            private GameObject prefab;
-            
-            [SerializeField]
-            private DoorConnection[] doors; // N, S, E, W
-            
-            [SerializeField]
-            private BiomeType[] validNextBiomes; // Biome types that can follow this room
-            
-            [SerializeField]
-            private int minEnemies = 0;
-            
-            [SerializeField]
-            private int maxEnemies = 3;
-            
-            [SerializeField]
-            private bool hasChests = false;
-            
-            [SerializeField]
-            private bool isStartRoom = false;
-            
-            [SerializeField]
-            private bool isBossRoom = false;
-            
-            [SerializeField]
-            private bool isExitRoom = false;
+    [System.Serializable]
+    public class RoomTemplate
+    {
+        public string roomId;
+        public GameObject prefab;
+        public DoorConnection[] doors;
+        public BiomeType[] validNextBiomes;
+        public int minEnemies = 0;
+        public int maxEnemies = 3;
+        public bool hasChests = false;
+        public bool isStartRoom = false;
+        public bool isBossRoom = false;
+        public bool isExitRoom = false;
             
             public string RoomId => roomId;
             public GameObject Prefab => prefab;
@@ -445,30 +413,15 @@ namespace SciFiRogueLite.Generation
         /// <summary>
         /// Defines a door connection point.
         /// </summary>
-        [System.Serializable]
-        public class DoorConnection
-        {
-            [SerializeField]
-            private DoorDirection direction;
-            
-            [SerializeField]
-            private bool isOpen = true;
-            
-            [SerializeField]
-            private bool requiresKey = false;
-            
-            [SerializeField]
-            private string requiredItemId;
-            
-            [SerializeField]
-            private Vector2 position; // Relative position in room
-            
-            public DoorDirection Direction => direction;
-            public bool IsOpen => isOpen;
-            public bool RequiresKey => requiresKey;
-            public string RequiredItemId => requiredItemId;
-            public Vector2 Position => position;
-        }
+    [System.Serializable]
+    public class DoorConnection
+    {
+        public DoorDirection direction;
+        public bool isOpen = true;
+        public bool requiresKey = false;
+        public string requiredItemId;
+        public Vector2 position;
+    }
         
         /// <summary>
         /// Cardinal directions for door connections.

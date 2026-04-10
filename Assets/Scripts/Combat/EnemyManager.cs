@@ -33,6 +33,8 @@ namespace SciFiRogueLite.Combat
     /// </summary>
     public class EnemyManager : MonoBehaviour
     {
+        public event System.Action<EnemyAI> OnEnemySpawned;
+        public event System.Action OnEnemyDied;
         [Header("Archetype Prefabs")]
         [Tooltip("Fast weak enemy - high speed, low HP")]
         public GameObject fastWeakPrefab;
@@ -76,7 +78,7 @@ namespace SciFiRogueLite.Combat
 
             if (player == null)
             {
-                PlayerController controller = FindObjectOfType<PlayerController>();
+                PlayerController controller = Object.FindAnyObjectByType<PlayerController>();
                 if (controller != null)
                 {
                     player = controller.gameObject;
@@ -99,14 +101,15 @@ namespace SciFiRogueLite.Combat
             GameObject prefab = GetPrefabForArchetype(archetype);
             if (prefab == null) return null;
 
-            GameObject enemy = Instantiate(prefab, position, Quaternion.identity);
-            activeEnemies.Add(enemy);
+        GameObject enemy = Instantiate(prefab, position, Quaternion.identity);
+        activeEnemies.Add(enemy);
 
         // Initialize enemy AI
         EnemyAI ai = enemy.GetComponent<EnemyAI>();
         if (ai != null)
         {
             ai.Initialize(archetype, playerTransform);
+            OnEnemySpawned?.Invoke(ai);
         }
 
         // Trigger first enemy encounter tutorial (D-25: contextual triggers)
@@ -393,7 +396,7 @@ namespace SciFiRogueLite.Combat
 
             // Move toward player
             Vector2 direction = ((Vector2)target.position - (Vector2)transform.position).normalized;
-            rb.velocity = direction * moveSpeed;
+            rb.linearVelocity = direction * moveSpeed;
 
             // Face player
             if (direction.x != 0)
@@ -411,7 +414,7 @@ namespace SciFiRogueLite.Combat
         }
 
         // Stop moving when attacking
-        rb.velocity = Vector2.zero;
+        rb.linearVelocity = Vector2.zero;
 
         // Perform attack if cooldown ready
         if (Time.time >= lastAttackTime + attackCooldown)
@@ -517,7 +520,7 @@ namespace SciFiRogueLite.Combat
             currentState = EnemyState.Dead;
             
             // Notify manager for removal
-            EnemyManager manager = FindObjectOfType<EnemyManager>();
+            EnemyManager manager = Object.FindAnyObjectByType<EnemyManager>();
             if (manager != null)
             {
                 manager.RemoveEnemy(gameObject);

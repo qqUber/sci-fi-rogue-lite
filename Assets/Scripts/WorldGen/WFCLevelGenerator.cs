@@ -28,7 +28,7 @@ namespace SciFiRogueLite.WorldGen
         [Tooltip("Reference to SecretRoomPlacer for hidden room injection")]
         public SecretRoomPlacer secretRoomPlacer;
 
-        [Header("Events")]
+        // Events
         public event System.Action<WFCLevel> OnLevelGenerated;
         public event System.Action<int, List<HiddenRoomData>> OnHiddenRoomsPlaced;
 

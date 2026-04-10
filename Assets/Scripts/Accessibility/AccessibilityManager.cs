@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 namespace SciFiRogueLite.Accessibility
 {
@@ -38,9 +40,10 @@ namespace SciFiRogueLite.Accessibility
         /// </summary>
         public void ApplySettings()
         {
-            // Apply text scaling to all UI elements
-            foreach (var canvasScaler in FindObjectsOfType<UnityEngine.UI.CanvasScaler>())
-            {
+        // Apply text scaling to all UI elements
+        var scalers = FindObjectsByType<CanvasScaler>(FindObjectsInactive.Include);
+        foreach (var canvasScaler in scalers)
+        {
                 canvasScaler.scaleFactor = textScale;
             }
 

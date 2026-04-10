@@ -1,9 +1,11 @@
 using UnityEngine;
 using System.Collections.Generic;
+#if UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX || UNITY_STANDALONE_OSX || STEAMWORKS_WIN || STEAMWORKS_LIN_OSX
 using Steamworks;
-using SciFiRogueLite.Steam;
+#endif
 using SciFiRogueLite.Progression;
 using SciFiRogueLite.Story;
+using SciFiRogueLite.Secrets;
 
 namespace SciFiRogueLite.Achievements
 {
@@ -44,20 +46,24 @@ namespace SciFiRogueLite.Achievements
             LoadAchievementState();
         }
 
-        private void Start()
-        {
-            // Subscribe to game events for achievement triggers
-            SubscribeToEvents();
-            
-            // When Steam initializes, sync all achievements
-            SciFiRogueLite.Steam.SteamManager.OnSteamInitialized += OnSteamReady;
-        }
+    private void Start()
+    {
+        // Subscribe to game events for achievement triggers
+        SubscribeToEvents();
 
-        private void OnDestroy()
-        {
-            UnsubscribeFromEvents();
-            SciFiRogueLite.Steam.SteamManager.OnSteamInitialized -= OnSteamReady;
-        }
+#if UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX || UNITY_STANDALONE_OSX || STEAMWORKS_WIN || STEAMWORKS_LIN_OSX
+        // When Steam initializes, sync all achievements
+        SciFiRogueLite.Steam.SteamManager.OnSteamInitialized += OnSteamReady;
+#endif
+    }
+
+    private void OnDestroy()
+    {
+        UnsubscribeFromEvents();
+#if UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX || UNITY_STANDALONE_OSX || STEAMWORKS_WIN || STEAMWORKS_LIN_OSX
+        SciFiRogueLite.Steam.SteamManager.OnSteamInitialized -= OnSteamReady;
+#endif
+    }
         
         private void OnSteamReady()
         {
@@ -72,14 +78,14 @@ namespace SciFiRogueLite.Achievements
         private void SubscribeToEvents()
         {
             // Subscribe to wave completion events
-            var waveManager = FindObjectOfType<Waves.WaveManager>();
+            var waveManager = Object.FindAnyObjectByType<Waves.WaveManager>();
             if (waveManager != null)
             {
                 waveManager.OnWaveComplete += HandleWaveComplete;
             }
 
             // Subscribe to run completion events
-            var progressionManager = FindObjectOfType<ProgressionManager>();
+            var progressionManager = Object.FindAnyObjectByType<ProgressionManager>();
             if (progressionManager != null)
             {
                 progressionManager.OnRunComplete += HandleRunComplete;
@@ -94,13 +100,13 @@ namespace SciFiRogueLite.Achievements
 
         private void UnsubscribeFromEvents()
         {
-            var waveManager = FindObjectOfType<Waves.WaveManager>();
+            var waveManager = Object.FindAnyObjectByType<Waves.WaveManager>();
             if (waveManager != null)
             {
                 waveManager.OnWaveComplete -= HandleWaveComplete;
             }
 
-            var progressionManager = FindObjectOfType<ProgressionManager>();
+            var progressionManager = Object.FindAnyObjectByType<ProgressionManager>();
             if (progressionManager != null)
             {
                 progressionManager.OnRunComplete -= HandleRunComplete;
@@ -166,7 +172,7 @@ namespace SciFiRogueLite.Achievements
                 }
 
                 // Check total runs
-                var progression = FindObjectOfType<ProgressionManager>();
+                var progression = Object.FindAnyObjectByType<ProgressionManager>();
                 if (progression != null && progression.totalRuns >= 10)
                 {
                     UnlockAchievement("RUNS_10");
@@ -266,49 +272,61 @@ namespace SciFiRogueLite.Achievements
 
         #endregion
 
-        #region Steam Integration
+    #region Steam Integration
 
-        private void SyncToSteam(AchievementData achievement)
+#if UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX || UNITY_STANDALONE_OSX || STEAMWORKS_WIN || STEAMWORKS_LIN_OSX
+    private void SyncToSteam(AchievementData achievement)
+    {
+        if (SciFiRogueLite.Steam.SteamManager.IsInitialized)
         {
-            if (SteamManager.IsInitialized)
+            try
             {
-                try
-                {
-                    SteamUserStats.SetAchievement(achievement.steamId);
-                    SteamUserStats.StoreStats();
-                    Debug.Log($"[AchievementSystem] Steam achievement synced: {achievement.steamId}");
-                }
-                catch (System.Exception e)
-                {
-                    Debug.LogError($"[AchievementSystem] Failed to sync to Steam: {e.Message}");
-                }
+                SteamUserStats.SetAchievement(achievement.steamId);
+                SteamUserStats.StoreStats();
+                Debug.Log($"[AchievementSystem] Steam achievement synced: {achievement.steamId}");
             }
-            else
+            catch (System.Exception e)
             {
-                Debug.Log("[AchievementSystem] Steam not initialized, achievement queued for later sync");
+                Debug.LogError($"[AchievementSystem] Failed to sync to Steam: {e.Message}");
             }
         }
-
-        /// <summary>
-        /// Sync all unlocked achievements to Steam (call on Steam initialization).
-        /// </summary>
-        public void SyncAllToSteam()
+        else
         {
-            if (!SteamManager.IsInitialized)
-            {
-                return;
-            }
+            Debug.Log("[AchievementSystem] Steam not initialized, achievement queued for later sync");
+        }
+    }
 
-            foreach (var achievementId in unlockedAchievements)
-            {
-                if (achievementMap.ContainsKey(achievementId))
-                {
-                    SyncToSteam(achievementMap[achievementId]);
-                }
-            }
+    /// <summary>
+    /// Sync all unlocked achievements to Steam (call on Steam initialization).
+    /// </summary>
+    public void SyncAllToSteam()
+    {
+        if (!SciFiRogueLite.Steam.SteamManager.IsInitialized)
+        {
+            return;
         }
 
-        #endregion
+        foreach (var achievementId in unlockedAchievements)
+        {
+            if (achievementMap.ContainsKey(achievementId))
+            {
+                SyncToSteam(achievementMap[achievementId]);
+            }
+        }
+    }
+#else
+    private void SyncToSteam(AchievementData achievement)
+    {
+        // Steam not available on this platform
+    }
+
+    public void SyncAllToSteam()
+    {
+        // Steam not available on this platform
+    }
+#endif
+
+    #endregion
 
         #region Persistence
 
@@ -316,7 +334,7 @@ namespace SciFiRogueLite.Achievements
         {
             if (saveManager == null)
             {
-                saveManager = FindObjectOfType<SaveManager>();
+                saveManager = Object.FindAnyObjectByType<SaveManager>();
             }
 
             if (saveManager == null)
@@ -338,7 +356,7 @@ namespace SciFiRogueLite.Achievements
         {
             if (saveManager == null)
             {
-                saveManager = FindObjectOfType<SaveManager>();
+                saveManager = Object.FindAnyObjectByType<SaveManager>();
             }
 
             if (saveManager == null)

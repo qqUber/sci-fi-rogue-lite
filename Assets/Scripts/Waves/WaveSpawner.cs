@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 using SciFiRogueLite.Combat;
 
@@ -37,7 +38,7 @@ namespace SciFiRogueLite.Waves
             // Get enemy manager reference
             if (enemyManager == null)
             {
-                enemyManager = FindObjectOfType<EnemyManager>();
+                enemyManager = Object.FindAnyObjectByType<EnemyManager>();
             }
         }
 

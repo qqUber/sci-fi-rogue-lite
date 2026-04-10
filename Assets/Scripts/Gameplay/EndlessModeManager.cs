@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using SciFiRogueLite.Waves;
 
 namespace SciFiRogueLite.Gameplay
 {

@@ -63,17 +63,23 @@ namespace SciFiRogueLite.Combat
                 return;
             }
 
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
 
-            // Subscribe to level events
-            LevelManager.OnLevelStarted += OnLevelStarted;
-        }
-
-        private void OnDestroy()
+        // Subscribe to level events
+        if (LevelManager.Instance != null)
         {
-            LevelManager.OnLevelStarted -= OnLevelStarted;
+            LevelManager.Instance.OnLevelStarted += OnLevelStarted;
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (LevelManager.Instance != null)
+        {
+            LevelManager.Instance.OnLevelStarted -= OnLevelStarted;
+        }
+    }
 
         private void OnLevelStarted(int levelNumber)
         {

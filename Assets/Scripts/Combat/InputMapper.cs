@@ -8,30 +8,16 @@ namespace SciFiRogueLite.Combat
     /// </summary>
     public interface IInputSource
     {
-        /// <summary>
-        /// Get movement input (normalized direction).
-        /// </summary>
         Vector2 GetMove();
-
-        /// <summary>
-        /// Get aim direction (normalized).
-        /// </summary>
         Vector2 GetAim();
-
-        /// <summary>
-        /// Check if attack button is pressed this frame.
-        /// </summary>
         bool GetAttack();
-
-        /// <summary>
-        /// Check if dash button is pressed this frame.
-        /// </summary>
         bool GetDash();
     }
 
     /// <summary>
     /// PC input - WASD movement + mouse aim + left click attack.
     /// </summary>
+    [System.Serializable]
     public class PCInput : IInputSource
     {
         [Header("Movement")]
@@ -49,13 +35,11 @@ namespace SciFiRogueLite.Combat
 
         private Vector2 cachedMove;
         private Vector2 cachedAim;
-        private bool attackPressed;
-        private bool dashPressed;
 
         public Vector2 GetMove()
         {
-            float h = Input.GetAxisRaw(horizontalAxis);
-            float v = Input.GetAxisRaw(verticalAxis);
+            float h = UnityEngine.Input.GetAxisRaw(horizontalAxis);
+            float v = UnityEngine.Input.GetAxisRaw(verticalAxis);
             cachedMove = new Vector2(h, v).normalized;
             return cachedMove;
         }
@@ -67,26 +51,24 @@ namespace SciFiRogueLite.Combat
                 return Vector2.right;
             }
 
-            // Convert mouse position to world coordinates
-            Vector3 mousePos = Input.mousePosition;
+            Vector3 mousePos = UnityEngine.Input.mousePosition;
             mousePos.z = -Camera.main.transform.position.z;
-            
+
             Vector3 worldPos = Camera.main.ScreenToWorldPoint(mousePos);
             Vector2 playerPos = GetPlayerPosition();
-            
+
             cachedAim = (new Vector2(worldPos.x, worldPos.y) - playerPos).normalized;
             return cachedAim;
         }
 
         public bool GetAttack()
         {
-            // GetButtonDown triggers once per press
-            return Input.GetButtonDown(fireButton);
+            return UnityEngine.Input.GetButtonDown(fireButton);
         }
 
         public bool GetDash()
         {
-            return Input.GetKeyDown(dashKey);
+            return UnityEngine.Input.GetKeyDown(dashKey);
         }
 
         private Vector2 GetPlayerPosition()
@@ -98,12 +80,11 @@ namespace SciFiRogueLite.Combat
             }
             catch (UnityException)
             {
-                // Tag may not exist in placeholder bootstrap scenes.
             }
 
             if (player == null)
             {
-                PlayerController controller = Object.FindObjectOfType<PlayerController>();
+                PlayerController controller = Object.FindAnyObjectByType<PlayerController>();
                 if (controller != null)
                 {
                     player = controller.gameObject;
@@ -117,14 +98,11 @@ namespace SciFiRogueLite.Combat
             return Vector2.zero;
         }
 
-        /// <summary>
-        /// Check for weapon switch keys.
-        /// </summary>
         public int GetWeaponSwitch()
         {
-            if (Input.GetKeyDown(weapon1Key)) return 0;
-            if (Input.GetKeyDown(weapon2Key)) return 1;
-            if (Input.GetKeyDown(weapon3Key)) return 2;
+            if (UnityEngine.Input.GetKeyDown(weapon1Key)) return 0;
+            if (UnityEngine.Input.GetKeyDown(weapon2Key)) return 1;
+            if (UnityEngine.Input.GetKeyDown(weapon3Key)) return 2;
             return -1;
         }
     }
@@ -132,6 +110,7 @@ namespace SciFiRogueLite.Combat
     /// <summary>
     /// Steam Deck input - dual stick (left move, right aim) + A button attack.
     /// </summary>
+    [System.Serializable]
     public class DeckInput : IInputSource
     {
         [Header("Movement Stick")]
@@ -144,21 +123,20 @@ namespace SciFiRogueLite.Combat
         public string aimVertical = "JoystickY2";
 
         [Header("Buttons")]
-        public string attackButton = "Jump";      // A button
-        public string dashButton = "Fire1";        // B button
-        public string switchWeaponButton = "Fire2"; // X button
+        public string attackButton = "Jump";
+        public string dashButton = "Fire1";
+        public string switchWeaponButton = "Fire2";
 
         private Vector2 cachedMove;
         private Vector2 cachedAim;
 
         public Vector2 GetMove()
         {
-            float h = Input.GetAxis(moveHorizontal);
-            float v = -Input.GetAxis(moveVertical); // Inverted Y
-            
+            float h = UnityEngine.Input.GetAxis(moveHorizontal);
+            float v = -UnityEngine.Input.GetAxis(moveVertical);
+
             Vector2 input = new Vector2(h, v);
-            
-            // Apply dead zone
+
             if (input.magnitude < deadZone)
             {
                 cachedMove = Vector2.zero;
@@ -167,64 +145,54 @@ namespace SciFiRogueLite.Combat
             {
                 cachedMove = input.normalized;
             }
-            
+
             return cachedMove;
         }
 
         public Vector2 GetAim()
         {
-            float h = Input.GetAxis(aimHorizontal);
-            float v = -Input.GetAxis(aimVertical); // Inverted Y
-            
+            float h = UnityEngine.Input.GetAxis(aimHorizontal);
+            float v = -UnityEngine.Input.GetAxis(aimVertical);
+
             Vector2 input = new Vector2(h, v);
-            
-            // No dead zone for aiming - precision needed
+
             if (input.magnitude < deadZone)
             {
-                // Fall back to movement direction if no aim input
                 if (cachedMove != Vector2.zero)
                 {
                     cachedAim = cachedMove;
                 }
                 else
                 {
-                    cachedAim = Vector2.right; // Default
+                    cachedAim = Vector2.right;
                 }
             }
             else
             {
                 cachedAim = input.normalized;
             }
-            
+
             return cachedAim;
         }
 
         public bool GetAttack()
         {
-            // A button
-            return Input.GetButtonDown(attackButton);
+            return UnityEngine.Input.GetButtonDown(attackButton);
         }
 
         public bool GetDash()
         {
-            // B button
-            return Input.GetButtonDown(dashButton);
+            return UnityEngine.Input.GetButtonDown(dashButton);
         }
 
-        /// <summary>
-        /// Check for weapon switch (X button).
-        /// </summary>
         public bool GetSwitchWeapon()
         {
-            return Input.GetButtonDown(switchWeaponButton);
+            return UnityEngine.Input.GetButtonDown(switchWeaponButton);
         }
 
-        /// <summary>
-        /// Check for pause/menu (Start button).
-        /// </summary>
         public bool GetPause()
         {
-            return Input.GetButtonDown("Submit"); // Start on Deck maps to Submit
+            return UnityEngine.Input.GetButtonDown("Submit");
         }
     }
 
@@ -248,28 +216,26 @@ namespace SciFiRogueLite.Combat
         {
             if (pcInput == null) pcInput = new PCInput();
             if (deckInput == null) deckInput = new DeckInput();
-            
-            currentInput = pcInput; // Default
+
+            currentInput = pcInput;
             isUsingDeck = false;
         }
 
         private void Update()
         {
-            // Auto-detect input type
             DetectInputType();
         }
 
         private void DetectInputType()
         {
-            // Check for joystick input (Deck)
-            bool hasJoystickInput = 
-                Mathf.Abs(Input.GetAxis("JoystickX1")) > 0.1f ||
-                Mathf.Abs(Input.GetAxis("JoystickY1")) > 0.1f ||
-                Mathf.Abs(Input.GetAxis("JoystickX2")) > 0.1f ||
-                Mathf.Abs(Input.GetAxis("JoystickY2")) > 0.1f;
+            bool hasJoystickInput =
+                Mathf.Abs(UnityEngine.Input.GetAxis("JoystickX1")) > 0.1f ||
+                Mathf.Abs(UnityEngine.Input.GetAxis("JoystickY1")) > 0.1f ||
+                Mathf.Abs(UnityEngine.Input.GetAxis("JoystickX2")) > 0.1f ||
+                Mathf.Abs(UnityEngine.Input.GetAxis("JoystickY2")) > 0.1f;
 
             bool wasUsingDeck = isUsingDeck;
-            
+
             if (hasJoystickInput)
             {
                 currentInput = deckInput;
@@ -281,25 +247,18 @@ namespace SciFiRogueLite.Combat
                 isUsingDeck = false;
             }
 
-            // Log switch for debugging
             if (wasUsingDeck != isUsingDeck)
             {
                 Debug.Log($"[InputMapper] Switched to {(isUsingDeck ? "Deck" : "PC")} controls");
             }
         }
 
-        /// <summary>
-        /// Force specific input type.
-        /// </summary>
         public void SetInputType(bool useDeck)
         {
             isUsingDeck = useDeck;
             currentInput = useDeck ? (IInputSource)deckInput : pcInput;
         }
 
-        /// <summary>
-        /// Get current input for external systems.
-        /// </summary>
         public IInputSource GetCurrentInput()
         {
             return currentInput;
@@ -318,12 +277,12 @@ namespace SciFiRogueLite.Combat
         {
             if (!showDebug) return;
 
-            InputMapper mapper = FindObjectOfType<InputMapper>();
+            InputMapper mapper = Object.FindAnyObjectByType<InputMapper>();
             if (mapper == null) return;
 
             string inputType = mapper.isUsingDeck ? "DECK" : "PC";
             IInputSource input = mapper.GetCurrentInput();
-            
+
             Vector2 move = Vector2.zero;
             Vector2 aim = Vector2.zero;
             if (input != null)
@@ -334,7 +293,7 @@ namespace SciFiRogueLite.Combat
 
             string text = $"Input: {inputType}\n" +
                           $"Move: {move.x:F2}, {move.y:F2}\n" +
-                          $"Aim:  {aim.x:F2}, {aim.y:F2}";
+                          $"Aim: {aim.x:F2}, {aim.y:F2}";
 
             GUI.Label(new Rect(position.x, position.y, 200, 100), text);
         }

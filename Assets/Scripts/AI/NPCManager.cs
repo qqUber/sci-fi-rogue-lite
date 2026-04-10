@@ -1,6 +1,8 @@
 using UnityEngine;
 using System;
 using System.Collections.Generic;
+using SciFiRogueLite.Combat;
+using SciFiRogueLite.Progression;
 
 namespace SciFiRogueLite.AI
 {
@@ -93,38 +95,38 @@ namespace SciFiRogueLite.AI
             return _personalitySeeds.TryGetValue(type, out var seed) ? seed : 0.5f;
         }
 
-        public void SpawnNPC(NPCType type, Vector3 position)
+    public void SpawnNPC(NPCType type, Vector3 position)
+    {
+        // Note: NPCType maps to EnemyArchetype, not EnemyType
+        // Default difficulty when no run context is available
+        float difficulty = 1.0f;
+
+        // Apply difficulty scaling to NPC stats
+        EnemyArchetype enemyArchetype = type switch
         {
-            float difficulty = _runScaler != null ? _runScaler.GetDifficultyMultiplier() : 1.0f;
+            NPCType.Drone => EnemyArchetype.FastWeak,
+            NPCType.Soldier => EnemyArchetype.SlowStrong,
+            NPCType.Heavy => EnemyArchetype.SlowStrong,
+            NPCType.Sniper => EnemyArchetype.Ranged,
+            NPCType.Medic => EnemyArchetype.Ranged,
+            _ => EnemyArchetype.FastWeak
+        };
 
-            // Apply difficulty scaling to NPC stats
-            EnemyType enemyType = type switch
-            {
-                NPCType.Drone => EnemyType.Drone,
-                NPCType.Soldier => EnemyType.Soldier,
-                NPCType.Heavy => EnemyType.Heavy,
-                NPCType.Sniper => EnemyType.Sniper,
-                NPCType.Medic => EnemyType.Medic,
-                _ => EnemyType.Soldier
-            };
+        _enemyManager?.SpawnEnemy(enemyArchetype, position);
+    }
 
-            _enemyManager?.SpawnEnemy(enemyType, position);
-        }
-
-        private void HandleDifficultyChanged()
+    private void HandleDifficultyChanged(float difficulty)
+    {
+        // Adjust behavior modifiers based on current difficulty
+        foreach (var type in _behaviorModifiers.Keys)
         {
-            // Adjust behavior modifiers based on current difficulty
-            float difficulty = _runScaler.GetDifficultyMultiplier();
-
-            foreach (var type in _behaviorModifiers.Keys)
-            {
-                var mod = _behaviorModifiers[type];
-                mod.AggressionMultiplier = Mathf.Clamp01(0.7f + difficulty * 0.3f);
-                _behaviorModifiers[type] = mod;
-            }
+            var mod = _behaviorModifiers[type];
+            mod.AggressionMultiplier = Mathf.Clamp01(0.7f + difficulty * 0.3f);
+            _behaviorModifiers[type] = mod;
         }
+    }
 
-        private void HandleEnemySpawned(Enemy enemy)
+        private void HandleEnemySpawned(EnemyAI enemy)
         {
             // Assign adaptive neural network component to newly spawned enemies
             if (!enemy.TryGetComponent(out AdaptiveNNComponent adaptiveNN))
@@ -133,7 +135,7 @@ namespace SciFiRogueLite.AI
             }
 
             // Apply current behavior modifiers
-            if (System.Enum.TryParse(enemy.Type.ToString(), out NPCType npcType))
+            if (System.Enum.TryParse(enemy.archetype.ToString(), out NPCType npcType))
             {
                 var mod = GetBehaviorModification(npcType);
                 // Apply modifiers to adaptive NN component

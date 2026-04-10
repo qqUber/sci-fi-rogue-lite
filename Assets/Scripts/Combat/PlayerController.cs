@@ -58,7 +58,7 @@ namespace SciFiRogueLite.Combat
                 if (aimAssist == null)
                 {
                     // Try to find in scene
-                    aimAssist = FindObjectOfType<AimAssist>();
+                    aimAssist = Object.FindAnyObjectByType<AimAssist>();
                 }
             }
         }
@@ -105,7 +105,7 @@ namespace SciFiRogueLite.Combat
         {
             // Apply movement
             Vector2 velocity = moveInput.normalized * moveSpeed;
-            rb.velocity = velocity;
+            rb.linearVelocity = velocity;
         }
 
         /// <summary>

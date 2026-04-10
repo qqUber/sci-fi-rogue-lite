@@ -21,7 +21,7 @@ namespace SciFiRogueLite.UI
             {
                 if (_instance == null)
                 {
-                    _instance = FindObjectOfType<UIManager>();
+                    _instance = FindAnyObjectByType<UIManager>();
                     if (_instance == null)
                     {
                         var go = new GameObject("UIManager");

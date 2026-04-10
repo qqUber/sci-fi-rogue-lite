@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
+using SciFiRogueLite.Combat;
+using SciFiRogueLite.Progression;
 
 namespace SciFiRogueLite.Story
 {
@@ -13,13 +15,13 @@ namespace SciFiRogueLite.Story
         private void Start()
         {
             // Subscribe to relevant game events
-            var enemyManager = FindObjectOfType<EnemyManager>();
+            var enemyManager = Object.FindAnyObjectByType<EnemyManager>();
             if (enemyManager != null)
             {
                 enemyManager.OnEnemyDied += HandleEnemyDeath;
             }
 
-            var progressionManager = FindObjectOfType<ProgressionManager>();
+            var progressionManager = Object.FindAnyObjectByType<ProgressionManager>();
             if (progressionManager != null)
             {
                 progressionManager.OnZoneChanged += HandleZoneChanged;

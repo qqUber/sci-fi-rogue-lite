@@ -134,11 +134,11 @@ namespace SciFiRogueLite.Story
                 });
             }
 
-            // Increment encounter count (player is meeting this legend again)
-            _state.EncounterCount++;
+        // Increment encounter count (player is meeting this legend again)
+        _state.EncounterCount++;
 
-            // Update reputation from loaded attitude
-            BaseReputation = _state.CurrentAttitude;
+        // Update reputation from loaded attitude
+        BaseAttitude = _state.CurrentAttitude;
 
             Debug.Log($"[LegendCharacter] Loaded state for {LegendId}: Attitude={_state.CurrentAttitude}, Encounters={_state.EncounterCount}");
         }
@@ -210,22 +210,10 @@ namespace SciFiRogueLite.Story
                 KnownFacts = new HashSet<string>(state.KnownFactsList)
             };
 
-            BaseReputation = _state.CurrentAttitude;
-            _stateLoaded = true;
-        }
+        BaseAttitude = _state.CurrentAttitude;
+    }
 
-        #endregion
-
-        #region Memory System
-
-        /// <summary>
-        /// Add a memory to this character's history.
-        /// Memories affect attitude and persist across runs.
-        /// </summary>
-        /// <param name="eventId">Unique identifier for this event</param>
-        /// <param name="attitudeChange">How this affects attitude (-100 to +100)</param>
-        /// <param name="description">Human-readable description</param>
-        public void AddMemory(string eventId, int attitudeChange, string description)
+    public void AddMemory(string eventId, int attitudeChange, string description)
         {
             if (_state == null) return;
 
@@ -239,11 +227,11 @@ namespace SciFiRogueLite.Story
 
             _state.Memories.Add(memory);
 
-            // Update attitude with clamping
-            _state.CurrentAttitude = Mathf.Clamp(_state.CurrentAttitude + attitudeChange, 0, 100);
+        // Update attitude with clamping
+        _state.CurrentAttitude = Mathf.Clamp(_state.CurrentAttitude + attitudeChange, 0, 100);
 
-            // Update reputation
-            BaseReputation = _state.CurrentAttitude;
+        // Update reputation
+        BaseAttitude = _state.CurrentAttitude;
 
             // Auto-save on memory addition
             SaveState();

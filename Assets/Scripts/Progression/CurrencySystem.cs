@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using SciFiRogueLite.UI;
 
 namespace SciFiRogueLite.Progression
 {
@@ -45,7 +46,7 @@ namespace SciFiRogueLite.Progression
             onScrapChanged?.Invoke(scrap);
             
             // Update HUD if it exists
-            var hud = FindObjectOfType<HUD>();
+            var hud = Object.FindAnyObjectByType<HUD>();
             hud?.UpdateScrap(scrap);
         }
 
@@ -86,7 +87,7 @@ namespace SciFiRogueLite.Progression
                 onScrapSpent?.Invoke(amount);
                 
                 // Update HUD if it exists
-                var hud = FindObjectOfType<HUD>();
+                var hud = Object.FindAnyObjectByType<HUD>();
                 hud?.UpdateScrap(scrap);
                 
                 return true;

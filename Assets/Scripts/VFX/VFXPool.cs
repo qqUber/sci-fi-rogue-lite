@@ -129,27 +129,30 @@ namespace SciFiRogueLite.VFX
         {
             var obj = new GameObject($"{type}Effect_Placeholder");
             
-            // Add particle system for visual representation
-            var ps = obj.AddComponent<ParticleSystem>();
-            var main = ps.main;
-            main.playOnAwake = false;
-            main.loop = false;
+// Add particle system for visual representation
+        var ps = obj.AddComponent<ParticleSystem>();
+        var main = ps.main;
+        main.playOnAwake = false;
+        main.loop = false;
 
-            switch (type)
-            {
-                case EffectType.Hit:
-                    main.duration = 0.5f;
-                    main.startLifetime = 0.3f;
-                    break;
-                case EffectType.Explosion:
-                    main.duration = 1.5f;
-                    main.startLifetime = 1f;
-                    break;
-                case EffectType.Status:
-                    main.duration = 2f;
-                    main.loop = true;
-                    break;
-            }
+        // Stop the system before modifying duration (Unity 6 requirement)
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        switch (type)
+        {
+            case EffectType.Hit:
+                main.duration = 0.5f;
+                main.startLifetime = 0.3f;
+                break;
+            case EffectType.Explosion:
+                main.duration = 1.5f;
+                main.startLifetime = 1f;
+                break;
+            case EffectType.Status:
+                main.duration = 2f;
+                main.loop = true;
+                break;
+        }
 
             var pooledEffect = obj.AddComponent<PooledEffect>();
             pooledEffect.effectType = type;

@@ -25,11 +25,11 @@ namespace SciFiRogueLite.Tests
         [TearDown]
         public void Teardown()
         {
-            if (testObject != null)
-            {
-                Object.DestroyImmediate(testObject);
-            }
-            DifficultyManager.Instance = null;
+if (testObject != null)
+        {
+            Object.DestroyImmediate(testObject);
+        }
+        // Note: Cannot reset Instance as it has a private setter
         }
 
         [Test]

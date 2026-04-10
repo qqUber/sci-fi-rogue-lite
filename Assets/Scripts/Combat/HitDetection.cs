@@ -4,16 +4,6 @@ using System.Collections;
 namespace SciFiRogueLite.Combat
 {
     /// <summary>
-    /// Damage types for visual feedback differentiation.
-    /// </summary>
-    public enum DamageType
-    {
-        Normal,
-        Critical,
-        Heal
-    }
-
-    /// <summary>
     /// Handles hit detection, damage application, invincibility frames,
     /// and knockback (COMB-04).
     /// </summary>
@@ -159,7 +149,7 @@ namespace SciFiRogueLite.Combat
         /// </summary>
         private void ShowDamageNumber(float damage, Vector2 sourcePos, DamageType type = DamageType.Normal)
         {
-            CombatFeedbackFX feedback = FindObjectOfType<CombatFeedbackFX>();
+            CombatFeedbackFX feedback = Object.FindAnyObjectByType<CombatFeedbackFX>();
             if (feedback != null)
             {
                 Vector2 midPoint = (Vector2)transform.position + Vector2.up * 0.5f;
@@ -190,6 +180,14 @@ namespace SciFiRogueLite.Combat
         public float GetHealthPercent()
         {
             return maxHealth > 0 ? currentHealth / maxHealth : 0;
+        }
+
+        /// <summary>
+        /// Apply direct damage without knockback (for boss encounters).
+        /// </summary>
+        public void ApplyDamage(float damage)
+        {
+            TakeDamage(damage, transform.position, Vector2.zero);
         }
     }
 }

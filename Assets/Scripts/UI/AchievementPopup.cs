@@ -56,7 +56,7 @@ namespace SciFiRogueLite.UI
         private void Start()
         {
             // Subscribe to achievement unlocks
-            var achievementSystem = FindObjectOfType<AchievementSystem>();
+            var achievementSystem = Object.FindAnyObjectByType<AchievementSystem>();
             if (achievementSystem != null)
             {
                 achievementSystem.OnAchievementUnlocked += ShowPopup;
@@ -65,7 +65,7 @@ namespace SciFiRogueLite.UI
 
         private void OnDestroy()
         {
-            var achievementSystem = FindObjectOfType<AchievementSystem>();
+            var achievementSystem = Object.FindAnyObjectByType<AchievementSystem>();
             if (achievementSystem != null)
             {
                 achievementSystem.OnAchievementUnlocked -= ShowPopup;

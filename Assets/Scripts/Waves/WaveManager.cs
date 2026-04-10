@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 using System.Collections;
+using Random = UnityEngine.Random;
 
 namespace SciFiRogueLite.Waves
 {

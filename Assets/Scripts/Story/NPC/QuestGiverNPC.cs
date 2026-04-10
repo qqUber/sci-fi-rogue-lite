@@ -281,8 +281,8 @@ namespace SciFiRogueLite.Story.NPC
                 }
                 else if (reward is ItemReward item)
                 {
-                    string quantity = item.Quantity > 1 ? $" x{item.Quantity}" : "";
-                    descriptions.Add($"{item.Item?.ItemName ?? "Item"}{quantity}");
+                string quantity = item.Quantity > 1 ? $" x{item.Quantity}" : "";
+                descriptions.Add($"{item.Item?.itemName ?? "Item"}{quantity}");
                 }
                 else
                 {

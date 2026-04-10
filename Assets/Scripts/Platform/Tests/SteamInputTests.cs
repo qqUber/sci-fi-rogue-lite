@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 using SciFiRogueLite.Platform;
+using Object = UnityEngine.Object;
 
 namespace SciFiRogueLite.Tests.Platform
 {
@@ -77,7 +78,7 @@ namespace SciFiRogueLite.Tests.Platform
         public void TearDown()
         {
             // Find and destroy any test objects
-            var testObjects = Object.FindObjectsOfType<GameObject>();
+            var testObjects = UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include);
             foreach (var obj in testObjects)
             {
                 if (obj.name.StartsWith("TestSteam"))

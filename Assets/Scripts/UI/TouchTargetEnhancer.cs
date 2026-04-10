@@ -56,7 +56,7 @@ public class TouchTargetEnhancer : MonoBehaviour
     private void Initialize()
     {
         // Find camera that renders UI
-        Canvas canvas = FindObjectOfType<Canvas>();
+        Canvas canvas = Object.FindAnyObjectByType<Canvas>();
         if (canvas != null)
         {
             _uiCamera = canvas.worldCamera;
@@ -132,7 +132,7 @@ public class TouchTargetEnhancer : MonoBehaviour
         if (!_isInitialized) Initialize();
         
         // Find all selectable UI elements (buttons, toggles, etc.)
-        var selectables = FindObjectsOfType<Selectable>(true);
+        var selectables = FindObjectsByType<Selectable>(FindObjectsInactive.Include);
         foreach (var selectable in selectables)
         {
             if (selectable.IsActive() && selectable.IsInteractable())
@@ -146,7 +146,7 @@ public class TouchTargetEnhancer : MonoBehaviour
         }
         
         // Also enhance any UI elements that might receive touch input
-        var uiElements = FindObjectsOfType<RectTransform>(true);
+        var uiElements = FindObjectsByType<RectTransform>(FindObjectsInactive.Include);
         foreach (var element in uiElements)
         {
             // Skip if it's already enhanced or not a leaf UI element

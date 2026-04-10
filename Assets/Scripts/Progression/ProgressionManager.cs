@@ -26,10 +26,13 @@ namespace SciFiRogueLite.Progression
         [Header("Player Stats")]
         public PlayerStats playerStats;
 
-        [Header("Run State")]
-        public int currentZone;
-        public int currentRoom;
-        public bool isCheckpointLoaded;
+    [Header("Run State")]
+    public int currentZone;
+    public int currentRoom;
+    public bool isCheckpointLoaded;
+
+        public event System.Action<bool, bool, float, bool> OnRunComplete;
+        public event System.Action<int> OnZoneChanged;
 
         private void Awake()
         {
@@ -131,25 +134,28 @@ namespace SciFiRogueLite.Progression
             }
         }
 
-        /// <summary>
-        /// Called on run completion (victory or defeat in hub).
-        /// </summary>
-        public void CompleteRun(bool isVictory)
+    /// <summary>
+    /// Called on run completion (victory or defeat in hub).
+    /// </summary>
+    public void CompleteRun(bool isVictory)
+    {
+        if (currentRun != null)
         {
-            if (currentRun != null)
-            {
-                currentRun.endTime = System.DateTime.Now;
-                currentRun.duration = (currentRun.endTime - currentRun.startTime).TotalSeconds;
-                currentRun.isVictory = isVictory;
+            currentRun.endTime = System.DateTime.Now;
+            currentRun.duration = (currentRun.endTime - currentRun.startTime).TotalSeconds;
+            currentRun.isVictory = isVictory;
 
-                // Add run scrap to total
-                totalScrap += currentRun.scrapCollected;
-            }
+            // Add run scrap to total
+            totalScrap += currentRun.scrapCollected;
 
-            // Save meta progress
-            SaveManager.Instance?.SaveMeta();
+            // Fire event: victory, tookDamage, duration, usedUpgrades
+            OnRunComplete?.Invoke(isVictory, false, (float)currentRun.duration, false);
         }
+
+        // Save meta progress
+        SaveManager.Instance?.SaveMeta();
     }
+}
 
     /// <summary>
     /// Serializable run progression data for checkpoint saves.

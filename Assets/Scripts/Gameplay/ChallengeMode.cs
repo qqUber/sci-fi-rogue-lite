@@ -89,9 +89,9 @@ namespace SciFiRogueLite.Gameplay
         /// <summary>
         /// Create the Hard Mode challenge (+50% difficulty).
         /// </summary>
-        private ChallengeConfig CreateHardModeChallenge()
-        {
-            ChallengeConfig config = CreateInstance<ChallengeConfig>();
+    private ChallengeConfig CreateHardModeChallenge()
+    {
+        ChallengeConfig config = ScriptableObject.CreateInstance<ChallengeConfig>();
             config.challengeId = "hard_mode";
             config.displayName = "Hard Mode";
             config.description = "Enemies deal 50% more damage and have 50% more health.";
@@ -105,9 +105,9 @@ namespace SciFiRogueLite.Gameplay
         /// <summary>
         /// Create the No Health Regen challenge.
         /// </summary>
-        private ChallengeConfig CreateNoHealthRegenChallenge()
-        {
-            ChallengeConfig config = CreateInstance<ChallengeConfig>();
+    private ChallengeConfig CreateNoHealthRegenChallenge()
+    {
+        ChallengeConfig config = ScriptableObject.CreateInstance<ChallengeConfig>();
             config.challengeId = "no_health_regen";
             config.displayName = "No Health Regen";
             config.description = "Health regeneration is disabled. Health pickups are reduced by 50%.";
@@ -121,9 +121,9 @@ namespace SciFiRogueLite.Gameplay
         /// <summary>
         /// Create the Speed Run challenge (2x enemy speed).
         /// </summary>
-        private ChallengeConfig CreateSpeedRunChallenge()
-        {
-            ChallengeConfig config = CreateInstance<ChallengeConfig>();
+    private ChallengeConfig CreateSpeedRunChallenge()
+    {
+        ChallengeConfig config = ScriptableObject.CreateInstance<ChallengeConfig>();
             config.challengeId = "speed_run";
             config.displayName = "Speed Run";
             config.description = "Enemies move and attack 2x faster. 25% bonus scrap per kill.";

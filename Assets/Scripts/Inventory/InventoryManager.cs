@@ -335,7 +335,7 @@ namespace SciFiRogueLite.Inventory
         // Spawn notification UI
         if (unlockNotificationPrefab != null)
         {
-            Canvas targetCanvas = notificationCanvas != null ? notificationCanvas : FindObjectOfType<Canvas>();
+            Canvas targetCanvas = notificationCanvas != null ? notificationCanvas : Object.FindAnyObjectByType<Canvas>();
             if (targetCanvas == null)
             {
                 Debug.LogWarning("[InventoryManager] No canvas found for notification");

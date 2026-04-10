@@ -65,7 +65,7 @@ namespace SciFiRogueLite.VFX
 
         // Active particle tracking
         private int activeParticleCount = 0;
-        private Dictionary<int, ParticleSystem> activeSystems;
+        private Dictionary<ParticleSystem, ParticleSystem> activeSystems;
 
         private void Awake()
         {
@@ -77,7 +77,7 @@ namespace SciFiRogueLite.VFX
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
-            activeSystems = new Dictionary<int, ParticleSystem>();
+            activeSystems = new Dictionary<ParticleSystem, ParticleSystem>();
         }
 
         /// <summary>
@@ -117,15 +117,14 @@ namespace SciFiRogueLite.VFX
         {
             if (ps == null) return;
 
-            int instanceId = ps.GetInstanceID();
-            if (activeSystems.ContainsKey(instanceId))
+            if (activeSystems.ContainsKey(ps))
             {
                 Debug.LogWarning($"[ParticleBudget] System already registered: {ps.name}");
                 return;
             }
 
             int particleCount = ps.main.maxParticles;
-            activeSystems[instanceId] = ps;
+            activeSystems[ps] = ps;
 
             // T-03-07-01: Clamp count to prevent overflow
             activeParticleCount = Mathf.Clamp(activeParticleCount + particleCount, 0, maxBudget * 2);
@@ -142,8 +141,7 @@ namespace SciFiRogueLite.VFX
         {
             if (ps == null) return;
 
-            int instanceId = ps.GetInstanceID();
-            if (!activeSystems.Remove(instanceId))
+            if (!activeSystems.Remove(ps))
             {
                 Debug.LogWarning($"[ParticleBudget] System not registered: {ps.name}");
                 return;

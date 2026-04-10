@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 using SciFiRogueLite.Achievements;
 using SciFiRogueLite.Secrets;
+using SciFiRogueLite.Combat;
 
 namespace SciFiRogueLite.Progression
 {
@@ -143,7 +144,7 @@ namespace SciFiRogueLite.Progression
         public void SaveCheckpoint(RunProgression runData)
         {
             // Add current player state
-            var player = FindObjectOfType<PlayerController>(); // Will be implemented in Combat
+            var player = Object.FindAnyObjectByType<PlayerController>(); // Will be implemented in Combat
             if (player != null)
             {
                 runData.playerPosition = player.transform.position;

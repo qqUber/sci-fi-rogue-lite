@@ -7,7 +7,7 @@ namespace SciFiRogueLite.Achievements
     /// Achievement data definition for each achievement.
     /// </summary>
     [System.Serializable]
-    public class AchievementData
+    public partial class AchievementData
     {
         public string id;
         public string name;

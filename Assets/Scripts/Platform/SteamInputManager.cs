@@ -166,9 +166,9 @@ namespace SciFiRogueLite.Platform
         /// </summary>
         private ulong GetFirstControllerHandle()
         {
-            // Placeholder - in production would return actual controller handle
-            // Return non-zero to indicate success
-            return SteamRunning ? 1 : 0;
+        // Placeholder - in production would return actual controller handle
+        // Return non-zero to indicate success
+        return SteamRunning ? 1ul : 0ul;
         }
 
         /// <summary>
