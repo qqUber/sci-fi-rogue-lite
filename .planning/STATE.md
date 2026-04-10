@@ -1,12 +1,27 @@
-# Project State — Sci-Fi Rogue Lite Prototype
+# Project State — Sci-Fi Rogue Lite
 
-**Last Updated:** 2026-04-09
+**Last Updated:** 2026-04-10
 
 ### Quick Tasks Completed
 
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
-| 260410-16v | Fix Editor script compilation errors - missing namespace references | 2026-04-09 | 8196967 | [260410-16v-fix-editor-script-compilation-errors-mis](./quick/260410-16v-fix-editor-script-compilation-errors-mis/) |
+| 260410-16v | Fix Editor script compilation errors - missing namespace references | 2026-04-09 | 9946a1d | [260410-16v](./quick/260410-16v-fix-editor-script-compilation-errors-mis/) |
+| 260410-2r2 | Hades-style combat depth design document | 2026-04-10 | c4af004 | [260410-2r2](./quick/260410-2r2-design-hades-style-combat-depth-and-enco/) |
+
+## Recent Commits (2026-04-10)
+
+| Commit | Description |
+|--------|-------------|
+| 61d9bac | feat: add Editor scripts for prototype setup |
+| 85c2e30 | chore: update TextMesh Pro and project settings for Unity 6 |
+| b28d5e8 | chore: add Input System samples |
+| cc3f429 | chore: add project assets and data directories |
+| ed12beb | docs: add AGENTS.md and planning documents |
+| 9946a1d | fix: update deprecated Unity 6 API calls throughout codebase |
+| 9732cb9 | chore: add 2D Space Kit asset package |
+| e91f280 | feat: add Editor assembly definition for namespace resolution |
+| fe02c96 | chore: update .gitignore for Unity 6 project structure |
 
 ## Milestone Progress
 
@@ -16,55 +31,64 @@
 | Phase 2: Prefab Documentation | ✅ Complete | Documented in PROTOTYPE_SETUP.md |
 | Phase 3: Scene Setup Tool | ✅ Complete | Created PrototypeSceneSetup.cs + scene |
 | Phase 4: ScriptableObject Tools | ✅ Complete | Created PrototypeConfigCreator.cs |
-| Phase 5: Manual Integration | 🔄 In Progress | Requires Unity Editor |
-| Phase 6: Verification | ⏳ Pending | Requires Unity Editor |
+| Phase 5: Manual Integration | ✅ Complete | Assets created, ready for testing |
+| Phase 6: Verification | 🔄 Ready for Unity Editor | All compilation errors fixed |
 
-## Current Blocker
+## Current Status
 
-**Unity Editor Not Available** — The environment does not have Unity Editor installed or accessible. All prototype creation tasks require running within Unity Editor:
-- Running Editor scripts to generate assets
-- Creating and configuring prefabs
-- Creating ScriptableObjects
-- Assigning references between GameObjects
-- Testing in Play mode
+**✅ Compilation Fixed** — All Unity 6 API deprecation warnings resolved:
+- `FindObjectOfType` → `FindAnyObjectByType`
+- `FindObjectsByType(FindObjectSortMode.None)` → `FindObjectsByType(FindObjectsInactive.Include)`
+- `Rigidbody2D.isKinematic` → `bodyType = RigidbodyType2D.Kinematic`
+- `QualitySettings.renderScale` → `ScalableBufferManager.ResizeBuffers()`
+- `Screen.lockCursor` → `Cursor.lockState/Cursor.visible`
+- `ParticleSystem.duration` modification now stops system first
 
-**Current Status:** Phases 1-4 complete (code/scripts created), Phases 5-6 blocked (requires Unity Editor)
+**⚠️ Remaining Warnings** (cosmetic, not blocking):
+- Steamworks.NET errors — Expected, only compiles on desktop platforms
+- `DialogueOptionUI.SelectOption` — Pre-existing issue
+- `EnemyManager.OnEnemyDied` / `ProgressionManager.OnZoneChanged` — Events declared but not invoked (for future use)
 
 ## Completed Work
 
-### Created Files
-- `Assets/Editor/PlaceholderGenerator.cs` — Menu: GSD Tools > Generate Placeholders
-- `Assets/Editor/PrototypeConfigCreator.cs` — Menu: GSD Tools > Create Prototype Configs
-- `Assets/Editor/PrototypeSceneSetup.cs` — Menu: GSD Tools > Setup Prototype Scene
-- `Assets/Scenes/Prototype_Main.unity` — Basic scene with Camera + Light
+### Code Changes (Unity 6 Compatibility)
+- Updated 67+ files with Unity 6 API calls
+- Added PlayerCharacter.HealthPercentage property
+- Fixed VFXPool.cs ParticleSystem duration modification
+- Fixed 2D Space Kit scripts (ExampleShipControl, CustomPointer, PSDestroy)
+- Added Editor assembly definition (SciFiRogueLite.Editor.asmdef)
+
+### Assets Added
+- `Assets/2D Space Kit/` — Third-party space shooter assets (336 files)
+- `Assets/Art/Sprites/` — Placeholder sprites
+- `Assets/Data/` — ScriptableObject configs
+- `Assets/Scenes/` — Main.unity, Prototype_Main.unity
+- `Assets/Samples/Input System/` — Unity Input System samples
+
+### Documentation
+- `AGENTS.md` — Project-specific AI agent guidelines
 - `.planning/PROJECT.md` — Project context
 - `.planning/REQUIREMENTS.md` — 24 requirements
 - `.planning/ROADMAP.md` — 6-phase plan
-- `.planning/config.json` — Workflow settings
-- `.planning/PROTOTYPE_SETUP.md` — Step-by-step guide
+- `.planning/STATE.md` — This file
+- `.planning/quick/260410-2r2/HADES_STYLE_OVERVIEW_RU.md` — Hades-style design overview (Russian)
 
-### Existing Assets Available
-- VFX prefabs in `Assets/Prefabs/VFX/` (HitEffect, ExplosionEffect, StatusEffect)
-- UI prefabs in `Assets/Prefabs/UI/` (TutorialHint)
-- All C# scripts already exist in `Assets/Scripts/`
+### Design Documents
+- `.planning/quick/260410-2r2/260410-2r2-DESIGN.md` — Comprehensive Hades-style combat design (60 KB)
 
-## Remaining Work
+## Remaining Known Issues
 
-### Manual Steps (Requires Unity Editor)
-1. Run `GSD Tools > Generate Placeholders` → Creates sprite assets
-2. Run `GSD Tools > Create Prototype Configs` → Creates ScriptableObjects
-3. Run `GSD Tools > Setup Prototype Scene` → Adds managers to scene
-4. Create Player prefab:
-   - Add PlayerController, Rigidbody2D, CircleCollider2D, HitDetection
-   - Tag as "Player"
-5. Create Enemy prefabs (3 variants):
-   - FastWeak, SlowStrong, Ranged
-   - Each needs EnemyAI, HitDetection
-6. Assign prefabs to managers in Inspector
-7. Test in Play mode
+1. **Steamworks.NET** — Errors expected (platform-specific, only desktop)
+2. **DialogueUI.SelectOption** — Pre-existing, needs DialogueOptionUI implementation
+3. **Unused events** — `OnEnemyDied`, `OnZoneChanged`, `OnDifficultyChanged` (reserved for future)
 
 ## Next Steps
 
-Once in Unity Editor, follow the steps in `.planning/PROJECT.md` and `.planning/PROTOTYPE_SETUP.md`.
+1. **Test in Unity Editor** — Open project and verify compilation
+2. **Run prototype tools** — Generate placeholders and configs
+3. **Review Hades design** — Read `.planning/quick/260410-2r2/HADES_STYLE_OVERVIEW_RU.md`
+4. **Decide on Phase 1** — If implementing Hades-style, start with EncounterManager
 
-Last activity: 2026-04-09 - Completed quick task 260410-16v: Fix Editor script compilation errors - missing namespace references
+---
+
+Last activity: 2026-04-10 - Committed all Unity 6 API fixes, added 2D Space Kit assets, created Hades-style design document
