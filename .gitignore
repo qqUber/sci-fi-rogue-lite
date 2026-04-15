@@ -73,17 +73,19 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 
-# === AI Tool Internal Files (DO NOT TRACK) ===
+# === Internal Tooling and Planning ===
 .kilo/
-
-# === GSD Planning (TRACK THIS) ===
-# We want to track .planning/ directory for project management
-# .planning/ is now tracked in git
-
-# === AGENTS.md variants ===
-# Keep AGENTS.md tracked, but ignore backup files
-AGENTS.md.bak
-*_AGENTS.md
+.planning/
+.vscode/
+AGENTS.md
+*.md
+!README.md
+!DEVELOPMENT.md
+!GETTING-STARTED.md
+!ARCHITECTURE.md
+!ASSETS_GUIDE.md
+!CONFIGURATION.md
+!TESTING.md
 
 # === Temporary/Generated Files ===
 nul
