@@ -133,18 +133,34 @@ namespace SciFiRogueLite.Combat
         return enemy;
     }
 
-        /// <summary>
-        /// Spawn enemy at random position around the player.
-        /// </summary>
-        public GameObject SpawnEnemyRandom(EnemyArchetype archetype)
-        {
-            if (playerTransform == null) return null;
+    /// <summary>
+    /// Spawn enemy at random position inside a dungeon room (not just near player).
+    /// Uses SimpleDungeonGenerator.GetEnemySpawnPosition() for room-based spawning.
+    /// Falls back to player-relative position if no dungeon generator available.
+    /// </summary>
+    public GameObject SpawnEnemyRandom(EnemyArchetype archetype)
+    {
+        Vector2 spawnPosition;
 
-            Vector2 randomPos = Random.insideUnitCircle.normalized * 
-                Random.Range(minSpawnDistance, maxSpawnDistance);
-            
-            return SpawnEnemy(archetype, (Vector2)playerTransform.position + randomPos);
+        // Use dungeon generator for room-based spawning (enemies spawn INSIDE rooms)
+        if (SciFiRogueLite.Generation.SimpleDungeonGenerator.Instance != null)
+        {
+            spawnPosition = SciFiRogueLite.Generation.SimpleDungeonGenerator.Instance.GetEnemySpawnPosition();
         }
+        else if (playerTransform != null)
+        {
+            // Fallback: spawn relative to player (old behavior)
+            Vector2 randomPos = Random.insideUnitCircle.normalized *
+                Random.Range(minSpawnDistance, maxSpawnDistance);
+            spawnPosition = (Vector2)playerTransform.position + randomPos;
+        }
+        else
+        {
+            return null;
+        }
+
+        return SpawnEnemy(archetype, spawnPosition);
+    }
 
         /// <summary>
         /// Remove enemy from active list (when killed).

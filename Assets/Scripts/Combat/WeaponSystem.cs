@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using SciFiRogueLite.Data;
 using SciFiRogueLite.UI;
+using SciFiRogueLite.Core;
 
 namespace SciFiRogueLite.Combat
 {
@@ -223,7 +224,28 @@ namespace SciFiRogueLite.Combat
             if (enemy != null)
             {
                 Vector2 knockbackDir = transform.up;
-                enemy.TakeDamage(damage, transform.position, knockbackDir);
+                int seed = DeterministicRandom.Combine(
+                    DeterministicRandom.FromPosition(transform.position),
+                    enemy.EntityId,
+                    Mathf.RoundToInt(damage * 100f));
+                bool isCritical = CombatMath.RollCritical(CombatMath.CRITICAL_BASE_CHANCE, seed);
+                float finalDamage = CombatMath.CalculateFinalDamage(
+                    damage,
+                    1f,
+                    enemy.DamageResistance,
+                    CombatMath.CRITICAL_BASE_MULTIPLIER,
+                    isCritical,
+                    0f,
+                    seed);
+
+                enemy.ApplyDamage(new DamageInfo
+                {
+                    attackerId = DeterministicRandom.GetRuntimeId(this),
+                    finalDamage = finalDamage,
+                    isCritical = isCritical,
+                    sourcePosition = transform.position,
+                    knockbackDirection = knockbackDir
+                });
             }
         }
     }
@@ -423,7 +445,28 @@ namespace SciFiRogueLite.Combat
                 if (enemy != null)
                 {
                     Vector2 knockbackDir = ((Vector2)hit.transform.position - position).normalized;
-                    enemy.TakeDamage(damage, position, knockbackDir * knockbackForce);
+                    int seed = DeterministicRandom.Combine(
+                        DeterministicRandom.FromPosition(position),
+                        enemy.EntityId,
+                        Mathf.RoundToInt(damage * 100f));
+                    bool isCritical = CombatMath.RollCritical(CombatMath.CRITICAL_BASE_CHANCE, seed);
+                    float finalDamage = CombatMath.CalculateFinalDamage(
+                        damage,
+                        1f,
+                        enemy.DamageResistance,
+                        CombatMath.CRITICAL_BASE_MULTIPLIER,
+                        isCritical,
+                        0f,
+                        seed);
+
+                    enemy.ApplyDamage(new DamageInfo
+                    {
+                        attackerId = DeterministicRandom.GetRuntimeId(this),
+                        finalDamage = finalDamage,
+                        isCritical = isCritical,
+                        sourcePosition = position,
+                        knockbackDirection = knockbackDir * knockbackForce
+                    });
                 }
             }
         }
@@ -485,7 +528,28 @@ namespace SciFiRogueLite.Combat
                 if (enemy != null)
                 {
                     Vector2 knockbackDir = ((Vector2)hit.transform.position - (Vector2)transform.position).normalized;
-                    enemy.TakeDamage(damage, transform.position, knockbackDir * knockback);
+                    int seed = DeterministicRandom.Combine(
+                        DeterministicRandom.FromPosition(transform.position),
+                        enemy.EntityId,
+                        Mathf.RoundToInt(damage * 100f));
+                    bool isCritical = CombatMath.RollCritical(CombatMath.CRITICAL_BASE_CHANCE, seed);
+                    float finalDamage = CombatMath.CalculateFinalDamage(
+                        damage,
+                        1f,
+                        enemy.DamageResistance,
+                        CombatMath.CRITICAL_BASE_MULTIPLIER,
+                        isCritical,
+                        0f,
+                        seed);
+
+                    enemy.ApplyDamage(new DamageInfo
+                    {
+                        attackerId = DeterministicRandom.GetRuntimeId(this),
+                        finalDamage = finalDamage,
+                        isCritical = isCritical,
+                        sourcePosition = transform.position,
+                        knockbackDirection = knockbackDir * knockback
+                    });
                 }
             }
 

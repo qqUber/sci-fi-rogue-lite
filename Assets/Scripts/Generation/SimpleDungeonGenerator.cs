@@ -25,27 +25,43 @@ namespace SciFiRogueLite.Generation
         public int corridorWidth = 2;
 
         [Tooltip("Tile size in world units")]
-        public float tileSize = 1f;
+    public float tileSize = 1f;
+
+    [Header("Scaling Fix (Unity 6)")]
+    [Tooltip("Multiplier for all generated visuals to fix 'giant sprites' issue")]
+    public float globalVisualScale = 0.1f;
 
     [Header("Visual Settings")]
-    [Tooltip("Floor color")]
-    public Color floorColor = new Color(0.25f, 0.25f, 0.35f); // More visible grey-blue
+    [Tooltip("Floor color (base color, rooms will have variations)")]
+    public Color floorColor = new Color(0.25f, 0.25f, 0.35f);
 
     [Tooltip("Wall color")]
-    public Color wallColor = new Color(0.1f, 0.1f, 0.15f); // Darker walls for contrast
+    public Color wallColor = new Color(0.1f, 0.1f, 0.15f);
 
     [Tooltip("Corridor color")]
-    public Color corridorColor = new Color(0.2f, 0.2f, 0.28f); // Slightly different for corridors
+    public Color corridorColor = new Color(0.2f, 0.2f, 0.28f);
+
+    [Tooltip("Enable colorful rooms (each room has distinct color for visibility)")]
+    public bool useColorfulRooms = true;
+
+    [Tooltip("Color saturation for colorful rooms (0-1)")]
+    [Range(0.3f, 1f)]
+    public float roomColorSaturation = 0.6f;
+
+    [Tooltip("Color brightness for colorful rooms (0-1)")]
+    [Range(0.3f, 1f)]
+    public float roomColorBrightness = 0.5f;
 
         [Header("Spawn Points")]
         public Vector2Int playerSpawnRoom = Vector2Int.zero;
         public Vector2Int enemySpawnRoom = new Vector2Int(1, 0);
 
-        // Generated dungeon data
-        private HashSet<Vector2Int> floorTiles = new HashSet<Vector2Int>();
-        private HashSet<Vector2Int> wallTiles = new HashSet<Vector2Int>();
-        private List<RectInt> rooms = new List<RectInt>();
-        private List<Corridor> corridors = new List<Corridor>();
+    // Generated dungeon data
+    private HashSet<Vector2Int> floorTiles = new HashSet<Vector2Int>();
+    private HashSet<Vector2Int> wallTiles = new HashSet<Vector2Int>();
+    private List<RectInt> rooms = new List<RectInt>();
+    private List<Corridor> corridors = new List<Corridor>();
+    private Dictionary<RectInt, Color> roomColors = new Dictionary<RectInt, Color>(); // Color per room
 
         // Parent for generated objects
         private Transform dungeonParent;
@@ -85,12 +101,13 @@ namespace SciFiRogueLite.Generation
             Debug.Log($"[SimpleDungeonGenerator] Generated dungeon with {rooms.Count} rooms, seed={seed}");
         }
 
-        private void ClearDungeon()
-        {
-            floorTiles.Clear();
-            wallTiles.Clear();
-            rooms.Clear();
-            corridors.Clear();
+    private void ClearDungeon()
+    {
+        floorTiles.Clear();
+        wallTiles.Clear();
+        rooms.Clear();
+        corridors.Clear();
+        roomColors.Clear(); // Clear room color mapping
 
             // Destroy previous dungeon parent
             if (dungeonParent != null)
@@ -145,21 +162,29 @@ namespace SciFiRogueLite.Generation
                     if (!canPlace) break;
                 }
 
-                if (canPlace)
+            if (canPlace)
+            {
+                // Mark grid
+                for (int dx = 0; dx < width; dx++)
                 {
-                    // Mark grid
-                    for (int dx = 0; dx < width; dx++)
+                    for (int dy = 0; dy < height; dy++)
                     {
-                        for (int dy = 0; dy < height; dy++)
-                        {
-                            grid[x + dx, y + dy] = 1;
-                            floorTiles.Add(new Vector2Int(x + dx, y + dy));
-                        }
+                        grid[x + dx, y + dy] = 1;
+                        floorTiles.Add(new Vector2Int(x + dx, y + dy));
                     }
-
-                    rooms.Add(new RectInt(x, y, width, height));
-                    roomsCreated++;
                 }
+
+                RectInt newRoom = new RectInt(x, y, width, height);
+                rooms.Add(newRoom);
+
+                // Assign unique color to this room if colorful mode enabled
+                if (useColorfulRooms)
+                {
+                    roomColors[newRoom] = GenerateRoomColor(rooms.Count - 1);
+                }
+
+                roomsCreated++;
+            }
             }
         }
 
@@ -240,43 +265,87 @@ namespace SciFiRogueLite.Generation
             }
         }
 
-        private void VisualizeDungeon()
+    private void VisualizeDungeon()
+    {
+        // Create floor parent
+        Transform floorParent = new GameObject("Floors").transform;
+        floorParent.SetParent(dungeonParent);
+
+        // Create wall parent
+        Transform wallParent = new GameObject("Walls").transform;
+        wallParent.SetParent(dungeonParent);
+
+        // Create tiles
+        GameObject floorPrefab = CreateFloorTile();
+        GameObject wallPrefab = CreateWallTile();
+
+        // Build a map of tile positions to their rooms for color lookup
+        Dictionary<Vector2Int, RectInt> tileToRoom = new Dictionary<Vector2Int, RectInt>();
+        foreach (var room in rooms)
         {
-            // Create floor parent
-            Transform floorParent = new GameObject("Floors").transform;
-            floorParent.SetParent(dungeonParent);
-
-            // Create wall parent
-            Transform wallParent = new GameObject("Walls").transform;
-            wallParent.SetParent(dungeonParent);
-
-            // Create tiles
-            GameObject floorPrefab = CreateFloorTile();
-            GameObject wallPrefab = CreateWallTile();
-
-            // Spawn floor tiles
-            foreach (Vector2Int pos in floorTiles)
+            for (int x = room.x; x < room.x + room.width; x++)
             {
-                Vector3 worldPos = new Vector3(pos.x * tileSize, pos.y * tileSize, 0);
-                GameObject tile = Instantiate(floorPrefab, worldPos, Quaternion.identity, floorParent);
-                tile.name = $"Floor_{pos.x}_{pos.y}";
+                for (int y = room.y; y < room.y + room.height; y++)
+                {
+                    tileToRoom[new Vector2Int(x, y)] = room;
+                }
             }
-
-            // Spawn wall tiles
-            foreach (Vector2Int pos in wallTiles)
-            {
-                Vector3 worldPos = new Vector3(pos.x * tileSize, pos.y * tileSize, 0);
-                GameObject tile = Instantiate(wallPrefab, worldPos, Quaternion.identity, wallParent);
-                tile.name = $"Wall_{pos.x}_{pos.y}";
-            }
-
-            // Cleanup prefabs (they were just templates)
-            Destroy(floorPrefab);
-            Destroy(wallPrefab);
-
-            // Add collider to walls
-            AddColliderToWalls(wallParent);
         }
+
+        // Spawn floor tiles with room-specific colors
+        foreach (Vector2Int pos in floorTiles)
+        {
+            float visualTileSize = tileSize * globalVisualScale;
+            Vector3 worldPos = new Vector3(pos.x * visualTileSize, pos.y * visualTileSize, 0);
+            GameObject tile = Instantiate(floorPrefab, worldPos, Quaternion.identity, floorParent);
+            tile.name = $"Floor_{pos.x}_{pos.y}";
+            tile.transform.localScale = Vector3.one * globalVisualScale;
+
+            // Apply room color if colorful mode enabled
+            if (useColorfulRooms && tileToRoom.TryGetValue(pos, out RectInt room))
+            {
+                SpriteRenderer sr = tile.GetComponent<SpriteRenderer>();
+                if (sr != null && roomColors.TryGetValue(room, out Color roomColor))
+                {
+                    sr.color = roomColor;
+                }
+            }
+        }
+
+        // Spawn wall tiles
+        foreach (Vector2Int pos in wallTiles)
+        {
+            float visualTileSize = tileSize * globalVisualScale;
+            Vector3 worldPos = new Vector3(pos.x * visualTileSize, pos.y * visualTileSize, 0);
+            GameObject tile = Instantiate(wallPrefab, worldPos, Quaternion.identity, wallParent);
+            tile.name = $"Wall_{pos.x}_{pos.y}";
+            tile.transform.localScale = Vector3.one * globalVisualScale;
+        }
+
+        // Cleanup prefabs (they were just templates)
+        Destroy(floorPrefab);
+        Destroy(wallPrefab);
+
+        // Add collider to walls
+        AddColliderToWalls(wallParent);
+
+        Debug.Log($"[SimpleDungeonGenerator] Visualized {rooms.Count} colorful rooms");
+    }
+
+    /// <summary>
+    /// Generate a unique color for a room based on its index.
+    /// Uses HSV color space for distinct, visible colors.
+    /// </summary>
+    private Color GenerateRoomColor(int roomIndex)
+    {
+        // Distribute hues evenly across the color spectrum
+        float hue = (roomIndex * 0.6180339885f) % 1f; // Golden ratio for good distribution
+        float saturation = roomColorSaturation;
+        float value = roomColorBrightness;
+
+        // Convert HSV to RGB
+        return Color.HSVToRGB(hue, saturation, value);
+    }
 
         private GameObject CreateFloorTile()
         {

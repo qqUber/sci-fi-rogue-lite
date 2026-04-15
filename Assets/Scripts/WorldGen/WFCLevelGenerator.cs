@@ -73,10 +73,9 @@ namespace SciFiRogueLite.WorldGen
         /// </summary>
         public WFCLevel GenerateLevel(int levelNumber, int seed = 0)
         {
-            // Use provided seed or generate random
             if (seed == 0)
             {
-                seed = System.DateTime.Now.Millisecond;
+                seed = defaultSeed != 0 ? defaultSeed : Mathf.Abs(System.Environment.TickCount);
             }
 
             Debug.Log($"[WFCLevelGenerator] Generating level {levelNumber} with seed {seed}");
@@ -146,13 +145,15 @@ namespace SciFiRogueLite.WorldGen
 
             float tileSize = 5f; // Spacing between tiles
 
+            int allowedPlacements = Mathf.Max(maxPlacementAttempts, width * height);
+
             for (int x = 0; x < width; x++)
             {
                 for (int z = 0; z < height; z++)
                 {
-                    if (generationAttempts >= maxPlacementAttempts)
+                    if (generationAttempts >= allowedPlacements)
                     {
-                        Debug.LogWarning($"[WFCLevelGenerator] Max placement attempts reached ({maxPlacementAttempts})");
+                        Debug.LogWarning($"[WFCLevelGenerator] Max placement attempts reached ({allowedPlacements})");
                         break;
                     }
 
@@ -169,7 +170,7 @@ namespace SciFiRogueLite.WorldGen
                     currentLevel.AddTile(tile);
                 }
 
-                if (generationAttempts >= maxPlacementAttempts)
+                if (generationAttempts >= allowedPlacements)
                 {
                     break;
                 }

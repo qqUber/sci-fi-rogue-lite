@@ -25,6 +25,14 @@ namespace SciFiRogueLite.Bootstrap
                 return;
             }
 
+            // If GameBootstrapFix is present, it will handle the setup
+            if (Object.FindAnyObjectByType<SciFiRogueLite.Core.GameBootstrapFix>() != null)
+            {
+                Debug.Log("[RuntimeSceneBootstrapper] GameBootstrapFix found, skipping auto-bootstrap.");
+                initialized = true;
+                return;
+            }
+
             GameObject bootstrap = new GameObject(BootstrapObjectName);
             DontDestroyOnLoad(bootstrap);
             bootstrap.AddComponent<RuntimeSceneBootstrapper>();

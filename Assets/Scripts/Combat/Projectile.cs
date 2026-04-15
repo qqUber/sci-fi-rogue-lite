@@ -1,7 +1,8 @@
 using UnityEngine;
 using System.Collections.Generic;
-using SciFiRogueLite.Data;
 using SciFiRogueLite.Audio;
+using SciFiRogueLite.Core;
+using SciFiRogueLite.Data;
 
 namespace SciFiRogueLite.Combat
 {
@@ -42,28 +43,27 @@ namespace SciFiRogueLite.Combat
             }
         }
 
-    public void Initialize(Vector2 dir, float spd, float dmg, float life, bool pier)
-    {
-        direction = dir.normalized;
-        speed = spd;
-        damage = dmg;
-        lifetime = life;
-        piercing = pier;
-        initialized = true;
-
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        transform.rotation = Quaternion.AngleAxis(angle, Vector3.forward);
-
-        if (rb != null)
+        public void Initialize(Vector2 dir, float spd, float dmg, float life, bool pier)
         {
-            rb.linearVelocity = direction * speed;
+            direction = dir.normalized;
+            speed = spd;
+            damage = dmg;
+            lifetime = life;
+            piercing = pier;
+            initialized = true;
+
+            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.AngleAxis(angle, Vector3.forward);
+
+            if (rb != null)
+            {
+                rb.linearVelocity = direction * speed;
+            }
+
+            SoundManager.PlayShoot();
+
+            Destroy(gameObject, lifetime);
         }
-
-        // Play shoot sound
-        SoundManager.PlayShoot();
-
-        Destroy(gameObject, lifetime);
-    }
 
         public void InitializeWithWeapon(Vector2 dir, float spd, float dmg, float life, bool pier,
             WeaponData weapon, SynergySystem synergy, WeaknessSystem weakness)
@@ -85,41 +85,75 @@ namespace SciFiRogueLite.Combat
             }
         }
 
-    private void OnTriggerEnter2D(Collider2D other)
-    {
-        if (other.isTrigger && other.GetComponent<Projectile>() != null)
-            return;
-
-        // Skip if hitting the player (player projectiles shouldn't damage player)
-        if (other.CompareTag("Player"))
-            return;
-
-        // Skip if hitting another projectile
-        if (other.GetComponent<Projectile>() != null)
-            return;
-
-        HitDetection enemy = other.GetComponent<HitDetection>();
-        EnemyAI enemyComponent = other.GetComponent<EnemyAI>();
-
-        if (enemy != null || enemyComponent != null)
+        private void OnTriggerEnter2D(Collider2D other)
         {
-            if (!hitEnemies.Contains(other.gameObject))
+            if (other.isTrigger && other.GetComponent<Projectile>() != null)
             {
-                hitEnemies.Add(other.gameObject);
+                return;
+            }
 
-                float finalDamage = damage;
+            if (other.CompareTag("Player"))
+            {
+                return;
+            }
 
-                if (enemy != null)
+            if (other.GetComponent<Projectile>() != null)
+            {
+                return;
+            }
+
+            HitDetection enemy = other.GetComponent<HitDetection>();
+            EnemyAI enemyComponent = other.GetComponent<EnemyAI>();
+
+            if (enemy != null || enemyComponent != null)
+            {
+                if (!hitEnemies.Contains(other.gameObject))
                 {
-                    enemy.TakeDamage(finalDamage, transform.position, direction * 5f);
-                }
+                    hitEnemies.Add(other.gameObject);
 
-                if (!piercing)
-                {
-                    Destroy(gameObject);
+                    float finalDamage = damage;
+                    bool isCritical = false;
+
+                    if (enemy != null)
+                    {
+                        float damageMultiplier = 1f;
+                        EnemyAI targetAI = enemy.GetComponent<EnemyAI>();
+                        if (weaknessSystem != null && targetAI != null && targetAI.enemyData != null)
+                        {
+                            damageMultiplier = weaknessSystem.GetWeaknessMultiplier(weaponElement, targetAI.enemyData);
+                        }
+
+                        int seed = DeterministicRandom.Combine(
+                            DeterministicRandom.FromPosition(transform.position),
+                            enemy.EntityId,
+                            Mathf.RoundToInt(damage * 100f));
+
+                        isCritical = CombatMath.RollCritical(CombatMath.CRITICAL_BASE_CHANCE, seed);
+                        finalDamage = CombatMath.CalculateFinalDamage(
+                            damage,
+                            damageMultiplier,
+                            enemy.DamageResistance,
+                            CombatMath.CRITICAL_BASE_MULTIPLIER,
+                            isCritical,
+                            0f,
+                            seed);
+
+                        enemy.ApplyDamage(new DamageInfo
+                        {
+                            attackerId = DeterministicRandom.GetRuntimeId(this),
+                            finalDamage = finalDamage,
+                            isCritical = isCritical,
+                            sourcePosition = transform.position,
+                            knockbackDirection = direction * 5f
+                        });
+                    }
+
+                    if (!piercing)
+                    {
+                        Destroy(gameObject);
+                    }
                 }
             }
         }
-    }
     }
 }

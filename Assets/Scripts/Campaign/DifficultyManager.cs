@@ -1,22 +1,20 @@
 using UnityEngine;
 using SciFiRogueLite.Combat;
-using SciFiRogueLite.Progression;
 
 namespace SciFiRogueLite.Campaign
 {
     /// <summary>
     /// Manages progressive difficulty scaling across the campaign.
-    /// Uses S-Curve progression: slow 0-2, steep 3-7, plateau 8-9
+    /// GDD contract: 1.0 + (level - 1) * 0.15
     /// </summary>
     public class DifficultyManager : MonoBehaviour
     {
         public static DifficultyManager Instance { get; private set; }
 
-        [Header("S-Curve Difficulty Settings")]
+        [Header("Linear Difficulty Settings")]
         public float minMultiplier = 1.0f;
-        public float maxMultiplier = 3.2f;
-        public float curveSteepness = 1.8f;
-        public float curveMidpoint = 4.5f;
+        public float perLevelIncrease = 0.15f;
+        public float maxMultiplier = 4.2f;
 
         public event System.Action<float> OnDifficultyChanged;
 
@@ -33,48 +31,40 @@ namespace SciFiRogueLite.Campaign
         }
 
         /// <summary>
-        /// Get S-Curve difficulty multiplier for specified level (0-9).
-        /// Formula: y = min + (max - min) / (1 + e^(-k*(x - x0)))
+        /// Get linear difficulty multiplier for specified level.
         /// </summary>
         public float GetDifficultyForLevel(int levelNumber)
         {
-            // Clamp input to valid campaign levels 0-9
-            int level = Mathf.Clamp(levelNumber, 0, 9);
-            
-            // Sigmoid S-Curve implementation
-            float exponent = -curveSteepness * (level - curveMidpoint);
-            float sigmoid = 1f / (1f + Mathf.Exp(exponent));
-            
-            float multiplier = minMultiplier + (maxMultiplier - minMultiplier) * sigmoid;
-            
-            // Round to 2 decimal places for consistent balancing
+            int normalizedLevel = Mathf.Max(1, levelNumber);
+            float multiplier = minMultiplier + ((normalizedLevel - 1) * perLevelIncrease);
+            multiplier = Mathf.Min(multiplier, maxMultiplier);
             return Mathf.Round(multiplier * 100f) / 100f;
         }
 
-    /// <summary>
-    /// Apply difficulty scaling to enemy stats.
-    /// Applies to health, damage, and movement speed.
-    /// </summary>
-    public void ApplyDifficultyToEnemy(GameObject enemy, int levelNumber)
-    {
-        float multiplier = GetDifficultyForLevel(levelNumber);
-
-        var hitDetection = enemy.GetComponent<HitDetection>();
-        if (hitDetection != null)
+        /// <summary>
+        /// Apply difficulty scaling to enemy stats.
+        /// Applies to health, damage, and movement speed.
+        /// </summary>
+        public void ApplyDifficultyToEnemy(GameObject enemy, int levelNumber)
         {
-            hitDetection.maxHealth = Mathf.Round(hitDetection.maxHealth * multiplier);
-            hitDetection.currentHealth = hitDetection.maxHealth;
-        }
+            float multiplier = GetDifficultyForLevel(levelNumber);
 
-        var ai = enemy.GetComponent<EnemyAI>();
-        if (ai != null)
-        {
-            ai.damage = Mathf.Round(ai.damage * multiplier);
-            ai.moveSpeed *= Mathf.Lerp(1f, multiplier, 0.3f);
-        }
+            var hitDetection = enemy.GetComponent<HitDetection>();
+            if (hitDetection != null)
+            {
+                hitDetection.maxHealth = Mathf.Round(hitDetection.maxHealth * multiplier);
+                hitDetection.currentHealth = hitDetection.maxHealth;
+            }
 
-        OnDifficultyChanged?.Invoke(multiplier);
-    }
+            var ai = enemy.GetComponent<EnemyAI>();
+            if (ai != null)
+            {
+                ai.damage = Mathf.Round(ai.damage * multiplier);
+                ai.moveSpeed *= Mathf.Lerp(1f, multiplier, 0.3f);
+            }
+
+            OnDifficultyChanged?.Invoke(multiplier);
+        }
 
         /// <summary>
         /// Get boss difficulty multiplier (additional scaling on top of level difficulty).

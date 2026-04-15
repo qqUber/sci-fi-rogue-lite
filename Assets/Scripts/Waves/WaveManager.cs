@@ -104,7 +104,7 @@ namespace SciFiRogueLite.Waves
         {
             if (State != WaveState.Inactive && State != WaveState.Completed)
             {
-                Debug.LogWarning("Waves already in progress.");
+                Debug.LogWarning($"[WaveManager] Waves already in progress (State={State}, Wave={CurrentWave}). Skipping StartWaves call.");
                 return;
             }
 
@@ -112,12 +112,12 @@ namespace SciFiRogueLite.Waves
             CurrentWave = 0;
             State = WaveState.Starting;
 
-            // Load default config if none assigned
             if (waveConfig == null)
             {
                 waveConfig = WaveConfig.CreateDefault();
             }
 
+            Debug.Log($"[WaveManager] Starting waves for level {levelNumber}");
             StartWaveSequence();
         }
 
@@ -151,7 +151,7 @@ namespace SciFiRogueLite.Waves
                 State = WaveState.Starting;
                 OnWaveStateChanged?.Invoke(CurrentWave, State);
 
-                yield return new WaitForSeconds(1f);
+                yield return new WaitForSeconds(0.5f);
 
                 // Spawn wave
                 State = WaveState.Active;
@@ -200,7 +200,7 @@ namespace SciFiRogueLite.Waves
                     State = WaveState.GracePeriod;
                     OnWaveStateChanged?.Invoke(CurrentWave, State);
 
-                    float graceTime = waveConfig.gracePeriod;
+                    float graceTime = waveEntry.gracePeriod > 0f ? waveEntry.gracePeriod : waveConfig.gracePeriod;
                     yield return new WaitForSeconds(graceTime);
                 }
 
@@ -234,21 +234,18 @@ namespace SciFiRogueLite.Waves
 
         /// <summary>
         /// Calculate difficulty multiplier for a specific wave.
-        /// Base 1.0 + 15% per wave.
+        /// Base level difficulty uses the GDD linear formula, with wave-over-wave room pressure added on top.
         /// </summary>
         private float GetWaveDifficultyMultiplier(int waveNumber)
         {
-            float baseMultiplier = 1.0f;
-            float waveBonus = (waveNumber - 1) * waveConfig.baseDifficultyIncrease;
-            
-            // Apply level difficulty from DifficultyManager if available
             float levelMultiplier = 1.0f;
             if (SciFiRogueLite.Campaign.DifficultyManager.Instance != null)
             {
                 levelMultiplier = SciFiRogueLite.Campaign.DifficultyManager.Instance.GetDifficultyForLevel(currentLevel);
             }
 
-            return baseMultiplier + waveBonus + (levelMultiplier - 1f);
+            float waveBonus = Mathf.Max(0, waveNumber - 1) * waveConfig.baseDifficultyIncrease;
+            return levelMultiplier + waveBonus;
         }
 
         /// <summary>

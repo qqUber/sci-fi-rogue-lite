@@ -111,18 +111,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e0dc87405efdde340a671c3f43748107, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SciFiRogueLite::SciFiRogueLite.Combat.EnemyAI
-  archetype: 2
-  enemyData: {fileID: 0}
-  moveSpeed: 3
-  chaseRange: 12
-  attackRange: 8
-  maxHealth: 40
-  damage: 8
-  attackCooldown: 1
-  knockbackResistance: 0.5
-  projectilePrefab: {fileID: 6450734107509040870, guid: a0293e20244b1b348bee38b7c4811c15, type: 3}
-  projectileSpeed: 10
-  rangedAttackRange: 8
+  fastWeakPrefab: {fileID: 0}
+  slowStrongPrefab: {fileID: 0}
+  rangedPrefab: {fileID: 0}
+  maxEnemies: 17
+  minSpawnDistance: 5
+  maxSpawnDistance: 15
+  showDebugGizmos: 0
 --- !u!114 &8925387957835548273
 MonoBehaviour:
   m_ObjectHideFlags: 0

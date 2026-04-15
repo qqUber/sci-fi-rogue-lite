@@ -459,18 +459,26 @@ namespace SciFiRogueLite.Core
         }
     }
 
-        private void StartWaveSystem()
+    private void StartWaveSystem()
+    {
+        if (waveManager != null)
         {
-            if (waveManager != null)
+            // Check if waves already started (avoid double-start)
+            if (waveManager.State != Waves.WaveState.Inactive && 
+                waveManager.State != Waves.WaveState.Completed)
             {
-                if (waveManager.waveConfig == null)
-                {
-                    waveManager.waveConfig = WaveConfig.CreateDefault();
-                }
-                waveManager.StartWaves(1);
-                Debug.Log("[GameBootstrapFix] Wave system started");
+                Debug.Log($"[GameBootstrapFix] Waves already active (State={waveManager.State}), skipping start");
+                return;
             }
+
+            if (waveManager.waveConfig == null)
+            {
+                waveManager.waveConfig = WaveConfig.CreateDefault();
+            }
+            waveManager.StartWaves(1);
+            Debug.Log("[GameBootstrapFix] Wave system started");
         }
+    }
 
         private Sprite CreateCircleSprite(Color color, int size)
         {

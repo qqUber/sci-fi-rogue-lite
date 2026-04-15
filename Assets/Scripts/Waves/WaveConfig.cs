@@ -46,7 +46,7 @@ namespace SciFiRogueLite.Waves
         public float difficultyBonus = 0f;
         
         [Tooltip("Time in seconds between this wave and the next")]
-        public float gracePeriod = 3f;
+        public float gracePeriod = 2.1f;
 
         /// <summary>
         /// Get total enemy count for this wave.
@@ -79,7 +79,7 @@ namespace SciFiRogueLite.Waves
         public float emergencyRewardMultiplier = 2f;
         
         [Tooltip("Grace period between waves in seconds")]
-        public float gracePeriod = 3f;
+        public float gracePeriod = 2.1f;
 
         /// <summary>
         /// Get wave entry for specified wave number.
@@ -130,7 +130,7 @@ namespace SciFiRogueLite.Waves
                     slowStrongCount = 1,
                     rangedCount = 0,
                     difficultyBonus = 0f,
-                    gracePeriod = 3f
+                    gracePeriod = 2.1f
                 },
                 // Wave 2: 5 base enemies
                 new WaveEntry
@@ -140,7 +140,7 @@ namespace SciFiRogueLite.Waves
                     slowStrongCount = 2,
                     rangedCount = 1,
                     difficultyBonus = 0.15f,
-                    gracePeriod = 3f
+                    gracePeriod = 2.1f
                 },
                 // Wave 3: 4 base + 1 elite
                 new WaveEntry
@@ -151,7 +151,7 @@ namespace SciFiRogueLite.Waves
                     rangedCount = 1,
                     eliteFastWeakCount = 1,
                     difficultyBonus = 0.30f,
-                    gracePeriod = 3f
+                    gracePeriod = 2.1f
                 },
                 // Wave 4: 6 base + 1 elite
                 new WaveEntry
@@ -162,7 +162,7 @@ namespace SciFiRogueLite.Waves
                     rangedCount = 1,
                     eliteSlowStrongCount = 1,
                     difficultyBonus = 0.45f,
-                    gracePeriod = 3f
+                    gracePeriod = 2.1f
                 },
                 // Wave 5: 5 base + 2 elite
                 new WaveEntry
@@ -174,13 +174,14 @@ namespace SciFiRogueLite.Waves
                     eliteFastWeakCount = 1,
                     eliteRangedCount = 1,
                     difficultyBonus = 0.60f,
-                    gracePeriod = 3f
+                    gracePeriod = 2.1f
                 }
             };
             config.baseDifficultyIncrease = 0.15f;
             config.emergencyEventChance = 0.1f;
             config.emergencyEnemyMultiplier = 2f;
             config.emergencyRewardMultiplier = 2f;
+            config.gracePeriod = 2.1f;
             return config;
         }
     }

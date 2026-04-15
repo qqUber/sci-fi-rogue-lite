@@ -121,16 +121,18 @@ namespace SciFiRogueLite.Combat
                 return null;
             }
 
-            GameObject proj;
-            if (pool.Count > 0)
+            GameObject proj = null;
+            while (pool.Count > 0)
             {
                 proj = pool.Dequeue();
+                if (proj != null) break;
             }
-            else
+
+            if (proj == null)
             {
-                // Create new if pool exhausted
+                // Create new if pool exhausted or contained destroyed objects
                 proj = CreateProjectile(prefab, isPlayer);
-                Debug.LogWarning($"[ProjectilePool] Pool exhausted, creating new {(isPlayer ? "player" : "enemy")} projectile");
+                Debug.LogWarning($"[ProjectilePool] Creating new {(isPlayer ? "player" : "enemy")} projectile (pool empty or invalid)");
             }
 
             // Initialize projectile
