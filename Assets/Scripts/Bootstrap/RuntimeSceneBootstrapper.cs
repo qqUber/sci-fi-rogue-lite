@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using SciFiRogueLite.Campaign;
 using SciFiRogueLite.Combat;
+using SciFiRogueLite.Data;
 using SciFiRogueLite.UI;
 using SciFiRogueLite.VFX;
 using SciFiRogueLite.Waves;
@@ -9,9 +10,6 @@ using UnityEngine;
 
 namespace SciFiRogueLite.Bootstrap
 {
-    /// <summary>
-    /// Runtime fallback bootstrap to keep the project playable even when content scenes are still empty.
-    /// </summary>
     public sealed class RuntimeSceneBootstrapper : MonoBehaviour
     {
         private const string BootstrapObjectName = "RuntimeSceneBootstrapper";
@@ -35,7 +33,6 @@ namespace SciFiRogueLite.Bootstrap
 
         private IEnumerator Start()
         {
-            // Let scene objects finish Awake/Start before wiring cross-references.
             yield return null;
             EnsurePlayableScene();
             yield return null;
@@ -76,24 +73,34 @@ namespace SciFiRogueLite.Bootstrap
 
             PlayerController controller = player.AddComponent<PlayerController>();
             controller.moveSpeed = 5f;
-            controller.currentWeapon = 0;
+            controller.currentWeaponIndex = 0;
 
-            GameObject weaponRoot = new GameObject("DefaultWeapon");
-            weaponRoot.transform.SetParent(player.transform, false);
-
-            RangedWeapon weapon = weaponRoot.AddComponent<RangedWeapon>();
-            weapon.cooldown = 0.2f;
-            weapon.damage = 12f;
-            weapon.maxAmmo = 0;
-            weapon.currentAmmo = 0;
-            weapon.projectileSpeed = 16f;
-            weapon.projectileLifetime = 2.5f;
-            weapon.piercing = false;
-            weapon.projectilePrefab = CreateProjectileTemplate("PlayerProjectileTemplate", new Color(1f, 0.9f, 0.3f, 1f));
-
-            controller.weapons = new Weapon[] { weapon };
+            WeaponData defaultWeapon = CreateDefaultWeaponData();
+            if (defaultWeapon != null)
+            {
+                controller.AddWeapon(defaultWeapon);
+            }
 
             return player;
+        }
+
+        private WeaponData CreateDefaultWeaponData()
+        {
+            WeaponData data = ScriptableObject.CreateInstance<WeaponData>();
+            data.weaponName = "Fallback Blaster";
+            data.element = WeaponElement.Physical;
+            data.description = "Default weapon created at runtime";
+            data.cooldown = 0.25f;
+            data.damage = 15f;
+            data.maxAmmo = 0;
+            data.projectileSpeed = 18f;
+            data.projectileCount = 1;
+            data.spreadAngle = 0f;
+            data.range = 15f;
+            data.maxModSlots = 2;
+            data.modSlots = new ModSlot[0];
+            data.projectilePrefab = CreateProjectileTemplate("PlayerProjectileTemplate", new Color(1f, 0.9f, 0.3f, 1f));
+            return data;
         }
 
         private List<GameObject> EnsureEnemyTemplates()

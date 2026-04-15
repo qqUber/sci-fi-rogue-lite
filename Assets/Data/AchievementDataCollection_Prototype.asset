@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: AchievementDataCollection_Prototype
+  m_EditorClassIdentifier: SciFiRogueLite.Editor:SciFiRogueLite.Editor:AchievementDataCollection
+  achievements:
+  - id: KILLS_10
+    name: First Blood
+    description: Kill 10 enemies
+    iconName: sword
+    steamId: PROTOTYPE_KILLS_10
+    category: 0
+    trigger: 0
+    isUnlocked: 0
+  - id: WAVE_1_COMPLETE
+    name: Wave Survivor
+    description: Complete wave 1
+    iconName: wave
+    steamId: PROTOTYPE_WAVE_1
+    category: 0
+    trigger: 0
+    isUnlocked: 0
+  - id: SCRAP_100
+    name: Scrap Collector
+    description: Collect 100 scrap
+    iconName: scrap
+    steamId: PROTOTYPE_SCRAP_100
+    category: 4
+    trigger: 4
+    isUnlocked: 0

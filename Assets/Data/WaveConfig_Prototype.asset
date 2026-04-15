@@ -11,11 +11,11 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c5e64448c8ab0914da1aea835e28f07f, type: 3}
   m_Name: WaveConfig_Prototype
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: SciFiRogueLite::SciFiRogueLite.Waves.WaveConfig
   waves:
   - waveNumber: 1
     fastWeakCount: 2
-    slowStrongCount: 0
+    slowStrongCount: 1
     rangedCount: 0
     eliteFastWeakCount: 0
     eliteSlowStrongCount: 0
@@ -24,8 +24,8 @@ MonoBehaviour:
     gracePeriod: 3
   - waveNumber: 2
     fastWeakCount: 2
-    slowStrongCount: 1
-    rangedCount: 0
+    slowStrongCount: 2
+    rangedCount: 1
     eliteFastWeakCount: 0
     eliteSlowStrongCount: 0
     eliteRangedCount: 0
@@ -33,9 +33,9 @@ MonoBehaviour:
     gracePeriod: 3
   - waveNumber: 3
     fastWeakCount: 2
-    slowStrongCount: 2
+    slowStrongCount: 1
     rangedCount: 1
-    eliteFastWeakCount: 0
+    eliteFastWeakCount: 1
     eliteSlowStrongCount: 0
     eliteRangedCount: 0
     difficultyBonus: 0.3
@@ -43,22 +43,23 @@ MonoBehaviour:
   - waveNumber: 4
     fastWeakCount: 3
     slowStrongCount: 2
-    rangedCount: 2
+    rangedCount: 1
     eliteFastWeakCount: 0
-    eliteSlowStrongCount: 0
+    eliteSlowStrongCount: 1
     eliteRangedCount: 0
     difficultyBonus: 0.45
     gracePeriod: 3
   - waveNumber: 5
     fastWeakCount: 2
     slowStrongCount: 2
-    rangedCount: 2
+    rangedCount: 1
     eliteFastWeakCount: 1
     eliteSlowStrongCount: 0
-    eliteRangedCount: 0
+    eliteRangedCount: 1
     difficultyBonus: 0.6
     gracePeriod: 3
   baseDifficultyIncrease: 0.15
   emergencyEventChance: 0.1
   emergencyEnemyMultiplier: 2
   emergencyRewardMultiplier: 2
+  gracePeriod: 3

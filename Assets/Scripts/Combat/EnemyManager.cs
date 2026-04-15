@@ -46,8 +46,8 @@ namespace SciFiRogueLite.Combat
         public GameObject rangedPrefab;
 
         [Header("Spawn Settings")]
-        [Tooltip("Maximum enemies active at once")]
-        public int maxEnemies = 20;
+        [Tooltip("Maximum enemies active at once (GDD 1.1: 17 max)")]
+        public int maxEnemies = 17;
 
         [Tooltip("Minimum spawn distance from player")]
         public float minSpawnDistance = 5f;
@@ -91,17 +91,29 @@ namespace SciFiRogueLite.Combat
             }
         }
 
-        /// <summary>
-        /// Spawn an enemy of the specified archetype at a random position.
-        /// </summary>
-        public GameObject SpawnEnemy(EnemyArchetype archetype, Vector2 position)
+    /// <summary>
+    /// Spawn an enemy of the specified archetype at a random position.
+    /// Uses EnemyPool if available (GDD 12.1), falls back to Instantiate.
+    /// </summary>
+    public GameObject SpawnEnemy(EnemyArchetype archetype, Vector2 position)
+    {
+        if (activeEnemies.Count >= maxEnemies) return null;
+
+        GameObject prefab = GetPrefabForArchetype(archetype);
+        if (prefab == null) return null;
+
+        GameObject enemy;
+
+        // Use EnemyPool if available (GDD 12.1)
+        if (EnemyPool.Instance != null)
         {
-            if (activeEnemies.Count >= maxEnemies) return null;
+            enemy = EnemyPool.Instance.Get(archetype, position);
+        }
+        else
+        {
+            enemy = Instantiate(prefab, position, Quaternion.identity);
+        }
 
-            GameObject prefab = GetPrefabForArchetype(archetype);
-            if (prefab == null) return null;
-
-        GameObject enemy = Instantiate(prefab, position, Quaternion.identity);
         activeEnemies.Add(enemy);
 
         // Initialize enemy AI
@@ -119,7 +131,7 @@ namespace SciFiRogueLite.Combat
         }
 
         return enemy;
-        }
+    }
 
         /// <summary>
         /// Spawn enemy at random position around the player.
@@ -446,37 +458,44 @@ namespace SciFiRogueLite.Combat
         }
     }
 
-        private void Attack()
+    private void Attack()
+    {
+        if (archetype == EnemyArchetype.Ranged)
         {
-            if (archetype == EnemyArchetype.Ranged)
+            // Ranged attack - fire projectile using pool (GDD 12.1)
+            Vector2 direction = ((Vector2)target.position - (Vector2)transform.position).normalized;
+
+            if (ProjectilePool.Instance != null)
             {
-                // Ranged attack - fire projectile
-                if (projectilePrefab != null)
-                {
-                    Vector2 direction = ((Vector2)target.position - (Vector2)transform.position).normalized;
-                    GameObject projectile = Instantiate(projectilePrefab, transform.position, Quaternion.identity);
-                    Projectile proj = projectile.GetComponent<Projectile>();
-                    if (proj != null)
-                    {
-                        proj.Initialize(direction, projectileSpeed, damage, 5f, false);
-                    }
-                }
+                ProjectilePool.Instance.GetEnemyProjectile(
+                    transform.position, direction, projectileSpeed, damage, 5f);
             }
-            else
+            else if (projectilePrefab != null)
             {
-                // Melee attack - check for player collision
-                HitDetection player = target.GetComponent<HitDetection>();
-                if (player != null)
+                // Fallback to Instantiate
+                GameObject projectile = Instantiate(projectilePrefab, transform.position, Quaternion.identity);
+                Projectile proj = projectile.GetComponent<Projectile>();
+                if (proj != null)
                 {
-                    float distance = Vector2.Distance(transform.position, target.position);
-                    if (distance <= GetActualAttackRange())
-                    {
-                        player.TakeDamage(damage, transform.position, 
-                            ((Vector2)target.position - (Vector2)transform.position).normalized * 5f);
-                    }
+                    proj.Initialize(direction, projectileSpeed, damage, 5f, false);
                 }
             }
         }
+        else
+        {
+            // Melee attack - check for player collision
+            HitDetection player = target.GetComponent<HitDetection>();
+            if (player != null)
+            {
+                float distance = Vector2.Distance(transform.position, target.position);
+                if (distance <= GetActualAttackRange())
+                {
+                    player.TakeDamage(damage, transform.position,
+                        ((Vector2)target.position - (Vector2)transform.position).normalized * 5f);
+                }
+            }
+        }
+    }
 
         private float GetActualAttackRange()
         {
@@ -518,7 +537,7 @@ namespace SciFiRogueLite.Combat
         private void Die()
         {
             currentState = EnemyState.Dead;
-            
+
             // Notify manager for removal
             EnemyManager manager = Object.FindAnyObjectByType<EnemyManager>();
             if (manager != null)
@@ -526,7 +545,15 @@ namespace SciFiRogueLite.Combat
                 manager.RemoveEnemy(gameObject);
             }
 
-            Destroy(gameObject);
+            // Use pool return if available (GDD 12.1), otherwise Destroy
+            if (EnemyPool.Instance != null)
+            {
+                EnemyPool.Instance.Return(gameObject, archetype);
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
         }
     }
 }

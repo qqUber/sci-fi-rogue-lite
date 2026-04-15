@@ -8,6 +8,10 @@
 ![Steam Deck](https://img.shields.io/badge/Steam%20Deck-Verified-1a9fff)
 ![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-lightgrey)
 
+## Installation
+
+This project requires Unity 6.5. No installation commands are needed beyond cloning the repository and opening it in Unity Hub.
+
 ## Features
 
 ### Core Gameplay
@@ -79,6 +83,12 @@
 
 See [GETTING-STARTED.md](GETTING-STARTED.md) for full setup instructions, prerequisites, and Steam Deck deployment.
 
+## Usage Examples
+
+- **Basic Combat**: In a new run, move towards enemies using WASD and fire projectiles by aiming with the mouse and clicking left-click. Expect to defeat enemies and progress through waves.
+- **Crafting**: Collect materials from defeated enemies or containers, then access the crafting menu to combine them into weapons or upgrades. Expect enhanced gear that improves combat effectiveness.
+- **Skill Upgrades**: After completing a level, enter the hub area and navigate the skill tree to unlock abilities like increased movement speed or damage. Expect persistent improvements across multiple runs.
+
 ## Tech Stack
 
 | Component | Technology | Purpose |
@@ -99,7 +109,7 @@ See [GETTING-STARTED.md](GETTING-STARTED.md) for full setup instructions, prereq
 ```
 sci-fi-rogue-lite/
 ├── Assets/
-│   ├── Scripts/              # 80+ C# scripts across 30+ domains
+│   ├── Scripts/              # 160+ C# scripts across 35+ domains
 │   │   ├── AI/               # Behavior trees, neural network adaptation
 │   │   ├── Achievements/     # Achievement tracking and Steam sync
 │   │   ├── Campaign/         # Level progression, difficulty, bosses
@@ -140,4 +150,5 @@ sci-fi-rogue-lite/
 
 ## License
 
-All Rights Reserved. This project is not open source.
+All Rights Reserved. This project is not open source.</content>
+<parameter name="filePath">README.md

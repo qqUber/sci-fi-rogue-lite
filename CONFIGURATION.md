@@ -596,9 +596,91 @@ All configuration defaults are defined in the respective ScriptableObject classe
 
 ---
 
+## Config File Format
+
+This project uses Unity's ScriptableObject system for configuration instead of external config files. ScriptableObjects are serialized assets that can be edited in the Unity Editor and loaded at runtime.
+
+### ScriptableObject Types
+
+| Type | File Location | Format |
+|------|---------------|--------|
+| `BiomeRoomDatabase` | `Assets/Resources/BiomeData/` | Serialized RoomTemplate[] arrays |
+| `CraftingRecipe` | `Assets/Resources/Recipes/` | Serialized material requirements and item data |
+| `SkillTreeData` | `Assets/Resources/SkillTrees/` | Serialized branch/node structures |
+| `WaveConfig` | `Assets/Resources/WaveConfigs/` | Serialized wave definitions |
+| `AchievementDefinitions` | Built-in static class | Static definitions in code |
+| `ChallengeConfig` | `Assets/Resources/Challenges/` | Serialized challenge modifiers |
+
+### Loading Configuration
+
+Configurations are loaded using `Resources.LoadAll<T>()` or created via Unity's context menus:
+
+```csharp
+// Load all recipes
+CraftingRecipe[] recipes = Resources.LoadAll<CraftingRecipe>("Recipes");
+
+// Create via menu
+// Create > Roguelite > Room Database
+```
+
+## Required vs Optional Settings
+
+### Startup-Failure Settings
+
+The following settings will cause the application to fail on startup if missing or invalid:
+
+| Setting | Location | Failure Condition |
+|---------|----------|-------------------|
+| `BiomeRoomDatabase.biomes` | `BiomeRoomDatabase.cs` | Null or empty biome array |
+| `WaveConfig.waves` | `WaveConfig.cs` | Null or empty wave list |
+| `SteamManager` initialization | `SteamManager.cs` | Steamworks.NET DLL missing on target platform |
+| `SaveManager.savePath` | `SaveManager.cs` | Invalid persistent data path |
+
+### Optional Settings with Defaults
+
+All other settings have default values and will not prevent startup:
+
+| Setting | Default | Source |
+|---------|---------|--------|
+| Frame rate limits | 60 FPS target, 30 min | `FrameRateLimiter.cs` |
+| Input dead zones | 0.2 | `InputMapper.cs` |
+| UI scale factors | 1.0 (PC), 1.2 (Deck) | `DeckUIScaler.cs` |
+| Save file names | "save_meta.json", etc. | `SaveManager.cs` |
+| Wave difficulty scaling | 0.15 per wave | `WaveConfig.cs` |
+
+## Per-Environment Overrides
+
+### Development vs Production
+
+The project supports different configurations for development and production through:
+
+| Override Method | Description | Example |
+|----------------|-------------|---------|
+| **Unity Build Profiles** | Different Player Settings per build target | PC build: 1920x1080, Deck build: 1280x800 |
+| **ScriptableObject Variants** | Different asset files for different environments | `WaveConfig_Dev.asset`, `WaveConfig_Prod.asset` |
+| **Conditional Compilation** | `#if UNITY_EDITOR` blocks for dev features | Debug logging enabled in editor only |
+| **Environment Variables** | Runtime platform detection | `SteamDeck=1` enables Deck optimizations |
+
+### Platform-Specific Overrides
+
+| Platform | Override | Implementation |
+|----------|----------|----------------|
+| **Steam Deck** | Resolution, UI scale, input | `SteamDeckOptimizer.cs`, `DeckUIScaler.cs` |
+| **Windows PC** | Full resolution, standard UI | Default settings |
+| **Editor** | Debug features, test tools | `#if UNITY_EDITOR` blocks |
+| **Build** | Optimized settings, no debug | Build-time defines |
+
+---
+
 ## Environment Variables
 
-This project does not use external environment variables. All configuration is handled through:
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `SteamDeck` | Optional | — | Set to "1" when running on Steam Deck hardware (used for platform detection) |
+
+This environment variable is checked at runtime in `SteamInputManager.cs` and `UIDescaler.cs` to enable Steam Deck-specific optimizations.
+
+All other configuration is handled through:
 
 | Configuration Type | Description |
 |--------------------|-------------|
@@ -606,4 +688,4 @@ This project does not use external environment variables. All configuration is h
 | **Unity Player Settings** | Build target, graphics pipeline, platform, and runtime settings |
 | **In-code constants** | Performance targets, input mappings, save paths, difficulty scaling factors |
 
-No `.env` files or runtime environment variables are required. All values are compiled into the build or stored as Unity assets.
+No `.env` files are required. Values are compiled into the build or stored as Unity assets.

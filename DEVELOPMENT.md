@@ -5,7 +5,7 @@ Developer guide for contributing to this Unity URP roguelite game targeting Stea
 
 ---
 
-## 1. Development Setup
+## 1. Local setup
 
 ### Prerequisites
 
@@ -70,7 +70,13 @@ All build and test commands are documented in AGENTS.md. Use these official comm
 
 ---
 
-## 3. Code Organization
+## 3. Code style
+
+No automated linting or formatting tools are configured for this Unity project. Code style is enforced through manual review and must follow the C# coding conventions documented in the Coding Conventions section below.
+
+---
+
+## 4. Code Organization
 
 All game scripts live under `Assets/Scripts/`, organized by domain:
 
@@ -80,31 +86,40 @@ Assets/Scripts/
 ├── Achievements/     # AchievementSystem, AchievementDefinitions
 ├── AI/               # AdaptiveNNComponent, NPCBehaviorTree, NPCManager
 ├── Audio/            # AudioManager
+├── Bootstrap/        # RuntimeSceneBootstrapper
 ├── Bosses/           # Boss-specific logic
 ├── Campaign/         # BiomeSelector, DifficultyManager, LevelManager
 ├── Challenges/       # ChallengeManager
 ├── Combat/           # PlayerController, WeaponSystem, EnemyManager, HitDetection, InputMapper
+├── Core/             # Core game types and interfaces
 ├── Crafting/         # CraftingManager, RecipeDatabase, MaterialSystem
 ├── Data/             # ChallengeConfig (ScriptableObject configs)
 ├── Editor/           # AssetBundleBuilder (editor-only tools)
 ├── Gameplay/         # ChallengeMode, EndlessModeManager
 ├── Generation/       # WfcGenerator, BiomeRoomDatabase, ConnectivityValidator, LevelSeedSystem
+├── Input/            # ControllerNavigator
 ├── Inventory/        # InventoryManager, InventoryItem
+├── LOD/              # LODController
 ├── Logging/          # StructuredLogger
 ├── Modding/          # ModManager
 ├── Monitoring/       # HealthMonitor
 ├── Networking/       # NetworkManager
 ├── Performance/      # PerformanceMonitor, FrameRateLimiter
 ├── Platform/         # SteamDeckOptimizer, DeckUIScaler
+├── Player/           # PlayerCharacter, AimAssist
 ├── Progression/      # ProgressionManager, SaveManager, SkillTreeData, CurrencySystem, RunScaler
 ├── Reliability/      # CrashRecovery
 ├── Secrets/          # SecretTracker
 ├── SRE/              # Site reliability engineering scripts
 ├── Steam/            # SteamManager (Steamworks integration)
+├── Steamworks.NET/   # Third-party Steam integration
 ├── Story/            # EventManager, StoryEvent, StoryFlags, NarrativeGraph, DialogueManager, Quest
 ├── Tests/            # Unity Test Runner tests
+├── Tutorial/         # TutorialSystem, TutorialData
 ├── UI/               # DialogueUI, EndlessModeUI, AchievementPopup, ControllerNavigationHelper
-└── Waves/            # WaveManager, WaveSpawner, WaveConfig, WaveHUDIndicator
+├── VFX/              # ParticleBudgetManager, VFXPool
+├── Waves/            # WaveManager, WaveSpawner, WaveConfig, WaveHUDIndicator
+└── WorldGen/         # WFCLevelGenerator, SecretRoomPlacer
 ```
 
 ### Namespace Convention
@@ -119,7 +134,7 @@ namespace SciFiRogueLite.Story { ... }
 
 ---
 
-## 4. Coding Conventions
+## 5. Coding Conventions
 
 > **⚠️ These are ENFORCED rules. All changes must follow these conventions exactly.**
 
@@ -153,6 +168,7 @@ using SciFiRogueLite.Progression;
 | Events | PascalCase with `On` prefix | `OnHealthChanged` |
 
 ### Formatting Rules
+
 - **4 spaces** indentation (no tabs)
 - Line length limit: **120 characters** (soft limit)
 - Opening braces on **new line** (Allman style)
@@ -177,6 +193,7 @@ catch (System.Exception e)
 - Always use defensive null checking
 
 ### File Organization
+
 - **One class per file** — each `.cs` file contains exactly one public class
 - **File name matches class name** — `PlayerController.cs` contains `PlayerController`
 - Small supporting types (enums, data classes) may share a file with their primary class
@@ -240,7 +257,7 @@ OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
 ---
 
-## 5. Architecture Patterns
+## 6. Architecture Patterns
 
 ### Singleton Managers
 
@@ -256,7 +273,7 @@ private void Awake()
 }
 ```
 
-Existing singletons: `SaveManager`, `DialogueManager`, `WaveManager`, `PerformanceMonitor`, `AchievementSystem`
+Existing singletons: `SaveManager`, `DialogueManager`, `WaveManager`, `PerformanceMonitor`, `AchievementSystem`, `StoryFlags`, and `ProgressionManager` (referenced by `SaveManager`).
 
 ### Component-Based Design
 
@@ -305,17 +322,17 @@ Level generation follows this pipeline:
 ```
 LevelSeedSystem → WfcGenerator → BiomeRoomDatabase → Room Prefabs
       ↓                ↓                ↓
-   Seed selection   Constraint       Room templates
-                    propagation      with door connections
-                    + connectivity   (N/S/E/W)
-                    validation
+Seed selection   Constraint       Room templates
+                 propagation      with door connections
+                 + connectivity   (N/S/E/W)
+                 validation
 ```
 
 The `WfcGenerator` uses entropy-based collapse with BFS connectivity validation to ensure all rooms are reachable.
 
 ---
 
-## 6. How to Add New Features
+## 7. How to Add New Features
 
 1. **Identify the domain** — Determine which `Assets/Scripts/` subdirectory the feature belongs to
 2. **Create the script** — Add a new `.cs` file with the class name matching the file name
@@ -327,7 +344,7 @@ The `WfcGenerator` uses entropy-based collapse with BFS connectivity validation 
 
 ---
 
-## 7. Git Workflow
+## 8. Git Workflow
 
 ### Branch Naming
 
@@ -365,7 +382,7 @@ test: add achievement system unit tests
 
 ---
 
-## 8. Performance Profiling for Steam Deck
+## 9. Performance Profiling for Steam Deck
 
 ### Target Metrics
 
@@ -415,9 +432,10 @@ Metrics are logged to `Debug.Log` with color coding:
 
 ---
 
-## 9. References
+## 10. References
 
 - **Authoritative conventions**: See `AGENTS.md` in project root
 - **Testing guidelines**: See `TESTING.md`
 - **Architecture overview**: See `ARCHITECTURE.md`
-- **Getting started**: See `GETTING-STARTED.md`
+- **Getting started**: See `GETTING-STARTED.md`</content>
+<parameter name="filePath">DEVELOPMENT.md

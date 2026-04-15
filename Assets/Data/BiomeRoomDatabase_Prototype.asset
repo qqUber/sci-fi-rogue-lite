@@ -11,39 +11,281 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d0f92c104c964c40b04b170509139cc, type: 3}
   m_Name: BiomeRoomDatabase_Prototype
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: SciFiRogueLite::SciFiRogueLite.Generation.BiomeRoomDatabase
   biomes:
-  - name: SpaceStation
-    ambientColor: {r: 0.1, g: 0.1, b: 0.2, a: 1}
-    accentColor: {r: 0.2, g: 0.4, b: 0.6, a: 1}
-    difficultyWeight: 1
-    floorMaterial: {fileID: 0}
-    wallMaterial: {fileID: 0}
+  - biomeType: 0
     rooms:
-    - roomId: StartRoom
+    - roomId: StationCorridor
       prefab: {fileID: 0}
-      validNextBiomes: 01000000
-      minEnemies: 0
-      maxEnemies: 0
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      - direction: 1
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
+      hasChests: 0
+      isStartRoom: 0
+      isBossRoom: 0
+      isExitRoom: 0
+    - roomId: StationControl
+      prefab: {fileID: 0}
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
+      hasChests: 0
+      isStartRoom: 0
+      isBossRoom: 1
+      isExitRoom: 0
+    - roomId: StationQuarters
+      prefab: {fileID: 0}
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      - direction: 1
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
+      hasChests: 0
+      isStartRoom: 0
+      isBossRoom: 0
+      isExitRoom: 0
+    - roomId: StationAirlock
+      prefab: {fileID: 0}
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
       hasChests: 0
       isStartRoom: 1
       isBossRoom: 0
       isExitRoom: 0
-    - roomId: CombatRoom
+    - roomId: StationCaused
       prefab: {fileID: 0}
-      validNextBiomes: 01000000
-      minEnemies: 2
-      maxEnemies: 4
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      - direction: 1
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
+      hasChests: 0
+      isStartRoom: 0
+      isBossRoom: 0
+      isExitRoom: 0
+    floorMaterial: {fileID: 0}
+    wallMaterial: {fileID: 0}
+    ambientColor: {r: 0.2, g: 0.3, b: 0.5, a: 1}
+    accentColor: {r: 0.4, g: 0.8, b: 1, a: 1}
+    difficultyWeight: 1
+  - biomeType: 1
+    rooms:
+    - roomId: ColonyTunnel
+      prefab: {fileID: 0}
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      - direction: 1
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
+      hasChests: 0
+      isStartRoom: 0
+      isBossRoom: 0
+      isExitRoom: 0
+    - roomId: ColonyBarracks
+      prefab: {fileID: 0}
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      - direction: 1
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
+      hasChests: 0
+      isStartRoom: 0
+      isBossRoom: 0
+      isExitRoom: 0
+    - roomId: ColonyStorage
+      prefab: {fileID: 0}
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
       hasChests: 1
       isStartRoom: 0
       isBossRoom: 0
       isExitRoom: 0
-    - roomId: ExitRoom
+    - roomId: ColonyWorkshop
       prefab: {fileID: 0}
-      validNextBiomes: 01000000
-      minEnemies: 0
-      maxEnemies: 0
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
+      hasChests: 0
+      isStartRoom: 0
+      isBossRoom: 1
+      isExitRoom: 0
+    - roomId: ColonyMessHall
+      prefab: {fileID: 0}
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      - direction: 1
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
       hasChests: 0
       isStartRoom: 0
       isBossRoom: 0
-      isExitRoom: 1
+      isExitRoom: 0
+    floorMaterial: {fileID: 0}
+    wallMaterial: {fileID: 0}
+    ambientColor: {r: 0.3, g: 0.2, b: 0.1, a: 1}
+    accentColor: {r: 1, g: 0.5, b: 0.2, a: 1}
+    difficultyWeight: 2
+  - biomeType: 2
+    rooms:
+    - roomId: ShipCorridor
+      prefab: {fileID: 0}
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
+      hasChests: 0
+      isStartRoom: 0
+      isBossRoom: 0
+      isExitRoom: 0
+    - roomId: ShipCargo
+      prefab: {fileID: 0}
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
+      hasChests: 1
+      isStartRoom: 0
+      isBossRoom: 0
+      isExitRoom: 0
+    - roomId: ShipBridge
+      prefab: {fileID: 0}
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
+      hasChests: 0
+      isStartRoom: 0
+      isBossRoom: 1
+      isExitRoom: 0
+    - roomId: ShipEngine
+      prefab: {fileID: 0}
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
+      hasChests: 0
+      isStartRoom: 0
+      isBossRoom: 0
+      isExitRoom: 0
+    - roomId: ShipMedbay
+      prefab: {fileID: 0}
+      doors:
+      - direction: 0
+        isOpen: 1
+        requiresKey: 0
+        requiredItemId: 
+        position: {x: 0, y: 0}
+      validNextBiomes: 000000000100000002000000
+      minEnemies: 1
+      maxEnemies: 3
+      hasChests: 0
+      isStartRoom: 0
+      isBossRoom: 0
+      isExitRoom: 0
+    floorMaterial: {fileID: 0}
+    wallMaterial: {fileID: 0}
+    ambientColor: {r: 0.1, g: 0.15, b: 0.1, a: 1}
+    accentColor: {r: 0.3, g: 0.8, b: 0.4, a: 1}
+    difficultyWeight: 3

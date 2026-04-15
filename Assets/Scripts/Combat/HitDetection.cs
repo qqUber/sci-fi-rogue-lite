@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections;
+using SciFiRogueLite.Core;
+using SciFiRogueLite.Audio;
 
 namespace SciFiRogueLite.Combat
 {
@@ -16,12 +18,12 @@ namespace SciFiRogueLite.Combat
         [Tooltip("Current health")]
         public float currentHealth;
 
-        [Header("Hit Response")]
-        [Tooltip("Invincibility duration after being hit (seconds)")]
-        public float invincibilityFrames = 0.5f;
+    [Header("Hit Response - GDD 2.2 Values")]
+    [Tooltip("Invincibility duration after being hit (GDD: 0.63s)")]
+    public float invincibilityFrames = 0.63f;
 
-        [Tooltip("Knockback force applied on hit")]
-        public float knockbackForce = 5f;
+    [Tooltip("Knockback force applied on hit (GDD: 12.5f)")]
+    public float knockbackForce = 12.5f;
 
         [Tooltip("Flash duration on hit (seconds)")]
         public float hitFlashDuration = 0.1f;
@@ -62,43 +64,51 @@ namespace SciFiRogueLite.Combat
         /// <param name="damage">Amount of damage to apply</param>
         /// <param name="sourcePosition">Position of the damage source</param>
         /// <param name="knockbackDir">Direction and magnitude of knockback</param>
-        public virtual void TakeDamage(float damage, Vector2 sourcePosition, Vector2 knockbackDir)
+    public virtual void TakeDamage(float damage, Vector2 sourcePosition, Vector2 knockbackDir)
+    {
+        if (isInvincible) return;
+
+        currentHealth = Mathf.Max(0, currentHealth - damage);
+
+        // Play hit sound
+        if (isPlayer)
         {
-            if (isInvincible) return;
-
-            // Apply damage
-            currentHealth = Mathf.Max(0, currentHealth - damage);
-
-            // Trigger invincibility frames
-            if (invincibilityFrames > 0)
-            {
-                StartInvincibility();
-            }
-
-            // Apply knockback
-            if (rb != null && knockbackDir != Vector2.zero)
-            {
-                rb.AddForce(knockbackDir * knockbackForce, ForceMode2D.Impulse);
-            }
-
-            // Visual feedback - flash
-            if (spriteRenderer != null)
-            {
-                StartCoroutine(HitFlash());
-            }
-
-            // Fire events
-            OnHealthChanged?.Invoke(currentHealth, maxHealth);
-
-            // Show damage number
-            ShowDamageNumber(damage, sourcePosition);
-
-            // Check for death
-            if (currentHealth <= 0)
-            {
-                Die();
-            }
+            SoundManager.PlayHurt();
         }
+        else
+        {
+            SoundManager.PlayEnemyHit();
+        }
+
+        if (invincibilityFrames > 0)
+        {
+            StartInvincibility();
+        }
+
+        if (rb != null && knockbackDir != Vector2.zero)
+        {
+            rb.AddForce(knockbackDir * knockbackForce, ForceMode2D.Impulse);
+        }
+
+        if (spriteRenderer != null)
+        {
+            StartCoroutine(HitFlash());
+        }
+
+        if (TimeManager.Instance != null)
+        {
+            TimeManager.Instance.AddHitStop(0.11f);
+        }
+
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
+        ShowDamageNumber(damage, sourcePosition);
+
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
 
         /// <summary>
         /// Heal the entity (for player or health pickups).
@@ -128,12 +138,29 @@ namespace SciFiRogueLite.Combat
             invincibilityCoroutine = StartCoroutine(InvincibilityFrames());
         }
 
-        private IEnumerator InvincibilityFrames()
+    private IEnumerator InvincibilityFrames()
+    {
+        isInvincible = true;
+        
+        int flashCount = 15; // GDD 2.2: Flash 15 times over 0.63 seconds
+        float flashInterval = invincibilityFrames / 30f;
+        
+        for (int i = 0; i < flashCount; i++)
         {
-            isInvincible = true;
-            yield return new WaitForSeconds(invincibilityFrames);
-            isInvincible = false;
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.enabled = !spriteRenderer.enabled;
+            }
+            yield return new WaitForSeconds(flashInterval);
         }
+        
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.enabled = true;
+        }
+        
+        isInvincible = false;
+    }
 
         private IEnumerator HitFlash()
         {
@@ -158,13 +185,23 @@ namespace SciFiRogueLite.Combat
         }
 
         /// <summary>
-        /// Handle death.
-        /// </summary>
-        protected virtual void Die()
+    /// Handle death.
+    /// </summary>
+    protected virtual void Die()
+    {
+        // Play death sound
+        if (isPlayer)
         {
-            OnDeath?.Invoke();
-            Destroy(gameObject);
+            SoundManager.PlayDeath();
         }
+        else
+        {
+            SoundManager.PlayEnemyDeath();
+        }
+
+        OnDeath?.Invoke();
+        Destroy(gameObject);
+    }
 
         /// <summary>
         /// Check if entity is currently invincible.

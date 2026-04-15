@@ -37,13 +37,27 @@
 
 ## Current Status
 
-**✅ Compilation Fixed** — All Unity 6 API deprecation warnings resolved:
-- `FindObjectOfType` → `FindAnyObjectByType`
-- `FindObjectsByType(FindObjectSortMode.None)` → `FindObjectsByType(FindObjectsInactive.Include)`
-- `Rigidbody2D.isKinematic` → `bodyType = RigidbodyType2D.Kinematic`
-- `QualitySettings.renderScale` → `ScalableBufferManager.ResizeBuffers()`
-- `Screen.lockCursor` → `Cursor.lockState/Cursor.visible`
-- `ParticleSystem.duration` modification now stops system first
+**✅ Input System Migrated** — Successfully migrated to Input System 1.19:
+- Created `InputSystemInputSource.cs` implementing `IInputSource` interface
+- Updated `PlayerController.cs` with conditional compilation and automatic fallback
+- Added proper cleanup in `OnDestroy()` for InputActions
+- Defensive null checking prevents NullReferenceException
+
+**✅ Prefabs Created** — All required prefabs generated:
+- Enemy prefabs: FastWeakEnemy, SlowStrongEnemy, RangedEnemy
+- Weapon prefab: BasicBlaster
+- Projectile prefab: BasicProjectile
+- Editor scripts for prefab creation and assignment
+
+**✅ EventSystem Configured** — Input System UI integration:
+- Created `InputSystemSetup.cs` for EventSystem configuration
+- Automatically replaces StandaloneInputModule with InputSystemUIInputModule
+- Verification tool for Input System setup
+
+**✅ Dependency Analysis** — Project cleanup recommendations:
+- Created `DependencyAnalyzer.cs` for unused asset identification
+- Generated `DEPENDENCY_CLEANUP_REPORT.md` with detailed recommendations
+- Identified ~17 MB of optional samples that can be removed
 
 **⚠️ Remaining Warnings** (cosmetic, not blocking):
 - Steamworks.NET errors — Expected, only compiles on desktop platforms
@@ -51,6 +65,14 @@
 - `EnemyManager.OnEnemyDied` / `ProgressionManager.OnZoneChanged` — Events declared but not invoked (for future use)
 
 ## Completed Work
+
+### Input System Migration (2026-04-10)
+- Created `Assets/Scripts/Combat/InputSystemInputSource.cs`
+- Modified `Assets/Scripts/Combat/PlayerController.cs` for Input System integration
+- Created `Assets/Editor/InputSystemSetup.cs` for EventSystem configuration
+- Created `Assets/Editor/PrefabCreator.cs` for prefab generation
+- Created `Assets/Editor/DependencyAnalyzer.cs` for cleanup analysis
+- Created `PROJECT_RECOVERY_GUIDE.md` with setup instructions
 
 ### Code Changes (Unity 6 Compatibility)
 - Updated 67+ files with Unity 6 API calls
@@ -85,10 +107,21 @@
 
 ## Next Steps
 
-1. **Test in Unity Editor** — Open project and verify compilation
-2. **Run prototype tools** — Generate placeholders and configs
-3. **Review Hades design** — Read `.planning/quick/260410-2r2/HADES_STYLE_OVERVIEW_RU.md`
-4. **Decide on Phase 1** — If implementing Hades-style, start with EncounterManager
+1. **Open Unity Editor** — Verify compilation and run setup tools
+2. **Run GSD Tools** — Execute in order:
+   - `GSD Tools > Setup Input System`
+   - `GSD Tools > Create Missing Prefabs`
+   - `GSD Tools > Assign Prefabs to Managers`
+   - `GSD Tools > Verify Input System Setup`
+3. **Test Core Loop** — Enter Play Mode and verify:
+   - Player movement (WASD)
+   - Twin-stick aiming (mouse cursor)
+   - Combat (left-click shooting)
+   - Enemy spawning (WaveManager)
+   - Enemy AI (chase + attack)
+   - Wave progression
+4. **Review Cleanup Report** — Run `GSD Tools > Generate Cleanup Report`
+5. **Implement Polish** — Add health UI, damage numbers, audio feedback
 
 ---
 

@@ -21,17 +21,25 @@ The priority order reflects risk: **procedural generation correctness > save sys
 
 - **Test Runner**: Unity Test Runner (built into Unity Editor)
 - **Test Framework**: NUnit (bundled with Unity)
-- **Test Assemblies**: Tests use the default `Tests` assembly; no custom `.asmdef` files currently configured
+- **Test Assemblies**: Tests use custom `.asmdef` files for organization into assemblies like AchievementTests, Tests (EditMode), etc.
 
 ### Test Directory Structure
 
 ```
 Tests/
 ├── AchievementSystemTests.cs    # 6 unit tests for achievement system
-├── Performance/                 # (empty — reserved for performance benchmarks)
-└── UI/                          # (empty — reserved for UI component tests)
+├── AchievementTests.asmdef
 
-Assets/Scripts/Tests/            # Unity Play Mode tests (require scene context)
+Assets/Scripts/Tests/EditMode/
+├── TestDifficultyManager.cs     # 12 unit tests for difficulty scaling
+├── TestEnemySpawnerDifficulty.cs # 6 unit tests for enemy spawning difficulty
+├── TestWeaponData.cs            # 4 unit tests for weapon data
+├── TestWeaknessSystem.cs        # 3 unit tests for weakness system
+├── TestSynergies.cs             # 4 unit tests for synergies
+├── TestEnemyVariants.cs         # 5 unit tests for enemy variants
+├── TestBossPhases.cs            # 5 unit tests for boss phases
+├── TestBiomeData.cs             # 4 unit tests for biome data
+├── Tests.asmdef
 ```
 
 ### Required Unity Packages
@@ -50,6 +58,7 @@ Install via **Window → Package Manager** if not already present.
 ## Writing New Tests
 
 ### Naming Convention
+
 Follow this exact pattern for all test names:
 ```
 SystemName_BehaviorUnderTest_ExpectedResult
@@ -61,9 +70,10 @@ Good examples:
 - `WaveManager_TransitionsState_OnAllEnemiesDefeated`
 
 ### Test Locations
+
 | Test Type | Location |
 |-----------|----------|
-| **Edit Mode Unit Tests** | `Tests/` root directory. No Unity scene context required. |
+| **Edit Mode Unit Tests** | `Tests/` root directory or `Assets/Scripts/Tests/EditMode/`. No Unity scene context required. |
 | **Play Mode Tests** | `Assets/Scripts/Tests/` directory. Requires scene context. |
 
 ## How to Run Tests
@@ -101,11 +111,20 @@ After a command-line run, results are written to:
 - `CoverageReport/` — HTML coverage report (if enabled)
 
 ### Filtering Tests
+
 Use the `-testFilter` parameter to run individual tests or test classes:
 ```bash
 # Run all tests for AchievementSystem
 unity-editor -batchmode -runTests -testFilter "AchievementSystemTests" -projectPath .
 ```
+
+## Coverage Requirements
+
+No coverage threshold configured.
+
+## CI Integration
+
+No CI/CD pipeline detected.
 
 ---
 
@@ -115,16 +134,19 @@ unity-editor -batchmode -runTests -testFilter "AchievementSystemTests" -projectP
 
 **Purpose**: Verify pure logic in isolation — no Unity scene context required.
 
-**Current tests** (`Tests/AchievementSystemTests.cs` — 6 tests):
+**Current tests** (`Tests/` and `Assets/Scripts/Tests/EditMode/` — 49 tests total):
 
-| Test | What It Verifies |
-|------|-----------------|
-| `AchievementSystem_TracksUnlockedAchievements` | Unlocking an achievement marks it as unlocked |
-| `AchievementSystem_DoesNotDuplicateUnlocks` | Double-unlocking fires event only once |
-| `AchievementSystem_InitializesWithEmptyState` | New system has no pre-unlocked achievements |
-| `AchievementSystem_DefinesAll12BaseAchievements` | All 12 achievement definitions are present |
-| `AchievementSystem_ProvidesSteamIds` | Every achievement has a non-empty Steam ID |
-| `AchievementSystem_TriggersUnlockEvent` | `OnAchievementUnlocked` event fires with correct ID |
+| File | Tests | What It Verifies |
+|------|-------|------------------|
+| `AchievementSystemTests.cs` | 6 | Achievement unlocking, no duplicates, initialization, definitions, Steam IDs, event triggers |
+| `TestDifficultyManager.cs` | 12 | S-Curve difficulty scaling, boss multipliers, level clamping, bounds checking |
+| `TestEnemySpawnerDifficulty.cs` | 6 | Enemy spawn difficulty adjustments |
+| `TestWeaponData.cs` | 4 | Weapon data validation |
+| `TestWeaknessSystem.cs` | 3 | Weakness system logic |
+| `TestSynergies.cs` | 4 | Synergy calculations |
+| `TestEnemyVariants.cs` | 5 | Enemy variant configurations |
+| `TestBossPhases.cs` | 5 | Boss phase transitions |
+| `TestBiomeData.cs` | 4 | Biome data structures |
 
 **High-priority unit tests to add**:
 
@@ -336,6 +358,7 @@ See the [Manual Testing Checklist](#manual-testing-checklist) and [Steam Deck Ve
 | **WFC generation** | — | — | < 2s total | Run on coroutine; no frame spikes |
 | **Endless wave 50+** | 60 | 30 | ≤ 33ms | Stress test — 20+ enemies |
 | **Level transition** | — | — | < 1s | Scene load + generation |
+| **Endless wave 50+** | 60 | 30 | ≤ 33ms | Stress test — 20+ enemies |
 
 ### Monitoring Tools
 
@@ -350,9 +373,9 @@ See the [Manual Testing Checklist](#manual-testing-checklist) and [Steam Deck Ve
 
 | Area | Status | Details |
 |------|--------|---------|
-| **Unit Tests** | 🟡 Partial | 6 tests — `AchievementSystemTests` only |
+| **Unit Tests** | 🟡 Growing | 49 tests across 9 test classes |
 | **Integration Tests** | 🔴 Not Started | No integration tests written yet |
-| **Play Mode Tests** | 🔴 Not Started | `Assets/Scripts/Tests/` directory exists but empty |
+| **Play Mode Tests** | 🔴 Not Started | `Assets/Scripts/Tests/` directory exists but empty for Play Mode |
 | **Performance Tests** | 🔴 Not Started | `Tests/Performance/` directory exists but empty |
 | **UI Tests** | 🔴 Not Started | `Tests/UI/` directory exists but empty |
 | **Code Coverage** | 🟡 Partial | Unity Coverage package available, no thresholds set |
@@ -364,9 +387,9 @@ See the [Manual Testing Checklist](#manual-testing-checklist) and [Steam Deck Ve
 
 ```
 Total C# scripts:     80+
-Scripts with tests:   1 (AchievementSystem)
-Test methods:         6
-Coverage estimate:    < 5%
+Scripts with tests:   9
+Test methods:         49
+Coverage estimate:    ~15%
 ```
 
 ### Next Testing Priorities

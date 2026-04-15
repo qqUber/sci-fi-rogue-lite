@@ -309,22 +309,40 @@ namespace SciFiRogueLite.Combat
 
     private void SpawnProjectile(Vector2 position, Vector2 direction)
     {
-        GameObject projectile = Instantiate(projectilePrefab, position, Quaternion.identity);
+        GameObject projectile;
 
-        Projectile projScript = projectile.GetComponent<Projectile>();
-        if (projScript != null)
+        // Use ProjectilePool if available (GDD 12.1)
+        if (ProjectilePool.Instance != null)
         {
-            // Use enhanced initialization with weapon data and systems
-            projScript.InitializeWithWeapon(
-                direction, 
-                projectileSpeed, 
-                damage, 
-                projectileLifetime, 
-                piercing,
-                weaponData,
-                synergySystem,
-                weaknessSystem
-            );
+            projectile = ProjectilePool.Instance.GetPlayerProjectile(
+                position, direction, projectileSpeed, damage, projectileLifetime);
+        }
+        else
+        {
+            // Fallback to Instantiate
+            projectile = Instantiate(projectilePrefab, position, Quaternion.identity);
+
+            Projectile projScript = projectile.GetComponent<Projectile>();
+            if (projScript != null)
+            {
+                projScript.InitializeWithWeapon(
+                    direction, projectileSpeed, damage, projectileLifetime,
+                    piercing, weaponData, synergySystem, weaknessSystem
+                );
+            }
+        }
+
+        // Apply weapon-specific initialization if not using pool
+        if (ProjectilePool.Instance == null)
+        {
+            Projectile projScript = projectile.GetComponent<Projectile>();
+            if (projScript != null)
+            {
+                projScript.InitializeWithWeapon(
+                    direction, projectileSpeed, damage, projectileLifetime,
+                    piercing, weaponData, synergySystem, weaknessSystem
+                );
+            }
         }
     }
     }
@@ -415,192 +433,7 @@ namespace SciFiRogueLite.Combat
             Gizmos.color = Color.red;
             Gizmos.DrawWireSphere(transform.position, radius);
         }
-    }
-
-    /// <summary>
-    /// Projectile behavior for ranged weapons.
-    /// Integrates with SynergySystem and WeaknessSystem for damage calculation.
-    /// </summary>
-    public class Projectile : MonoBehaviour
-    {
-        private Vector2 direction;
-        private float speed;
-        private float damage;
-        private float lifetime;
-        private bool piercing;
-        private List<GameObject> hitEnemies = new List<GameObject>();
-        
-        // Synergy/Weakness integration
-        private WeaponData weaponData;
-        private WeaponElement weaponElement;
-        private SynergySystem synergySystem;
-        private WeaknessSystem weaknessSystem;
-
-        public void Initialize(Vector2 dir, float spd, float dmg, float life, bool pier)
-        {
-            direction = dir.normalized;
-            speed = spd;
-            damage = dmg;
-            lifetime = life;
-            piercing = pier;
-
-            Destroy(gameObject, lifetime);
-        }
-        
-        /// <summary>
-        /// Initialize with weapon data for synergy/weakness integration.
-        /// </summary>
-        public void InitializeWithWeapon(Vector2 dir, float spd, float dmg, float life, bool pier, 
-            WeaponData weapon, SynergySystem synergy, WeaknessSystem weakness)
-        {
-            Initialize(dir, spd, dmg, life, pier);
-            weaponData = weapon;
-            weaponElement = weapon != null ? weapon.element : WeaponElement.Physical;
-            synergySystem = synergy;
-            weaknessSystem = weakness;
-        }
-
-        private void Update()
-        {
-            transform.Translate(direction * speed * Time.deltaTime, Space.World);
-        }
-
-    private void OnTriggerEnter2D(Collider2D other)
-    {
-        bool hasEnemyLayer = ((1 << other.gameObject.layer) & LayerMask.GetMask("Enemy")) != 0;
-        HitDetection enemy = other.GetComponent<HitDetection>();
-        EnemyAI enemyComponent = other.GetComponent<EnemyAI>();
-        bool hasEnemyComponents = enemy != null && enemyComponent != null;
-
-        if (hasEnemyLayer || hasEnemyComponents)
-        {
-            if (enemy != null && !hitEnemies.Contains(other.gameObject))
-            {
-                // Calculate final damage with synergy and weakness multipliers
-                float finalDamage = CalculateDamage(damage, other);
-
-                // Check for critical hit (5% base chance)
-                bool isCritical = Random.value < 0.05f;
-                if (isCritical)
-                {
-                    finalDamage *= 1.5f; // Critical damage multiplier
-                }
-
-                // Check for weakness hit (from WeaknessSystem)
-                bool isWeakness = false;
-                if (weaknessSystem != null)
-                {
-                    EnemyAI enemyAI = other.GetComponent<EnemyAI>();
-                    if (enemyAI != null && enemyAI.enemyData != null)
-                    {
-                        isWeakness = weaknessSystem.IsWeakAgainst(weaponElement, enemyAI.enemyData);
-                    }
-                }
-
-                // Check for boss kill
-                bool isBossKill = false;
-                if (enemyComponent != null && enemyComponent.enemyData != null)
-                {
-                    isBossKill = enemyComponent.enemyData.isBoss;
-                }
-
-                enemy.TakeDamage(finalDamage, transform.position, direction * 5f);
-
-                // Trigger unified hit feedback (GFX-001, GFX-002, GFX-004)
-                int damageInt = Mathf.RoundToInt(finalDamage);
-                HitFeedback.TriggerHitFeedback(
-                    transform.position,
-                    damageInt,
-                    weaponData,
-                    isCritical,
-                    isWeakness,
-                    isBossKill
-                );
-
-                if (!piercing)
-                {
-                    Destroy(gameObject);
-                }
-                else
-                {
-                    hitEnemies.Add(other.gameObject);
-                }
-            }
-        }
-        else if (IsWallObject(other.gameObject))
-        {
-            Destroy(gameObject);
-        }
-    }
-
-        private bool IsWallObject(GameObject otherObject)
-        {
-            try
-            {
-                return otherObject.CompareTag("Wall");
-            }
-            catch (UnityException)
-            {
-                return false;
-            }
-        }
-        
-        /// <summary>
-        /// Calculate damage with weakness and synergy multipliers.
-        /// Per D-06: Type weaknesses apply 1.5x damage.
-        /// Per D-10, D-11: Synergy multipliers stack with weaknesses.
-        /// </summary>
-        private float CalculateDamage(float baseDamage, Collider2D enemyCollider)
-        {
-            float finalDamage = baseDamage;
-            
-            // Check weakness multiplier (requires EnemyData reference)
-            if (weaknessSystem != null)
-            {
-                // Get enemy data from the collider's parent object
-                EnemyAI enemyAI = enemyCollider.GetComponent<EnemyAI>();
-                if (enemyAI != null && enemyAI.enemyData != null)
-                {
-                    finalDamage = weaknessSystem.CalculateDamage(
-                        baseDamage, 
-                        weaponElement, 
-                        enemyAI.enemyData
-                    );
-                }
-            }
-            
-            // Check synergy multiplier
-            if (synergySystem != null && weaponData != null)
-            {
-                SynergyResult synergy = synergySystem.GetActiveSynergyForWeapon(weaponData);
-                if (synergy.hasSynergy)
-                {
-                    finalDamage *= synergy.damageMultiplier;
-                    
-                    // TODO: Apply synergy effects (Freeze, Burn, etc.)
-                    // This would integrate with a StatusEffectSystem
-                    ApplySynergyEffect(synergy, enemyCollider);
-                }
-            }
-            
-            return finalDamage;
-        }
-        
-        /// <summary>
-        /// Apply synergy effects to the enemy (status effects).
-        /// Placeholder for future status effect system integration.
-        /// </summary>
-        private void ApplySynergyEffect(SynergyResult synergy, Collider2D enemyCollider)
-        {
-            // Placeholder - would integrate with StatusEffectSystem
-            // Examples:
-            // - Freeze: Apply slow/immobilize
-            // - Burn: Apply DoT
-            // - LifeSteal: Heal player
-            // - ArmorMelt: Reduce enemy armor
-            Debug.Log($"[Synergy] Applying {synergy.addedEffect} effect for {synergy.synergyName}");
-        }
-    }
+}
 
     /// <summary>
     /// Timed explosive projectile.

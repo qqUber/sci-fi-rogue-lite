@@ -1,0 +1,17 @@
+{
+    "name": "SciFiRogueLite.Simple",
+    "rootNamespace": "SciFiRogueLite.Simple",
+    "references": [
+        "SciFiRogueLite",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

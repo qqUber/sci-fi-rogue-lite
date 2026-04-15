@@ -7,7 +7,7 @@ A fully complete sci-fi roguelite game for Steam Deck and PC with 10-20 minute s
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| **Unity Editor** | 6.5 | Game engine and editor |
+| **Unity Editor** | 6000.5.0b2 | Game engine and editor |
 | **IDE** | JetBrains Rider 2024+ or Visual Studio 2022+ | C# scripting |
 | **Git** | >= 2.30 | Version control |
 | **Git LFS** | >= 3.0 | Large asset file tracking |
@@ -69,36 +69,44 @@ git lfs pull
 ```
 sci-fi-rogue-lite/
 ├── Assets/
-│   ├── Scripts/              # All C# game code (30 subdirectories)
+│   ├── Scripts/              # All C# game code (35 subdirectories)
 │   │   ├── AI/               # NPC behavior trees, ML-adaptive components
-│   │   ├── Combat/           # Player controller, weapons, enemies, input
-│   │   ├── Generation/       # WFC procedural generation, noise, connectivity
-│   │   ├── Progression/      # Save system, skill tree, currency, HUD
-│   │   ├── Story/            # Events, dialogue, quests, legends, NPCs
-│   │   ├── UI/               # Interface components, scaling, navigation
-│   │   ├── Waves/            # Wave spawning, config, HUD indicators
-│   │   ├── Crafting/         # Recipes, materials, crafting manager
-│   │   ├── Inventory/        # Item management
-│   │   ├── Campaign/         # Level management, difficulty, biomes
-│   │   ├── Bosses/           # Boss entities and encounters
-│   │   ├── Platform/         # Steam Deck optimization and UI scaling
-│   │   ├── Performance/      # Frame rate limiting, monitoring
-│   │   ├── Audio/            # Audio management
-│   │   ├── Achievements/     # Steam achievement definitions and tracking
-│   │   ├── Steam/            # Steam SDK integration
 │   │   ├── Accessibility/    # Accessibility features
-│   │   ├── Challenges/       # Challenge mode configurations
-│   │   ├── Modding/          # Mod support framework
-│   │   ├── Networking/       # Network features (placeholder)
-│   │   ├── Logging/          # Structured logging
-│   │   ├── Monitoring/       # Health monitoring
-│   │   ├── Reliability/      # Crash recovery
-│   │   ├── SRE/              # Site reliability engineering
-│   │   ├── Secrets/          # Easter eggs and hidden content
-│   │   ├── Data/             # Configuration data structures
-│   │   ├── Editor/           # Editor utilities and build tools
-│   │   ├── Tests/            # In-editor test scripts
-│   │   └── Gameplay/         # Challenge modes, endless mode
+│   │   ├── Achievements/     # Achievement definitions and tracking
+│   │   ├── Audio/            # Audio management
+│   │   ├── Bootstrap/        # Game initialization
+│   │   ├── Bosses/           # Boss encounter logic
+│   │   ├── Campaign/         # Level progression, difficulty, bosses
+│   │   ├── Challenges/       # Challenge system
+│   │   ├── Combat/           # Player controller, weapons, enemies, input
+│   │   ├── Core/             # Core game systems
+│   │   ├── Crafting/         # Crafting logic and recipe management
+│   │   ├── Data/             # Data management
+│   │   ├── Editor/           # Editor tools
+│   │   ├── Gameplay/         # General gameplay logic
+│   │   ├── Generation/       # Procedural level generation (WFC + Noise)
+│   │   ├── Input/            # Input handling
+│   │   ├── Inventory/        # Inventory management
+│   │   ├── LOD/              # Level of detail
+│   │   ├── Logging/          # Logging system
+│   │   ├── Modding/          # Modding support
+│   │   ├── Monitoring/       # Monitoring tools
+│   │   ├── Networking/       # Networking features
+│   │   ├── Performance/      # Performance monitoring and frame pacing
+│   │   ├── Platform/         # Steam Deck optimization and UI scaling
+│   │   ├── Player/           # Player-related logic
+│   │   ├── Progression/      # Meta-progression, saves, skill tree, currency
+│   │   ├── Reliability/      # Reliability features
+│   │   ├── SRE/              # Site Reliability Engineering
+│   │   ├── Steam/            # Steam integration
+│   │   ├── Steamworks.NET/   # Steamworks.NET
+│   │   ├── Story/            # Dialogue, narrative, quests, NPCs
+│   │   ├── Tests/            # Test utilities
+│   │   ├── Tutorial/         # Tutorial system
+│   │   ├── UI/               # Interface components, scaling, navigation
+│   │   ├── VFX/              # Visual effects
+│   │   ├── Waves/            # Wave spawning, config, HUD indicators
+│   │   └── WorldGen/         # World generation
 │   ├── Scenes/               # Unity scene files
 │   ├── Prefabs/              # Reusable game objects
 │   ├── Resources/            # Runtime-loadable assets
@@ -116,24 +124,18 @@ sci-fi-rogue-lite/
 | `Combat/` | `PlayerController.cs`, `WeaponSystem.cs`, `EnemyManager.cs` | Core 2.5D twin-stick combat |
 | `Generation/` | `WfcGenerator.cs`, `ConnectivityValidator.cs` | Procedural level generation |
 | `Progression/` | `SaveManager.cs`, `SkillTreeData.cs`, `CurrencySystem.cs` | Meta-progression between runs |
-| `Story/` | `EventManager.cs`, `DialogueManager.cs`, `Quest.cs` | Dynamic narrative system |
-| `AI/` | `NPCBehaviorTree.cs`, `AdaptiveNNComponent.cs` | AI-adaptive enemy behavior |
+| `Story/` | `EventManager.cs`, `Quest.cs` | Dynamic narrative system |
+| `AI/` | `AdaptiveNNComponent.cs`, `NPCBehaviorTree.cs` | AI-adaptive enemy behavior |
 | `Platform/` | `SteamDeckOptimizer.cs`, `DeckUIScaler.cs` | Steam Deck-specific optimization |
 | `Waves/` | `WaveSpawner.cs`, `WaveManager.cs` | Enemy wave system |
 
 ## 5. Key Scenes
 
-> **Note:** Scene files (`.unity`) are managed by Unity and may not be present in the repository if assets are stored via Git LFS or added locally. Once the project is opened in Unity, scenes will be found under `Assets/Scenes/`.
-
-Typical scene structure for this project:
+Current scene structure:
 
 | Scene | Purpose |
 |-------|---------|
-| **Main Menu** | Title screen, start/new game, settings |
-| **Hub / Safe Zone** | Meta-progression area between runs (skill tree, crafting) |
-| **Level / Run** | Main gameplay scene — procedurally generated each run |
-| **Boss Arena** | Dedicated boss encounter scenes |
-| **End Screen** | Run summary, rewards, return to hub |
+| **Main** | Main gameplay scene — includes menu, hub, and procedural levels |
 
 To find available scenes, check `Assets/Scenes/` in the Unity Project window or look for `.unity` files in the repository.
 
@@ -182,7 +184,7 @@ To find available scenes, check `Assets/Scenes/` in the Unity Project window or 
 
 **Problem:** "Project was last opened with a newer version of Unity" error on open.
 
-**Solution:** Install Unity 6.5 via Unity Hub. This is the exact version this project uses.
+**Solution:** Install Unity 6000.5.0b2 via Unity Hub. This is the exact version this project uses.
 
 ### Missing Unity Packages
 
@@ -230,14 +232,18 @@ Then reopen the project in Unity.
 3. Review `Assets/Scripts/Combat/InputMapper.cs` for input action mappings
 
 ### Missing Scene References
+
 **Problem:** Scene not found errors when pressing Play.
+
 **Solution:**
 1. Open **File → Build Settings**
 2. Add all required scenes from `Assets/Scenes/` to the Scenes In Build list
 3. Ensure the startup scene is set as index 0
 
 ### Package Resolution Errors
+
 **Problem:** Package manager resolution failures on first open.
+
 **Solution:**
 1. Close Unity
 2. Delete the `Library/` and `Temp/` directories from project root
@@ -250,3 +256,7 @@ Then reopen the project in Unity.
 - Read `ARCHITECTURE.md` for system architecture and component overview
 - Read `CONFIGURATION.md` for project configuration options
 - Read `AGENTS.md` for project-specific code standards and conventions
+wave_1_outputs:
+  - README.md
+  - ARCHITECTURE.md
+  - CONFIGURATION.md
